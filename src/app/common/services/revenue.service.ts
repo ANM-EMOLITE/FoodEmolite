@@ -7,6 +7,7 @@ import { BaseResponse, BaseTableResponse } from '../models/base-response.model';
 import { BaseSearchRequest } from '../models/base-search.model';
 
 import {
+  AgentDashboardResponse,
   AgentRevenueResponse,
   ProductRevenueSearchRequest,
   RevenueQuery,
@@ -47,6 +48,15 @@ export class RevenueService {
     >(
       API_ENDPOINT.REVENUE.AGENT_PRODUCTS_SEARCH,
       request
+    );
+  }
+
+  getAgentDashboard(
+    query: RevenueQuery
+  ): Observable<BaseResponse<AgentDashboardResponse>> {
+    return this.apiService.get<BaseResponse<AgentDashboardResponse>>(
+      API_ENDPOINT.REVENUE.AGENT_DASHBOARD,
+      this.toQueryParams(query)
     );
   }
 

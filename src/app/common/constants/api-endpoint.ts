@@ -75,7 +75,8 @@ export const API_ENDPOINT = {
   REVENUE: {
     AGENT: 'revenue/agent',
     AGENT_TOP_PRODUCTS: 'revenue/agent/top-products',
-    AGENT_PRODUCTS_SEARCH: 'revenue/agent/products/search'
+    AGENT_PRODUCTS_SEARCH: 'revenue/agent/products/search',
+    AGENT_DASHBOARD: 'revenue/agent/dashboard'
   },
   PROMOTION: {
     BASE: 'promotions',

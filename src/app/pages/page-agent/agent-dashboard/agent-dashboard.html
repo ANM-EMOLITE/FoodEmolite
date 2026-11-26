@@ -1,0 +1,232 @@
+<div class="space-y-4">
+  <div>
+    <p class="text-sm text-gray-400">Xin chào, {{ data()?.storeName }}</p>
+    <h1 class="mt-1 text-[20px] font-semibold text-violet-200">Chúc bạn một ngày làm việc hiệu quả!</h1>
+  </div>
+
+  @if ((data()?.pendingUnpaidOrders ?? 0) > 0) {
+  <div class="flex items-center justify-between gap-4 rounded-md bg-red-500/10 px-5 py-4">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-wide text-red-500">
+        {{ data()?.pendingUnpaidOrders }} đơn hàng chưa thanh toán cần xử lý
+      </p>
+      <p class="mt-1 text-sm text-gray-400">Tính trên toàn bộ đơn chưa huỷ, không phụ thuộc khoảng ngày đang chọn</p>
+    </div>
+    <button type="button" (click)="goToUnpaidOrders()"
+      class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600">
+      Xử lý ngay <lucide-icon name="arrow-right" [size]="16"></lucide-icon>
+    </button>
+  </div>
+  }
+
+  <div class="flex flex-wrap items-center gap-3">
+    <app-date-range-picker [from]="fromDate()" [to]="toDate()" (rangeChange)="onRangeChange($event)"></app-date-range-picker>
+    <span class="text-sm text-gray-400">{{ compareText() }}</span>
+    @if (loading()) { 
+    <span class="text-sm text-violet-300">Đang tải...</span>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    @for (card of kpiCards(); track card.title) {
+    <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg" [class.cursor-pointer]="card.link"
+      [class.hover:border-violet-500/60]="card.link" (click)="goTo(card.link, card.status)">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-semibold uppercase tracking-wide text-gray-400">{{ card.title }}</p>
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/10 text-violet-400">
+          <lucide-icon [name]="card.icon" [size]="16"></lucide-icon>
+        </span>
+      </div>
+      <p class="mt-6 text-2xl font-semibold text-white">{{ card.value }}</p>
+      @if (card.sub) {
+      <p class="mt-1 text-base font-medium text-gray-300">{{ card.sub }}</p>
+      }
+      @if (card.change) {
+      <p class="mt-1 flex items-center gap-1 text-sm" [class.text-emerald-500]="card.change.trend === 'up'"
+        [class.text-red-500]="card.change.trend === 'down'" [class.text-amber-500]="card.change.trend === 'flat'">
+        <lucide-icon [name]="card.change.trend === 'up' ? 'trending-up' : card.change.trend === 'down' ? 'trending-down' : 'minus'" [size]="16"></lucide-icon>
+        {{ card.change.text }}
+      </p>
+      }
+    </div>
+    }
+  </div>
+
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-base font-semibold uppercase tracking-wide text-violet-200">Biểu đồ xu hướng</h2>
+      <div class="flex items-center gap-3">
+        <div class="flex rounded-lg border border-[#322a4a] bg-[#1a1628] p-1">
+          @for (tab of trendTabs; track tab.value) {
+          <button type="button" (click)="trendMetric.set(tab.value)"
+            class="cursor-pointer rounded-md px-3 py-1.5 text-sm transition"
+            [class.bg-violet-500]="trendMetric() === tab.value" [class.text-white]="trendMetric() === tab.value"
+            [class.text-gray-400]="trendMetric() !== tab.value">
+            {{ tab.label }}
+          </button>
+          }
+        </div>
+        <div class="flex rounded-lg border border-[#322a4a] bg-[#1a1628] p-1">
+          <button type="button" (click)="trendChartType.set('bar')" title="Biểu đồ cột"
+            class="flex cursor-pointer items-center rounded-md px-2.5 py-1.5 transition"
+            [class.bg-violet-500]="trendChartType() === 'bar'" [class.text-white]="trendChartType() === 'bar'"
+            [class.text-gray-400]="trendChartType() !== 'bar'"><lucide-icon name="chart-column" [size]="16"></lucide-icon></button>
+          <button type="button" (click)="trendChartType.set('line')" title="Biểu đồ đường"
+            class="flex cursor-pointer items-center rounded-md px-2.5 py-1.5 transition"
+            [class.bg-violet-500]="trendChartType() === 'line'" [class.text-white]="trendChartType() === 'line'"
+            [class.text-gray-400]="trendChartType() !== 'line'"><lucide-icon name="chart-spline" [size]="16"></lucide-icon></button>
+        </div>
+      </div>
+    </div>
+
+    @if (data()) {
+    @let o = trendOptions();
+    <apx-chart [series]="o.series" [chart]="o.chart" [xaxis]="o.xaxis" [yaxis]="o.yaxis" [stroke]="o.stroke"
+      [dataLabels]="o.dataLabels" [tooltip]="o.tooltip" [legend]="o.legend" [plotOptions]="o.plotOptions"
+      [colors]="o.colors">
+    </apx-chart>
+    } @else {
+    <div class="flex h-80 items-center justify-center rounded-xl border border-dashed border-[#322a4a] text-sm text-gray-500">
+      Chưa có dữ liệu
+    </div>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+    <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-base font-semibold uppercase tracking-wide text-violet-200">Doanh thu theo ngày</h2>
+        <div class="flex items-center gap-1">
+          <button type="button" (click)="dailyNewestFirst.set(!dailyNewestFirst())"
+            [appTooltip]="dailyNewestFirst() ? 'Mới nhất' : 'Cũ nhất'"
+            class="flex cursor-pointer items-center rounded-md p-1 transition hover:bg-violet-500/15">
+            <lucide-icon [name]="dailyNewestFirst() ? 'calendar-arrow-down' : 'calendar-arrow-up'" [size]="18" class="text-violet-400"></lucide-icon>
+          </button>
+          <button type="button" (click)="goTo('revenue')" class="cursor-pointer text-violet-400 hover:text-violet-300"><lucide-icon name="arrow-up-right" [size]="18"></lucide-icon></button>
+        </div>
+      </div>
+      <div class="custom-scroll max-h-72 overflow-auto">
+        <table class="w-full text-sm">
+          <thead class="sticky top-0 bg-[#1a1628] text-left text-gray-400">
+            <tr>
+              <th class="px-3 py-2.5 font-medium">Ngày</th>
+              <th class="px-3 py-2.5 text-right font-medium">SL đơn</th>
+              <th class="px-3 py-2.5 text-right font-medium">Tiền đơn huỷ</th>
+              <th class="px-3 py-2.5 text-right font-medium">Doanh thu thuần</th>
+              <th class="px-3 py-2.5 text-right font-medium">Tổng tiền đơn</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of dailyRows(); track row.date) {
+            <tr class="border-t border-[#322a4a] text-gray-200">
+              <td class="px-3 py-2.5">{{ formatDate(row.date) }}</td>
+              <td class="px-3 py-2.5 text-right">{{ row.orders }}</td>
+              <td class="px-3 py-2.5 text-right text-red-500">{{ formatNumber(row.cancelledAmount) }}</td>
+              <td class="px-3 py-2.5 text-right text-emerald-500">{{ formatNumber(row.revenue) }}</td>
+              <td class="px-3 py-2.5 text-right">{{ formatNumber(row.totalAmount) }}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="flex flex-col rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+      <h2 class="mb-3 text-base font-semibold uppercase tracking-wide text-violet-200">Cảnh báo hàng hoá</h2>
+      <div class="flex flex-1 flex-col gap-3">
+        <button type="button" (click)="goTo('foods')"
+          class="flex w-full flex-1 cursor-pointer items-center justify-between rounded-xl bg-red-500/5 px-4 py-4 transition hover:bg-red-500/10">
+          <span class="flex items-center gap-3 text-gray-200">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/15 text-red-500"><lucide-icon name="triangle-alert" [size]="18"></lucide-icon></span>
+            Sản phẩm đã hết hàng
+          </span>
+          <span class="flex items-center gap-1 text-lg font-semibold text-white">{{ data()?.outOfStock ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
+        </button>
+        <button type="button" (click)="goTo('foods')"
+          class="flex w-full flex-1 cursor-pointer items-center justify-between rounded-xl bg-amber-500/5 px-4 py-4 transition hover:bg-amber-500/10">
+          <span class="flex items-center gap-3 text-gray-200">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/15 text-amber-500"><lucide-icon name="package-minus" [size]="18"></lucide-icon></span>
+            Sản phẩm sắp hết hàng (còn dưới 5)
+          </span>
+          <span class="flex items-center gap-1 text-lg font-semibold text-white">{{ data()?.lowStock ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
+        </button>
+        <button type="button" (click)="goTo('foods')"
+          class="flex w-full flex-1 cursor-pointer items-center justify-between rounded-xl bg-gray-500/5 px-4 py-4 transition hover:bg-gray-500/10">
+          <span class="flex items-center gap-3 text-gray-200">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/15 text-gray-300"><lucide-icon name="circle-pause" [size]="18"></lucide-icon></span>
+            Sản phẩm đang tạm ngưng bán
+          </span>
+          <span class="flex items-center gap-1 text-lg font-semibold text-white">{{ data()?.unavailable ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 xl:grid-cols-5">
+    <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg xl:col-span-2">
+      <h2 class="mb-3 text-base font-semibold uppercase tracking-wide text-violet-200">Tỷ lệ đơn theo trạng thái</h2>
+      @if (hasStatusData()) {
+      @let d = donutOptions();
+      <apx-chart [series]="d.series" [chart]="d.chart" [labels]="d.labels" [colors]="d.colors" [legend]="d.legend"
+        [dataLabels]="d.dataLabels" [plotOptions]="d.plotOptions" [tooltip]="d.tooltip">
+      </apx-chart>
+      } @else {
+      <div class="flex h-60 items-center justify-center text-sm text-gray-500">Chưa có đơn hàng</div>
+      }
+      <div class="mt-3 space-y-2">
+        @for (s of statusItems(); track s.label) {
+        <div class="flex items-center justify-between text-sm">
+          <span class="flex items-center gap-2 text-gray-300">
+            <span class="h-3 w-3 rounded-full" [style.background]="s.color"></span>
+            {{ s.label }}
+          </span>
+          <span class="font-semibold text-white">{{ s.value }} đơn <span class="ml-1 font-normal text-gray-500">({{ statusPercent(s.value) }})</span></span>
+        </div>
+        }
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg xl:col-span-3">
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base font-semibold uppercase tracking-wide text-violet-200">Top 5 sản phẩm bán chạy nhất</h2>
+          <button type="button" (click)="goTo('product-revenue')" class="cursor-pointer text-violet-400 hover:text-violet-300"><lucide-icon name="arrow-up-right" [size]="18"></lucide-icon></button>
+        </div>
+        <div class="flex rounded-lg border border-[#322a4a] bg-[#1a1628] p-1">
+          <button type="button" (click)="topMetric.set('quantity')" class="cursor-pointer rounded-md px-3 py-1.5 text-sm transition"
+            [class.bg-violet-500]="topMetric() === 'quantity'" [class.text-white]="topMetric() === 'quantity'"
+            [class.text-gray-400]="topMetric() !== 'quantity'">Số lượng</button>
+          <button type="button" (click)="topMetric.set('revenue')" class="cursor-pointer rounded-md px-3 py-1.5 text-sm transition"
+            [class.bg-violet-500]="topMetric() === 'revenue'" [class.text-white]="topMetric() === 'revenue'"
+            [class.text-gray-400]="topMetric() !== 'revenue'">Doanh thu</button>
+        </div>
+      </div>
+
+      @if (topProducts().length === 0) {
+      <div class="flex h-60 items-center justify-center text-sm text-gray-500">Chưa có sản phẩm bán ra trong kỳ</div>
+      } @else {
+      <div class="space-y-4">
+        @for (p of topProducts(); track p.storeFoodId; let i = $index) {
+        <div class="flex items-center gap-3">
+          <span class="w-5 text-center text-sm font-semibold text-gray-400">{{ i + 1 }}</span>
+          @if (p.thumbnailUrl) {
+          <img [src]="p.thumbnailUrl" [alt]="p.foodName" class="h-10 w-10 rounded-lg object-cover" />
+          } @else {
+          <div class="h-10 w-10 rounded-lg bg-[#1a1628]"></div>
+          }
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-3 text-sm">
+              <span class="truncate text-gray-200">{{ p.foodName }}</span>
+              <span class="whitespace-nowrap font-semibold text-white">{{ topValueText(p) }}</span>
+            </div>
+            <div class="mt-1.5 h-2 rounded-full bg-[#1a1628]">
+              <div class="h-2 rounded-full bg-violet-500" [style.width.%]="topValue(p) / topMax() * 100"></div>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+      }
+    </div>
+  </div>
+</div>

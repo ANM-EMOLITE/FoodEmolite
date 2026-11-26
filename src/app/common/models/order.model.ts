@@ -128,6 +128,7 @@ export interface OrderSearchRequest {
   orderSource?: OrderSource | null;
   customerRefCode?: string | null;
   isGuestCustomer?: boolean;
+  excludeCancelled?: boolean;
   fromDate?: string | null;
   toDate?: string | null;
 }

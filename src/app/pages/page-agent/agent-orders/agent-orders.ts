@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AppTableComponent } from '../../../shared/component/table/table';
 import { FilterComponent } from '../../../shared/component/filter/filter';
 import { ToastService } from '../../../common/services/toast.service';
@@ -51,6 +51,7 @@ export class PageAgentOrdersComponent {
     private readonly sanitizer = inject(DomSanitizer);
     private readonly realtimeService = inject(RealtimeService);
     private readonly router = inject(Router);
+    private readonly route = inject(ActivatedRoute);
 
     orders = signal<OrderResponse[]>([]);
     selectedOrderIds = signal<number[]>([]);
@@ -216,6 +217,11 @@ export class PageAgentOrdersComponent {
     ];
 
     constructor() {
+        const status = this.route.snapshot.queryParamMap.get('status');
+        if (status && ORDER_DISPLAY_STATUS_OPTIONS.some(x => x.value === status)) {
+            this.filter.update(f => ({ ...f, status }));
+        }
+
         this.loadMyStore();
 
         this.realtimeService.newOrder$
@@ -297,6 +303,7 @@ export class PageAgentOrdersComponent {
                 storeRefCode: refCode,
                 keyword: this.filter().keyword || null,
                 status: this.filter().status || null,
+                excludeCancelled: !this.filter().status,
                 orderSource: (this.filter().orderSource as OrderSource) || null,
                 promotionType: this.filter().promotionType || null,
                 promotionKeyword: this.filter().promotionKeyword || null,

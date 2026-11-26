@@ -1,4 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
+import { LucideAngularModule } from 'lucide-angular';
+import { AuthService } from '../../../common/services/auth.service';
+import { MyProfileResponse } from '../../../common/models/profile.model';
+import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/confirm-popup';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
@@ -14,7 +18,7 @@ const NOTIFICATION_PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-agent-topbar',
-  imports: [],
+  imports: [LucideAngularModule, ConfirmPopupComponent],
   templateUrl: './agent-topbar.html'
 })
 export class AgentTopbarComponent {
@@ -26,7 +30,12 @@ export class AgentTopbarComponent {
   readonly posSearchService = inject(PosSearchService);
   private readonly storeNotificationService = inject(StoreNotificationService);
 
+  readonly authService = inject(AuthService);
+
   title = signal('');
+  profile = signal<MyProfileResponse | null>(null);
+  isAccountMenuOpen = signal(false);
+  isLogoutConfirmOpen = signal(false);
 
   /** Thông báo đã lưu ở BE (mới nhất trước) — tải lại mỗi khi topbar được tạo nên không mất khi reload / chuyển agent ↔ POS. */
   notifications = signal<StoreNotificationResponse[]>([]);
@@ -56,6 +65,10 @@ export class AgentTopbarComponent {
     this.profileService.getMyProfile().subscribe({
       next: response => {
         const store = response.data?.store;
+
+        if (response.isSuccess && response.data) {
+          this.profile.set(response.data);
+        }
 
         if (response.isSuccess && store) {
           this.storeRefCode.set(store.refCode);
@@ -138,6 +151,38 @@ export class AgentTopbarComponent {
     this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_ORDERS, notification.orderId]);
   }
 
+  @HostListener('document:mousedown', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (this.isAccountMenuOpen() && !target.closest('[data-account-menu]')) {
+      this.isAccountMenuOpen.set(false);
+    }
+  }
+
+  toggleAccountMenu(): void {
+    this.isAccountMenuOpen.update(v => !v);
+    this.isNotificationsOpen.set(false);
+  }
+
+  goToAccountPage(path: string): void {
+    this.isAccountMenuOpen.set(false);
+    this.router.navigate(['/', URL_ENDPOINT.AGENT, path]);
+  }
+
+  openLogoutConfirm(): void {
+    this.isAccountMenuOpen.set(false);
+    this.isLogoutConfirmOpen.set(true);
+  }
+
+  logout(): void {
+    this.isLogoutConfirmOpen.set(false);
+    this.authService.logout();
+    this.router.navigateByUrl(URL_ENDPOINT.LOGIN);
+  }
+
+  readonly profilePath = URL_ENDPOINT.AGENT_PROFILE;
+  readonly storePath = URL_ENDPOINT.AGENT_STORE;
+
   togglePosMode(): void {
     if (this.isPosMode()) {
       this.router.navigate(['/', URL_ENDPOINT.AGENT]);
@@ -158,6 +203,7 @@ export class AgentTopbarComponent {
   }
 
   toggleNotifications(): void {
+    this.isAccountMenuOpen.set(false);
     this.isNotificationsOpen.update(value => !value);
 
     if (this.isNotificationsOpen()) {

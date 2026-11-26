@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { URL_ENDPOINT } from './common/constants/url-endpoint';
 import { roleRedirectGuard } from './common/guard/role-redirect.guard';
+import { agentGuard, agentPosGuard, agentStoreGuard } from './common/guard/agent.guard';
 
 
 export const routes: Routes = [
@@ -26,11 +27,20 @@ export const routes: Routes = [
   {
     path: URL_ENDPOINT.AGENT,
     loadComponent: () => import('./layouts/layout-agent/layout-agent').then(m => m.LayoutAgentComponent),
+    canActivate: [agentGuard],
+    canActivateChild: [agentStoreGuard],
     children: [
       {
         path: '',
-        redirectTo: URL_ENDPOINT.AGENT_PROFILE,
+        redirectTo: URL_ENDPOINT.AGENT_DASHBOARD,
         pathMatch: 'full'
+      },
+      {
+        path: URL_ENDPOINT.AGENT_DASHBOARD,
+        loadComponent: () => import('./pages/page-agent/agent-dashboard/agent-dashboard').then(m => m.AgentDashboardComponent),
+        data: {
+          title: 'Tổng quan'
+        }
       },
       {
         path: URL_ENDPOINT.AGENT_PROFILE,
@@ -171,6 +181,7 @@ export const routes: Routes = [
   {
     path: URL_ENDPOINT.POS,
     loadComponent: () => import('./layouts/layout-pos/layout-pos').then(m => m.LayoutPosComponent),
+    canActivate: [agentPosGuard],
     children: [
       {
         path: '',

@@ -47,3 +47,41 @@ export interface ProductRevenueSearchRequest {
   keyword?: string | null;
   storeRefCode?: string | null;
 }
+export interface DashboardSummary {
+  totalOrders: number;
+  totalAmount: number;
+  revenue: number;
+  paidOrders: number;
+  unpaidOrders: number;
+  unpaidAmount: number;
+  cancelledOrders: number;
+  cancelledAmount: number;
+  customers: number;
+}
+
+export interface DashboardDaily {
+  date: string;
+  orders: number;
+  customers: number;
+  cancelledAmount: number;
+  revenue: number;
+  totalAmount: number;
+}
+
+export interface AgentDashboardResponse {
+  storeName: string;
+  pendingUnpaidOrders: number;
+  fromDate: string;
+  toDate: string;
+  previousFromDate: string;
+  previousToDate: string;
+  current: DashboardSummary;
+  previous: DashboardSummary;
+  daily: DashboardDaily[];
+  previousDaily: DashboardDaily[];
+  outOfStock: number;
+  lowStock: number;
+  unavailable: number;
+  topByQuantity: TopSellingProduct[];
+  topByRevenue: TopSellingProduct[];
+}

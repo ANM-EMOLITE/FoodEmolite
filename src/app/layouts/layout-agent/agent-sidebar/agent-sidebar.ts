@@ -1,60 +1,76 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../../../common/services/auth.service';
-import { ProfileService } from '../../../common/services/profile.service';
+import { Component, inject, signal } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+import { LucideAngularModule } from 'lucide-angular';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
-import { MyProfileResponse } from '../../../common/models/profile.model';
-import { AGENT_NAV_GROUPS } from './agent-sidebar.config';
-import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/confirm-popup';
+import { AGENT_NAV, AgentNavEntry } from './agent-sidebar.config';
 import { StoreNotificationService } from '../../../common/services/store-notification.service';
+import { SidebarStateService } from '../../../common/services/sidebar-state.service';
+import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 
 @Component({
   selector: 'app-agent-sidebar',
   imports: [
+    NgClass,
     RouterLink,
     RouterLinkActive,
-    ConfirmPopupComponent
+    LucideAngularModule,
+    TooltipDirective
   ],
   templateUrl: './agent-sidebar.html'
 })
-export class AgentSidebarComponent implements OnInit {
-  readonly authService = inject(AuthService);
-  readonly navGroups = AGENT_NAV_GROUPS;
+export class AgentSidebarComponent {
+  readonly navEntries = AGENT_NAV;
+  readonly openGroups = signal<Set<string>>(new Set());
   readonly notificationsPath = URL_ENDPOINT.AGENT_NOTIFICATIONS;
 
+  readonly sidebarState = inject(SidebarStateService);
+  readonly collapsed = this.sidebarState.collapsed;
+
   private readonly router = inject(Router);
-  private readonly profileService = inject(ProfileService);
 
   /** Số thông báo chưa đọc — topbar (chuông) cập nhật, sidebar hiện badge ở mục "Thông Báo". */
   readonly unreadCount = inject(StoreNotificationService).unreadCount;
 
-  profile = signal<MyProfileResponse | null>(null);
-  isLogoutConfirmOpen = signal(false);
-
-  ngOnInit(): void {
-    this.loadProfile();
+  constructor() {
+    this.openActiveGroup();
+    this.router.events
+      .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed())
+      .subscribe(() => this.openActiveGroup());
   }
 
-  loadProfile(): void {
-    this.profileService.getMyProfile().subscribe({
-      next: response => {
-        if (!response.isSuccess || !response.data) return;
-        this.profile.set(response.data);
-      }
-    });
+  onGroupClick(key: string): void {
+    if (this.collapsed()) {
+      this.sidebarState.setCollapsed(false);
+      this.openGroups.set(new Set([...this.openGroups(), key]));
+      return;
+    }
+
+    this.toggleGroup(key);
   }
 
-  openLogoutConfirm(): void {
-    this.isLogoutConfirmOpen.set(true);
+  toggleGroup(key: string): void {
+    const next = new Set(this.openGroups());
+    if (next.has(key)) next.delete(key); else next.add(key);
+    this.openGroups.set(next);
   }
 
-  closeLogoutConfirm(): void {
-    this.isLogoutConfirmOpen.set(false);
+  isGroupActive(entry: AgentNavEntry): boolean {
+    return !!entry.children?.some(c => this.isPathActive(c.path));
   }
 
-  logout(): void {
-    this.isLogoutConfirmOpen.set(false);
-    this.authService.logout();
-    this.router.navigateByUrl(URL_ENDPOINT.LOGIN);
+  private isPathActive(path: string): boolean {
+    const url = this.router.url.split('?')[0];
+    const full = path.startsWith('/') ? path : `/${URL_ENDPOINT.AGENT}/${path}`;
+    return url === full || url.startsWith(full + '/');
+  }
+
+  private openActiveGroup(): void {
+    const active = this.navEntries.find(e => this.isGroupActive(e));
+    if (active && !this.openGroups().has(active.key)) {
+      this.openGroups.set(new Set([...this.openGroups(), active.key]));
+    }
   }
 }

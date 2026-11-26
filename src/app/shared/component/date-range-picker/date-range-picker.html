@@ -1,0 +1,75 @@
+<div class="relative inline-block">
+  <button type="button" (click)="toggle()"
+    class="flex h-[42px] cursor-pointer items-center gap-3 rounded-lg border bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60"
+    [ngClass]="isOpen ? 'border-violet-500' : 'border-[#322a4a]'">
+    <span [class.text-violet-300]="isOpen && !draftTo">{{ display(isOpen && draftFrom ? draftFrom : from) }}</span>
+    <lucide-icon name="arrow-right" [size]="14" class="text-gray-500"></lucide-icon>
+    <span>{{ display(isOpen && draftFrom ? draftTo : to) }}</span>
+    <lucide-icon name="calendar" [size]="16" class="ml-2 text-violet-300"></lucide-icon>
+  </button>
+
+  @if (isOpen) {
+  <div class="absolute left-0 top-full z-50 mt-2 flex rounded-xl border border-[#322a4a] bg-[#171322] shadow-2xl">
+    <div class="flex w-40 shrink-0 flex-col gap-0.5 border-r border-[#322a4a] p-2">
+      @for (preset of presets; track preset.key) {
+      <button type="button" (click)="selectPreset(preset)"
+        class="cursor-pointer rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-violet-500/10 hover:text-violet-300"
+        [class.bg-violet-500/15]="isActivePreset(preset)"
+        [class.text-violet-300]="isActivePreset(preset)" [class.font-semibold]="isActivePreset(preset)"
+        [class.text-gray-200]="!isActivePreset(preset)">
+        {{ preset.label }}
+      </button>
+      }
+    </div>
+
+    <div class="flex">
+      @for (cal of [{ m: calendarMonth, y: calendarYear, first: true }, { m: secondMonth, y: secondYear, first: false }]; track $index) {
+      <div class="w-[300px] p-3" [class.hidden]="!cal.first" [class.md:block]="!cal.first">
+        <div class="mb-2 flex h-8 items-center justify-between border-b border-[#322a4a] pb-2">
+          <div class="flex w-14 gap-1">
+            @if (cal.first) {
+            <button type="button" (click)="shiftMonth(-12)" title="Năm trước"
+              class="flex cursor-pointer items-center rounded p-0.5 text-gray-400 hover:text-violet-300"><lucide-icon name="chevrons-left" [size]="16"></lucide-icon></button>
+            <button type="button" (click)="shiftMonth(-1)" title="Tháng trước"
+              class="flex cursor-pointer items-center rounded p-0.5 text-gray-400 hover:text-violet-300"><lucide-icon name="chevron-left" [size]="16"></lucide-icon></button>
+            }
+          </div>
+          <span class="text-sm font-semibold text-violet-200">Tháng {{ cal.m + 1 }} / {{ cal.y }}</span>
+          <div class="flex w-14 justify-end gap-1">
+            @if (!cal.first) {
+            <button type="button" (click)="shiftMonth(1)" title="Tháng sau"
+              class="flex cursor-pointer items-center rounded p-0.5 text-gray-400 hover:text-violet-300"><lucide-icon name="chevron-right" [size]="16"></lucide-icon></button>
+            <button type="button" (click)="shiftMonth(12)" title="Năm sau"
+              class="flex cursor-pointer items-center rounded p-0.5 text-gray-400 hover:text-violet-300"><lucide-icon name="chevrons-right" [size]="16"></lucide-icon></button>
+            }
+          </div>
+        </div>
+
+        <div class="mb-1 grid grid-cols-7">
+          @for (day of weekDays; track day) {
+          <div class="py-1.5 text-center text-xs font-medium text-gray-500">{{ day }}</div>
+          }
+        </div>
+
+        <div class="grid grid-cols-7 gap-y-1">
+          @for (day of getCalendarDays(cal.m, cal.y); track day.value) {
+          <button type="button" (click)="selectDay(day.value)" (mouseenter)="hoverValue = day.value"
+            class="flex h-9 cursor-pointer items-center justify-center text-sm transition"
+            [class.rounded-lg]="!isInRange(day.value)"
+            [class.bg-violet-600]="isEdge(day.value)" [class.text-white]="isEdge(day.value)"
+            [class.font-semibold]="isEdge(day.value) || day.isToday"
+            [class.bg-violet-500/15]="isInRange(day.value)"
+            [class.text-gray-600]="!day.isCurrentMonth && !isEdge(day.value)"
+            [class.text-gray-200]="day.isCurrentMonth && !isEdge(day.value)"
+            [class.hover:bg-violet-500/15]="!isEdge(day.value)"
+            [class.ring-1]="day.isToday && !isEdge(day.value)" [class.ring-violet-500]="day.isToday && !isEdge(day.value)">
+            {{ day.label }}
+          </button>
+          }
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+  }
+</div>

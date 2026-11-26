@@ -6,6 +6,7 @@ export const URL_ENDPOINT = {
   AGENT: 'agent',
   /** Bán hàng tại quầy: chủ cửa hàng dùng trang đặt món của khách, nhưng giữ topbar của agent. */
   POS: 'pos',
+  AGENT_DASHBOARD: 'dashboard',
   AGENT_PROFILE: 'profile',
   AGENT_FOODS: 'foods',
   AGENT_INVENTORY: 'inventory',

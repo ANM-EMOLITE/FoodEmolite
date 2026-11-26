@@ -1,41 +1,61 @@
-<nav class="fixed left-0 top-0 z-30 flex h-screen w-60 shrink-0 flex-col border-r border-white/5 bg-[#130f21]">
-  <div class="flex h-16 items-center gap-3  px-5">
+<nav class="fixed left-0 top-0 z-30 flex h-screen shrink-0 flex-col border-r border-white/5 bg-[#130f21] transition-[width] duration-200"
+  [ngClass]="collapsed() ? 'w-[72px]' : 'w-60'">
+  <div class="relative flex h-16 items-center gap-3" [ngClass]="collapsed() ? 'justify-center px-2' : 'px-5'">
     <button type="button" class="flex shrink-0 items-center gap-3 text-left cursor-pointer">
-
       <div class="flex h-12 w-12 items-center justify-center rounded-md bg-violet-600 text-sm font-bold text-white">
         <img src="ei2.webp" class="h-8 w-8 rounded-md object-cover" />
       </div>
 
-      <div class="hidden sm:block">
+      @if (!collapsed()) {
+      <div>
         <p class="text-base font-bold tracking-tight leading-none text-white">Food</p>
         <p class="text-xs text-violet-400 font-medium tracking-widest uppercase">Emolite</p>
       </div>
+      }
+    </button>
+
+    <button type="button" (click)="sidebarState.toggle()"
+      [appTooltip]="collapsed() ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'"
+      class="absolute -right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#322a4a] bg-[#171322] text-gray-500 shadow-sm transition hover:text-violet-500">
+      <lucide-icon [name]="collapsed() ? 'chevrons-right' : 'chevrons-left'" [size]="14"></lucide-icon>
     </button>
   </div>
 
-  <div class="custom-scroll flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
-    @for (group of navGroups; track group.title) {
+  <div class="custom-scroll flex flex-1 flex-col gap-1 overflow-y-auto py-4" [ngClass]="collapsed() ? 'px-2' : 'px-3'">
+    @for (entry of navEntries; track entry.key) {
+    @if (entry.path) {
+    <a [routerLink]="[entry.path]" routerLinkActive="bg-violet-500/15 text-violet-300"
+      [appTooltip]="collapsed() ? entry.label : ''"
+      class="group flex items-center gap-3 rounded-lg py-2.5 text-sm font-semibold uppercase tracking-wide text-gray-500 transition-colors hover:bg-white/5"
+      [ngClass]="collapsed() ? 'justify-center px-0' : 'px-3'">
+      <lucide-icon [name]="entry.icon" [size]="20" class="shrink-0 transition-colors group-hover:text-violet-500"></lucide-icon>
+      @if (!collapsed()) {
+      {{ entry.label }}
+      }
+    </a>
+    } @else {
     <div>
-      <p class="text-sm font-semibold tracking-widest text-gray-400 uppercase px-2 mb-2">
-        {{ group.title }}
-      </p>
+      <button type="button" (click)="onGroupClick(entry.key)"
+        [appTooltip]="collapsed() ? entry.label : ''"
+        class="group flex w-full cursor-pointer items-center gap-3 rounded-lg py-2.5 text-sm font-semibold uppercase tracking-wide transition-colors hover:bg-white/5"
+        [ngClass]="collapsed() ? 'justify-center px-0' : 'px-3'"
+        [class.bg-violet-500/15]="collapsed() && isGroupActive(entry)"
+        [class.text-violet-300]="isGroupActive(entry)" [class.text-gray-500]="!isGroupActive(entry)">
+        <lucide-icon [name]="entry.icon" [size]="20" class="shrink-0 transition-colors group-hover:text-violet-500"></lucide-icon>
+        @if (!collapsed()) {
+        <span class="flex-1 text-left">{{ entry.label }}</span>
+        <lucide-icon name="chevron-down" [size]="16" class="shrink-0 transition-transform duration-200"
+          [class.rotate-180]="openGroups().has(entry.key)"></lucide-icon>
+        }
+      </button>
 
-      <ul class="space-y-0.5">
-        @for (item of group.items; track item.path) {
+      @if (!collapsed() && openGroups().has(entry.key)) {
+      <ul class="mb-1 ml-5 space-y-0.5 border-l border-[#322a4a] pl-3 pt-1">
+        @for (item of entry.children; track item.path) {
         <li>
           <a [routerLink]="[item.path]" routerLinkActive="bg-violet-500/15 text-violet-300 font-semibold"
-            class="flex items-center gap-2.5 rounded-md px-2 py-2 text-sm font-medium text-gray-500 transition-colors hover:bg-white/5 hover:text-white">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              @for (shape of item.icon; track $index) {
-              @if (shape.d) {
-              <path [attr.d]="shape.d" />
-              } @else {
-              <circle [attr.cx]="shape.cx" [attr.cy]="shape.cy" [attr.r]="shape.r"
-                [attr.fill]="shape.solid ? 'currentColor' : null" [attr.stroke]="shape.solid ? 'none' : null" />
-              }
-              }
-            </svg>
+            class="group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-gray-500 transition-colors hover:bg-white/5">
+            <lucide-icon [name]="item.icon" [size]="18" class="shrink-0 transition-colors group-hover:text-violet-500"></lucide-icon>
             {{ item.label }}
 
             @if (item.path === notificationsPath && unreadCount() > 0) {
@@ -48,44 +68,9 @@
         </li>
         }
       </ul>
+      }
     </div>
     }
-  </div>
-
-  <div class="border-t border-[#322a4a] px-3 py-4">
-    <div class="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-2 transition-colors hover:bg-violet-500/10">
-      <div
-        class="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-violet-600 text-xs font-semibold text-white">
-        @if (profile()?.profile?.avatarUrl) {
-        <img [src]="profile()?.profile?.avatarUrl" class="h-full w-full object-cover" />
-        } @else {
-        {{ authService.currentUser()?.username?.charAt(0) || 'U' }}
-        }
-      </div>
-
-      <div class="min-w-0 flex-1">
-        <p class="truncate text-sm font-semibold text-white">
-          {{ profile()?.profile?.fullName || authService.currentUser()?.username }}
-        </p>
-        <p class="truncate text-[11px] text-gray-400">
-          {{ profile()?.store?.storeName || "Chưa tạo cửa hàng"}}
-        </p>
-      </div>
-
-      <button type="button" (click)="openLogoutConfirm(); $event.stopPropagation()"
-        class="flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-violet-500/15 hover:text-violet-300"
-        title="Đăng xuất">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15">
-          <path d="M13 4.5h2.5a1 1 0 011 1v9a1 1 0 01-1 1H13" stroke-linecap="round" />
-          <path d="M8.5 13.5L12 10l-3.5-3.5M12 10H4" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </button>
-    </div>
+    }
   </div>
 </nav>
-
-@if (isLogoutConfirmOpen()) {
-<app-confirm-popup title="Đăng xuất" message="Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này không?"
-  confirmText="Đăng xuất" cancelText="Huỷ" (confirmed)="logout()" (cancelled)="closeLogoutConfirm()">
-</app-confirm-popup>
-}

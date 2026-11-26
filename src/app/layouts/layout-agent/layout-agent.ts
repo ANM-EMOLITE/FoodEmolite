@@ -1,5 +1,7 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { NgClass } from '@angular/common';
+import { SidebarStateService } from '../../common/services/sidebar-state.service';
 import { AgentSidebarComponent } from './agent-sidebar/agent-sidebar';
 import { AgentTopbarComponent } from './agent-topbar/agent-topbar';
 import { ProfileService } from '../../common/services/profile.service';
@@ -9,6 +11,7 @@ import { RealtimeService } from '../../common/services/realtime.service';
   selector: 'app-layout-agent',
   imports: [
     RouterOutlet,
+    NgClass,
     AgentSidebarComponent,
     AgentTopbarComponent
   ],
@@ -17,6 +20,7 @@ import { RealtimeService } from '../../common/services/realtime.service';
 export class LayoutAgentComponent implements OnInit, OnDestroy {
   private readonly profileService = inject(ProfileService);
   private readonly realtimeService = inject(RealtimeService);
+  readonly sidebarState = inject(SidebarStateService);
 
   ngOnInit(): void {
     this.realtimeService.connect();
