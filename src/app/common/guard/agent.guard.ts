@@ -17,7 +17,9 @@ export const AGENT_VALIDATION_CODE = {
 export const AGENT_STORE_FREE_PATHS: string[] = [
     URL_ENDPOINT.AGENT_PROFILE,
     URL_ENDPOINT.AGENT_STORE,
-    URL_ENDPOINT.AGENT_SETTINGS
+    URL_ENDPOINT.AGENT_SETTINGS,
+    URL_ENDPOINT.AGENT_SETTINGS_PASSWORD,
+    URL_ENDPOINT.AGENT_SETTINGS_BANK
 ];
 
 let approvedToken: string | null = null;
@@ -38,7 +40,7 @@ export function validateAgent(requireStore: boolean): Observable<true | UrlTree>
     const router = inject(Router);
 
     const loginUrl = router.createUrlTree([`/${URL_ENDPOINT.LOGIN}`]);
-    const storeUrl = router.createUrlTree([`/${URL_ENDPOINT.AGENT}/${URL_ENDPOINT.AGENT_STORE}`]);
+    const storeUrl = router.parseUrl(`/${URL_ENDPOINT.AGENT}/${URL_ENDPOINT.AGENT_SETTINGS}/${URL_ENDPOINT.AGENT_STORE}`);
     const token = authService.token();
 
     if (!token) {

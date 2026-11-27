@@ -3,6 +3,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../../common/services/auth.service';
 import { MyProfileResponse } from '../../../common/models/profile.model';
 import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/confirm-popup';
+import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
@@ -11,14 +12,14 @@ import { NotificationSoundService } from '../../../common/services/notification-
 import { ProfileService } from '../../../common/services/profile.service';
 import { PosSearchService } from '../../../common/services/pos-search.service';
 import { StoreNotificationService } from '../../../common/services/store-notification.service';
-import { StoreNotificationResponse } from '../../../common/models/store-notification.model';
+import { StoreNotificationGroup, StoreNotificationResponse } from '../../../common/models/store-notification.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 
 const NOTIFICATION_PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-agent-topbar',
-  imports: [LucideAngularModule, ConfirmPopupComponent],
+  imports: [LucideAngularModule, ConfirmPopupComponent, TooltipDirective],
   templateUrl: './agent-topbar.html'
 })
 export class AgentTopbarComponent {
@@ -37,11 +38,22 @@ export class AgentTopbarComponent {
   isAccountMenuOpen = signal(false);
   isLogoutConfirmOpen = signal(false);
 
-  /** Thông báo đã lưu ở BE (mới nhất trước) — tải lại mỗi khi topbar được tạo nên không mất khi reload / chuyển agent ↔ POS. */
-  notifications = signal<StoreNotificationResponse[]>([]);
   /** Dùng chung với sidebar (badge mục "Thông Báo") qua StoreNotificationService. */
   unreadCount = this.storeNotificationService.unreadCount;
   isNotificationsOpen = signal(false);
+
+  readonly notificationTabs: { key: StoreNotificationGroup; label: string; icon: string }[] = [
+    { key: 'order', label: 'Đơn hàng', icon: 'receipt-text' },
+    { key: 'stock', label: 'Tồn kho', icon: 'package' }
+  ];
+
+  notificationTab = signal<StoreNotificationGroup>('order');
+  notifications = signal<StoreNotificationResponse[]>([]);
+  stockNotifications = signal<StoreNotificationResponse[]>([]);
+  orderUnread = signal(0);
+  stockUnread = signal(0);
+  private openedBadges = signal<Record<StoreNotificationGroup, number>>({ order: 0, stock: 0 });
+  private tempId = -1;
 
   storeRefCode = signal<string | null>(null);
   storeName = signal('');
@@ -77,15 +89,17 @@ export class AgentTopbarComponent {
       }
     });
 
-    this.loadNotifications();
+    this.loadNotifications('order');
+    this.loadNotifications('stock');
 
-    // Trang Thông báo đánh dấu đã đọc → tải lại để số trên chuông khớp.
     this.storeNotificationService.changed$
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.loadNotifications());
+      .subscribe(() => {
+        this.loadNotifications('order');
+        this.loadNotifications('stock');
+      });
 
     this.realtimeService.newOrder$.pipe(takeUntilDestroyed()).subscribe(notification => {
-      // Đã có trong danh sách (vd: vừa tải lại từ BE) thì bỏ qua để không đếm trùng.
       if (this.notifications().some(n => n.id === notification.notificationId)) {
         return;
       }
@@ -103,37 +117,86 @@ export class AgentTopbarComponent {
       };
 
       this.notifications.update(list => [item, ...list].slice(0, NOTIFICATION_PAGE_SIZE));
-      this.unreadCount.update(count => count + 1);
+      this.orderUnread.update(count => count + 1);
+      this.syncUnread();
       this.notificationSoundService.playNewOrder();
 
-      // Đang mở sẵn danh sách thì coi như đã xem luôn.
-      if (this.isNotificationsOpen()) {
-        this.markAllRead();
+      if (this.isNotificationsOpen() && this.notificationTab() === 'order') {
+        this.markGroupRead('order');
+      }
+    });
+
+    this.realtimeService.stockAlert$.pipe(takeUntilDestroyed()).subscribe(alert => {
+      const item: StoreNotificationResponse = {
+        id: this.tempId--,
+        type: alert.type,
+        orderId: null,
+        orderCode: null,
+        storeRefCode: alert.storeRefCode,
+        customerName: null,
+        totalAmount: null,
+        storeFoodId: alert.storeFoodId,
+        foodName: alert.foodName,
+        quantity: alert.quantity,
+        isRead: false,
+        createdAt: alert.createdAt
+      };
+
+      this.stockNotifications.update(list => [item, ...list].slice(0, NOTIFICATION_PAGE_SIZE));
+      this.stockUnread.update(count => count + 1);
+      this.syncUnread();
+
+      if (this.isNotificationsOpen() && this.notificationTab() === 'stock') {
+        this.markGroupRead('stock');
       }
     });
   }
 
-  private loadNotifications(): void {
-    this.storeNotificationService.getMyStore(1, NOTIFICATION_PAGE_SIZE).subscribe({
+  private loadNotifications(group: StoreNotificationGroup): void {
+    this.storeNotificationService.getMyStoreByGroup(group, 1, NOTIFICATION_PAGE_SIZE).subscribe({
       next: response => {
         if (!response.isSuccess || !response.data) {
           return;
         }
 
-        this.notifications.set(response.data.items);
-        this.unreadCount.set(response.data.unreadCount);
+        if (group === 'order') {
+          this.notifications.set(response.data.items);
+        } else {
+          this.stockNotifications.set(response.data.items);
+        }
+
+        this.orderUnread.set(response.data.orderUnreadCount ?? 0);
+        this.stockUnread.set(response.data.stockUnreadCount ?? 0);
+        this.syncUnread();
       }
     });
   }
 
-  private markAllRead(): void {
-    if (this.unreadCount() === 0) {
+  private syncUnread(): void {
+    this.unreadCount.set(this.orderUnread() + this.stockUnread());
+  }
+
+  private markGroupRead(group: StoreNotificationGroup): void {
+    const unread = group === 'order' ? this.orderUnread : this.stockUnread;
+    const list = group === 'order' ? this.notifications : this.stockNotifications;
+
+    if (unread() === 0) {
       return;
     }
 
-    this.notifications.update(list => list.map(n => ({ ...n, isRead: true })));
-    this.unreadCount.set(0);
-    this.storeNotificationService.markAllRead().subscribe();
+    list.update(items => items.map(n => ({ ...n, isRead: true })));
+    unread.set(0);
+    this.syncUnread();
+    this.storeNotificationService.markGroupRead(group).subscribe();
+  }
+
+  selectNotificationTab(tab: StoreNotificationGroup): void {
+    this.notificationTab.set(tab);
+    this.markGroupRead(tab);
+  }
+
+  tabBadge(tab: StoreNotificationGroup): number {
+    return this.openedBadges()[tab];
   }
 
   viewAllNotifications(): void {
@@ -144,6 +207,11 @@ export class AgentTopbarComponent {
   openNotification(notification: StoreNotificationResponse): void {
     this.isNotificationsOpen.set(false);
 
+    if (notification.type === 'LOW_STOCK' || notification.type === 'OUT_OF_STOCK') {
+      this.openStockPage(notification.type);
+      return;
+    }
+
     if (!notification.orderId) {
       return;
     }
@@ -151,11 +219,19 @@ export class AgentTopbarComponent {
     this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_ORDERS, notification.orderId]);
   }
 
+  openStockPage(status?: string): void {
+    this.isNotificationsOpen.set(false);
+    this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_INVENTORY_STOCK], status ? { queryParams: { status } } : {});
+  }
+
   @HostListener('document:mousedown', ['$event'])
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
     if (this.isAccountMenuOpen() && !target.closest('[data-account-menu]')) {
       this.isAccountMenuOpen.set(false);
+    }
+    if (this.isNotificationsOpen() && !target.closest('[data-notification-menu]')) {
+      this.isNotificationsOpen.set(false);
     }
   }
 
@@ -166,7 +242,7 @@ export class AgentTopbarComponent {
 
   goToAccountPage(path: string): void {
     this.isAccountMenuOpen.set(false);
-    this.router.navigate(['/', URL_ENDPOINT.AGENT, path]);
+    this.router.navigateByUrl(`/${URL_ENDPOINT.AGENT}/${URL_ENDPOINT.AGENT_SETTINGS}/${path}`);
   }
 
   openLogoutConfirm(): void {
@@ -182,6 +258,7 @@ export class AgentTopbarComponent {
 
   readonly profilePath = URL_ENDPOINT.AGENT_PROFILE;
   readonly storePath = URL_ENDPOINT.AGENT_STORE;
+  readonly passwordPath = URL_ENDPOINT.AGENT_SETTINGS_PASSWORD;
 
   togglePosMode(): void {
     if (this.isPosMode()) {
@@ -204,11 +281,16 @@ export class AgentTopbarComponent {
 
   toggleNotifications(): void {
     this.isAccountMenuOpen.set(false);
-    this.isNotificationsOpen.update(value => !value);
 
     if (this.isNotificationsOpen()) {
-      this.markAllRead();
+      this.isNotificationsOpen.set(false);
+      return;
     }
+
+    this.openedBadges.set({ order: this.orderUnread(), stock: this.stockUnread() });
+    const tab: StoreNotificationGroup = this.orderUnread() > 0 || this.stockUnread() === 0 ? 'order' : 'stock';
+    this.isNotificationsOpen.set(true);
+    this.selectNotificationTab(tab);
   }
 
   formatCurrency(value: number | null): string {

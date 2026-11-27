@@ -9,6 +9,7 @@ import { AGENT_NAV, AgentNavEntry } from './agent-sidebar.config';
 import { StoreNotificationService } from '../../../common/services/store-notification.service';
 import { SidebarStateService } from '../../../common/services/sidebar-state.service';
 import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
+import { ProfileService } from '../../../common/services/profile.service';
 
 @Component({
   selector: 'app-agent-sidebar',
@@ -34,7 +35,14 @@ export class AgentSidebarComponent {
   /** Số thông báo chưa đọc — topbar (chuông) cập nhật, sidebar hiện badge ở mục "Thông Báo". */
   readonly unreadCount = inject(StoreNotificationService).unreadCount;
 
+  readonly posQueryParams = signal<{ storeRefCode: string } | null>(null);
+
   constructor() {
+    inject(ProfileService).getMyProfile().subscribe(res => {
+      const refCode = res.data?.store?.refCode;
+      if (res.isSuccess && refCode) this.posQueryParams.set({ storeRefCode: refCode });
+    });
+
     this.openActiveGroup();
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed())

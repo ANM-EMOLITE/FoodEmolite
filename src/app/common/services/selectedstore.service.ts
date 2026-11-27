@@ -9,6 +9,8 @@ export interface SelectedStoreInfo {
   storeName: string;
   address: string | null;
   thumbnailUrl: string | null;
+  allowCash?: boolean;
+  allowBankTransfer?: boolean;
 }
 
 @Injectable({
@@ -35,7 +37,9 @@ export class SelectedStoreService {
     const info: SelectedStoreInfo = {
       storeName: store.storeName,
       address: store.address,
-      thumbnailUrl: store.thumbnailUrl
+      thumbnailUrl: store.thumbnailUrl,
+      allowCash: store.allowCash,
+      allowBankTransfer: store.allowBankTransfer
     };
 
     sessionStorage.setItem(STORAGE_KEY, store.refCode);

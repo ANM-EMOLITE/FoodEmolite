@@ -1,0 +1,140 @@
+<div class="space-y-4">
+  <div class="flex items-center gap-3">
+    <button type="button" (click)="back()"
+      class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#322a4a] bg-[#171322] text-gray-400 transition hover:text-violet-400">
+      <lucide-icon name="arrow-left" [size]="18"></lucide-icon>
+    </button>
+    <div>
+      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Tạo phiếu nhập kho</h1>
+      <p class="mt-1 text-md text-gray-500">Cộng số lượng vào kho và cập nhật giá vốn bình quân</p>
+    </div>
+  </div>
+
+  <div class="grid gap-4 xl:grid-cols-[1fr_340px]">
+    <div class="space-y-4 rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+      <div>
+        <label class="mb-1 block text-sm font-medium text-gray-300">Thêm món</label>
+        <app-search-select [options]="foodOptions()" [value]="null"
+          [placeholder]="loadingFoods() ? 'Đang tải danh sách món...' : 'Chọn món cần nhập'"
+          searchPlaceholder="Tìm theo tên hoặc mã" (selected)="addFood($event)">
+        </app-search-select>
+      </div>
+
+      <div class="custom-scroll overflow-x-auto rounded-lg border border-[#322a4a]">
+        <table class="w-full min-w-[680px] text-sm">
+          <thead class="bg-[#1a1628] text-left text-xs uppercase text-violet-300">
+            <tr>
+              <th class="px-3 py-3">Món</th>
+              <th class="w-24 px-3 py-3 text-right">Tồn</th>
+              <th class="w-32 px-3 py-3">Số lượng nhập</th>
+              <th class="w-44 px-3 py-3">Giá nhập</th>
+              <th class="w-36 px-3 py-3 text-right">Thành tiền</th>
+              <th class="w-12 px-3 py-3"></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (line of lines(); track line.food.id; let i = $index) {
+            <tr class="border-t border-[#322a4a]">
+              <td class="px-3 py-2.5">
+                <div class="font-medium text-white">{{ line.food.foodName }}</div>
+                <div class="text-xs text-gray-500">{{ line.food.productCode }}</div>
+              </td>
+              <td class="px-3 py-2.5 text-right text-gray-400">{{ line.food.quantity }}</td>
+              <td class="px-3 py-2.5">
+                <input type="number" min="1" [ngModel]="line.quantity" (ngModelChange)="updateLine(i, { quantity: $event })"
+                  class="h-9 w-full rounded-md border border-[#322a4a] bg-[#1a1628] px-2 text-sm text-white outline-none focus:border-violet-500" />
+              </td>
+              <td class="px-3 py-2.5">
+                <input type="number" min="0" [ngModel]="line.unitCost" (ngModelChange)="updateLine(i, { unitCost: $event })"
+                  class="h-9 w-full rounded-md border border-[#322a4a] bg-[#1a1628] px-2 text-sm text-white outline-none focus:border-violet-500"
+                  [style.border-color]="isCostChanged(line) ? '#f59e0b' : null" />
+                @if (isCostChanged(line)) {
+                <div class="mt-1 text-xs text-amber-500">Giá vốn hiện tại: {{ formatCurrency(line.food.costPrice ?? 0) }}</div>
+                }
+              </td>
+              <td class="px-3 py-2.5 text-right text-white">{{ formatCurrency((line.quantity || 0) * (line.unitCost || 0)) }}</td>
+              <td class="px-3 py-2.5 text-center">
+                <button type="button" (click)="removeLine(i)"
+                  class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-gray-400 transition hover:bg-red-500/10 hover:text-red-500">
+                  <lucide-icon name="trash-2" [size]="16"></lucide-icon>
+                </button>
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="6" class="px-3 py-12 text-center text-gray-500">
+                <lucide-icon name="package-plus" [size]="32" [strokeWidth]="1.5" class="mx-auto mb-2 block text-violet-400"></lucide-icon>
+                Chưa chọn món nào, hãy chọn món ở ô phía trên
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="h-fit space-y-4 rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg xl:sticky xl:top-20">
+      <h2 class="text-base font-semibold uppercase tracking-wide text-violet-200">Thông tin phiếu</h2>
+
+      <div>
+        <label class="mb-1 block text-sm font-medium text-gray-300">Nhà cung cấp</label>
+        <app-search-select [options]="supplierOptions()" [value]="supplierId()" placeholder="Không bắt buộc"
+          searchPlaceholder="Tìm theo tên hoặc mã" (selected)="supplierId.set($event.value || null)">
+        </app-search-select>
+      </div>
+
+      <div>
+        <label class="mb-1 block text-sm font-medium text-gray-300">Ghi chú</label>
+        <textarea [(ngModel)]="note" rows="3" placeholder="Không bắt buộc"
+          class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
+      </div>
+
+      <div class="space-y-2 rounded-lg bg-[#1a1628] p-4 text-sm">
+        <div class="flex justify-between text-gray-400">
+          <span>Số món</span>
+          <span class="font-medium text-white">{{ lines().length }}</span>
+        </div>
+        <div class="flex justify-between text-gray-400">
+          <span>Tổng số lượng</span>
+          <span class="font-medium text-white">{{ totalQuantity() }}</span>
+        </div>
+        <div class="flex justify-between border-t border-[#322a4a] pt-2 text-gray-400">
+          <span>Tổng tiền</span>
+          <span class="text-base font-semibold text-violet-400">{{ formatCurrency(totalAmount()) }}</span>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button type="button" (click)="back()"
+          class="flex-1 cursor-pointer rounded-md border border-[#322a4a] px-4 py-2.5 text-sm text-gray-300 transition hover:bg-white/5">
+          Huỷ
+        </button>
+        <button type="button" (click)="submit()" [disabled]="!isValid() || isSubmitting()"
+          class="flex-1 cursor-pointer rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
+          {{ isSubmitting() ? 'Đang lưu...' : 'Lưu phiếu nhập' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (isCostConfirmOpen()) {
+<app-confirm-popup title="Giá nhập khác giá vốn hiện tại"
+  message="Giá vốn của các món dưới đây sẽ được tính lại theo bình quân gia quyền. Bạn có chắc muốn tiếp tục?"
+  confirmText="Xác nhận nhập hàng" [isSubmitting]="isSubmitting()" (confirmed)="confirmCostChange()"
+  (cancelled)="isCostConfirmOpen.set(false)">
+  <div class="mt-4 max-h-60 space-y-2 overflow-y-auto custom-scroll">
+    @for (line of costChangedLines(); track line.food.id) {
+    <div class="rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm">
+      <div class="font-medium text-white">{{ line.food.foodName }}</div>
+      <div class="mt-1 grid grid-cols-3 gap-2 text-sm text-white/50">
+        <div>Giá vốn cũ<div class="text-white/80">{{ formatCurrency(line.food.costPrice ?? 0) }}</div></div>
+        <div>Giá nhập<div class="text-amber-400">{{ formatCurrency(line.unitCost || 0) }}</div></div>
+        <div>Giá vốn mới<div class="text-white">{{ formatCurrency(line.newCostPrice) }}</div></div>
+      </div>
+    </div>
+    }
+  </div>
+</app-confirm-popup>
+}

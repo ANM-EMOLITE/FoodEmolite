@@ -10,14 +10,13 @@ import { TableColumn, TableRow } from '../../../../common/models/front-end/table
 import { URL_ENDPOINT } from '../../../../common/constants/url-endpoint';
 import { AppTableComponent } from '../../../../shared/component/table/table';
 import { ConfirmPopupComponent } from '../../../../shared/component/confirm-popup/confirm-popup';
-import { PopUpInventoryDocumentComponent } from '../../agent-inventory/pop-up-inventory-document/pop-up-inventory-document';
 import { PopUpSupplierFormComponent } from '../pop-up-supplier-form/pop-up-supplier-form';
 
 type SupplierDetailTab = 'info' | 'receipts';
 
 @Component({
     selector: 'app-page-agent-supplier-detail',
-    imports: [DatePipe, AppTableComponent, ConfirmPopupComponent, PopUpInventoryDocumentComponent, PopUpSupplierFormComponent],
+    imports: [DatePipe, AppTableComponent, ConfirmPopupComponent, PopUpSupplierFormComponent],
     templateUrl: './agent-supplier-detail.html'
 })
 export class PageAgentSupplierDetailComponent {
@@ -48,7 +47,6 @@ export class PageAgentSupplierDetailComponent {
     readonly asc = signal(false);
     readonly receiptsLoaded = signal(false);
 
-    readonly viewingReceipt = signal<InventoryReceiptResponse | null>(null);
     readonly isFormOpen = signal(false);
     readonly isDeleteOpen = signal(false);
     readonly isSubmitting = signal(false);
@@ -149,11 +147,7 @@ export class PageAgentSupplierDetailComponent {
     }
 
     openReceipt(row: TableRow): void {
-        this.inventoryService.getReceipt(Number(row.id)).subscribe({
-            next: response => response.isSuccess && response.data
-                ? this.viewingReceipt.set(response.data)
-                : this.toastService.error(response.message || 'Không tải được phiếu nhập')
-        });
+        this.router.navigateByUrl(`/${URL_ENDPOINT.AGENT}/${URL_ENDPOINT.AGENT_INVENTORY}/receipts/${row.id}`);
     }
 
     save(request: SaveSupplierRequest): void {

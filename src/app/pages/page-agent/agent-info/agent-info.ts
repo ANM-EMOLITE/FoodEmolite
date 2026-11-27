@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProfileService } from '../../../common/services/profile.service';
@@ -26,10 +27,11 @@ type ProfileTab = 'personal' | 'bank';
 })
 export class PageAgentInfoComponent implements OnInit {
   private readonly profileService = inject(ProfileService);
+  private readonly route = inject(ActivatedRoute);
   private readonly vietQrService = inject(VietQrService);
 
   bankOptions = signal<DropdownOption[]>([]);
-  activeTab = signal<ProfileTab>('personal');
+  activeTab = signal<ProfileTab>(this.route.snapshot.data['section'] === 'bank' ? 'bank' : 'personal');
   profile = signal<MyProfileResponse | null>(null);
 
   loading = signal(false);

@@ -2,10 +2,10 @@
   <div class="flex items-start justify-between gap-4">
     <div>
       <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
-        Thông Tin Đại Lý
+        {{ activeTab() === 'bank' ? 'Tài Khoản Ngân Hàng' : 'Thông Tin Tài Khoản' }}
       </h1>
       <p class="mt-2 text-md leading-4 text-gray-500">
-        Quản lý thông tin cá nhân và tài khoản ngân hàng
+        {{ activeTab() === 'bank' ? 'Tài khoản ngân hàng nhận tiền chuyển khoản của cửa hàng' : 'Thông tin cá nhân của đại lý' }}
       </p>
     </div>
   </div>
@@ -22,20 +22,7 @@
   </div>
   }
 
-  <div class="rounded-md border border-white/5 bg-[#171322]">
-    <div class="flex border-b border-white/5">
-      <button type="button" (click)="setTab('personal')" class="px-5 py-3 text-sm font-medium transition"
-        [class.text-violet-700]="activeTab() === 'personal'" [class.border-b-2]="activeTab() === 'personal'"
-        [class.border-violet-600]="activeTab() === 'personal'" [class.text-gray-500]="activeTab() !== 'personal'">
-        Thông tin cá nhân
-      </button>
-
-      <button type="button" (click)="setTab('bank')" class="px-5 py-3 text-sm font-medium transition"
-        [class.text-violet-700]="activeTab() === 'bank'" [class.border-b-2]="activeTab() === 'bank'"
-        [class.border-violet-600]="activeTab() === 'bank'" [class.text-gray-500]="activeTab() !== 'bank'">
-        Thông tin tài khoản ngân hàng
-      </button>
-    </div>
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
 
     <div class="p-6">
       @if (activeTab() === 'personal') {

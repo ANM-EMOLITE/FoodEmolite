@@ -222,6 +222,11 @@ export class PageAgentOrdersComponent {
             this.filter.update(f => ({ ...f, status }));
         }
 
+        const keyword = this.route.snapshot.queryParamMap.get('keyword');
+        if (keyword) {
+            this.filter.update(f => ({ ...f, keyword }));
+        }
+
         this.loadMyStore();
 
         this.realtimeService.newOrder$

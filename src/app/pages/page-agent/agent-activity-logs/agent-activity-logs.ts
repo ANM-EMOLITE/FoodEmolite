@@ -1,4 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LucideAngularModule } from 'lucide-angular';
+import { InventoryTransactionsComponent } from './inventory-transactions/inventory-transactions';
+import { getActivityLink } from '../../../common/utils/activity-link';
 import { ActivityLogService } from '../../../common/services/activity-log.service';
 import { ToastService } from '../../../common/services/toast.service';
 import { ActivityLogResponse, ActivityLogSearchRequest } from '../../../common/models/activity-log.model';
@@ -11,6 +16,8 @@ import {
     TableColumn,
     TableRow
 } from '../../../common/models/front-end/table/table-column.model';
+
+type ActivityView = 'activity' | 'inventory';
 
 interface ActivityLogFilter {
     keyword: string;
@@ -58,13 +65,24 @@ function getActionTone(action: string): string {
     selector: 'app-page-agent-activity-logs',
     imports: [
         AppTableComponent,
-        FilterComponent
+        FilterComponent,
+        LucideAngularModule,
+        InventoryTransactionsComponent
     ],
     templateUrl: './agent-activity-logs.html'
 })
 export class PageAgentActivityLogsComponent {
     private readonly activityLogService = inject(ActivityLogService);
     private readonly toastService = inject(ToastService);
+    private readonly route = inject(ActivatedRoute);
+    private readonly router = inject(Router);
+
+    readonly views: { key: ActivityView; label: string; icon: string }[] = [
+        { key: 'activity', label: 'Hoạt động', icon: 'history' },
+        { key: 'inventory', label: 'Biến động kho', icon: 'warehouse' }
+    ];
+
+    view = signal<ActivityView>('activity');
 
     logs = signal<ActivityLogResponse[]>([]);
     loading = signal(false);
@@ -130,7 +148,19 @@ export class PageAgentActivityLogsComponent {
     ];
 
     constructor() {
+        this.route.queryParamMap
+            .pipe(takeUntilDestroyed())
+            .subscribe(params => this.view.set(params.get('tab') === 'inventory' ? 'inventory' : 'activity'));
+
         this.loadLogs();
+    }
+
+    switchView(view: ActivityView): void {
+        this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { tab: view === 'inventory' ? 'inventory' : null },
+            queryParamsHandling: 'merge'
+        });
     }
 
     rows(): TableRow[] {
@@ -175,6 +205,15 @@ export class PageAgentActivityLogsComponent {
                 this.toastService.error('Không tải được lịch sử hoạt động');
             }
         });
+    }
+
+    onRowClick(row: TableRow): void {
+        const log = this.logs().find(x => x.id === Number(row.id));
+        const link = log ? getActivityLink(log) : null;
+
+        if (link) {
+            this.router.navigate([link.url], link.queryParams ? { queryParams: link.queryParams } : {});
+        }
     }
 
     onFilterChange(value: ActivityLogFilter): void {

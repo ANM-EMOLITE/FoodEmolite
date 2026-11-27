@@ -1,0 +1,131 @@
+<div class="space-y-4">
+  <div class="flex items-center gap-3">
+    <button type="button" (click)="back()"
+      class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#322a4a] bg-[#171322] text-gray-400 transition hover:text-violet-400">
+      <lucide-icon name="arrow-left" [size]="18"></lucide-icon>
+    </button>
+    <div>
+      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
+        @if (type === 'receipt') {
+        Phiếu nhập {{ receipt()?.receiptCode }}
+        } @else {
+        Phiếu kiểm kho {{ stocktake()?.stocktakeCode }}
+        }
+      </h1>
+      <p class="mt-1 text-md text-gray-500">{{ type === 'receipt' ? 'Chi tiết các món đã nhập vào kho' : 'Chi tiết số lượng đã kiểm đếm' }}</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-12 text-center text-sm text-gray-500 shadow-lg">Đang tải...</div>
+  } @else if (!receipt() && !stocktake()) {
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-12 text-center text-sm text-gray-500 shadow-lg">Không tìm thấy phiếu</div>
+  } @else {
+  <div class="grid gap-4 xl:grid-cols-[1fr_340px]">
+    <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+      <div class="custom-scroll overflow-x-auto rounded-lg border border-[#322a4a]">
+        <table class="w-full min-w-[600px] text-sm">
+          @if (receipt(); as r) {
+          <thead class="bg-[#1a1628] text-left text-xs uppercase text-violet-300">
+            <tr>
+              <th class="px-3 py-3">Món</th>
+              <th class="px-3 py-3 text-right">Số lượng</th>
+              <th class="px-3 py-3 text-right">Giá nhập</th>
+              <th class="px-3 py-3 text-right">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of r.items; track item.storeFoodId) {
+            <tr class="border-t border-[#322a4a]">
+              <td class="px-3 py-2.5">
+                <div class="font-medium text-white">{{ item.foodName }}</div>
+                <div class="text-xs text-gray-500">{{ item.productCode }}</div>
+              </td>
+              <td class="px-3 py-2.5 text-right text-white">{{ item.quantity }}</td>
+              <td class="px-3 py-2.5 text-right text-white">{{ formatCurrency(item.unitCost) }}</td>
+              <td class="px-3 py-2.5 text-right text-white">{{ formatCurrency(item.totalCost) }}</td>
+            </tr>
+            }
+          </tbody>
+          }
+
+          @if (stocktake(); as s) {
+          <thead class="bg-[#1a1628] text-left text-xs uppercase text-violet-300">
+            <tr>
+              <th class="px-3 py-3">Món</th>
+              <th class="px-3 py-3 text-right">Hệ thống</th>
+              <th class="px-3 py-3 text-right">Thực tế</th>
+              <th class="px-3 py-3 text-right">Chênh lệch</th>
+              <th class="px-3 py-3">Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of s.items; track item.storeFoodId) {
+            <tr class="border-t border-[#322a4a]" [class.bg-violet-500/5]="item.difference !== 0">
+              <td class="px-3 py-2.5">
+                <div class="font-medium text-white">{{ item.foodName }}</div>
+                <div class="text-xs text-gray-500">{{ item.productCode }}</div>
+              </td>
+              <td class="px-3 py-2.5 text-right text-gray-400">{{ item.systemQuantity }}</td>
+              <td class="px-3 py-2.5 text-right text-white">{{ item.actualQuantity }}</td>
+              <td class="px-3 py-2.5 text-right font-semibold"
+                [class.text-emerald-500]="item.difference > 0"
+                [class.text-red-500]="item.difference < 0"
+                [class.text-gray-500]="item.difference === 0">
+                {{ formatDifference(item.difference) }}
+              </td>
+              <td class="px-3 py-2.5 text-gray-400">{{ item.note || '—' }}</td>
+            </tr>
+            }
+          </tbody>
+          }
+        </table>
+      </div>
+    </div>
+
+    <div class="h-fit space-y-4 rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg xl:sticky xl:top-20">
+      <h2 class="text-base font-semibold uppercase tracking-wide text-violet-200">Thông tin phiếu</h2>
+
+      <div class="space-y-3 text-sm">
+        @if (receipt(); as r) {
+        <div class="flex justify-between gap-3"><span class="text-gray-400">Mã phiếu</span><span class="font-medium text-white">{{ r.receiptCode }}</span></div>
+        <div class="flex justify-between gap-3"><span class="text-gray-400">Thời gian</span><span class="text-white">{{ r.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span></div>
+        <div class="flex justify-between gap-3"><span class="text-gray-400">Người nhập</span><span class="text-white">{{ r.actorName || '—' }}</span></div>
+        <div class="flex justify-between gap-3"><span class="text-gray-400">Nhà cung cấp</span><span class="text-right text-white">{{ r.supplierName || '—' }}</span></div>
+        @if (r.note) {
+        <div><span class="text-gray-400">Ghi chú</span><p class="mt-1 text-white">{{ r.note }}</p></div>
+        }
+        }
+        @if (stocktake(); as s) {
+        <div class="flex justify-between gap-3"><span class="text-gray-400">Mã phiếu</span><span class="font-medium text-white">{{ s.stocktakeCode }}</span></div>
+        <div class="flex justify-between gap-3"><span class="text-gray-400">Thời gian</span><span class="text-white">{{ s.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span></div>
+        <div class="flex justify-between gap-3"><span class="text-gray-400">Người kiểm</span><span class="text-white">{{ s.actorName || '—' }}</span></div>
+        @if (s.note) {
+        <div><span class="text-gray-400">Ghi chú</span><p class="mt-1 text-white">{{ s.note }}</p></div>
+        }
+        }
+      </div>
+
+      <div class="space-y-2 rounded-lg bg-[#1a1628] p-4 text-sm">
+        @if (receipt(); as r) {
+        <div class="flex justify-between text-gray-400"><span>Số món</span><span class="font-medium text-white">{{ r.items.length }}</span></div>
+        <div class="flex justify-between text-gray-400"><span>Tổng số lượng</span><span class="font-medium text-white">{{ r.totalQuantity }}</span></div>
+        <div class="flex justify-between border-t border-[#322a4a] pt-2 text-gray-400">
+          <span>Tổng tiền</span><span class="text-base font-semibold text-violet-400">{{ formatCurrency(r.totalAmount) }}</span>
+        </div>
+        }
+        @if (stocktake(); as s) {
+        <div class="flex justify-between text-gray-400"><span>Số món</span><span class="font-medium text-white">{{ s.items.length }}</span></div>
+        <div class="flex justify-between text-gray-400"><span>Chênh lệch số lượng</span>
+          <span class="font-medium" [class.text-emerald-500]="s.totalDifference > 0" [class.text-red-500]="s.totalDifference < 0"
+            [class.text-white]="s.totalDifference === 0">{{ formatDifference(s.totalDifference) }}</span>
+        </div>
+        <div class="flex justify-between border-t border-[#322a4a] pt-2 text-gray-400">
+          <span>Giá trị lệch</span><span class="text-base font-semibold text-violet-400">{{ formatCurrency(s.differenceValue) }}</span>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+  }
+</div>

@@ -45,7 +45,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
         if (!onFreePage) {
           toastService.error(message);
-          router.navigate([`/${URL_ENDPOINT.AGENT}/${URL_ENDPOINT.AGENT_STORE}`]);
+          router.navigateByUrl(`/${URL_ENDPOINT.AGENT}/${URL_ENDPOINT.AGENT_SETTINGS}/${URL_ENDPOINT.AGENT_STORE}`);
         }
       }
 

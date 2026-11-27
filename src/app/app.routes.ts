@@ -43,13 +43,6 @@ export const routes: Routes = [
         }
       },
       {
-        path: URL_ENDPOINT.AGENT_PROFILE,
-        loadComponent: () => import('./pages/page-agent/agent-info/agent-info').then(m => m.PageAgentInfoComponent),
-        data: {
-          title: 'Thông tin'
-        }
-      },
-      {
         path: URL_ENDPOINT.AGENT_FOOD_CATEGORIES,
         loadComponent: () => import('./pages/page-agent/agent-food-categories/agent-food-categories').then(m => m.PageAgentFoodCategoriesComponent),
         data: {
@@ -61,6 +54,43 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/page-agent/agent-foods/agent-foods').then(m => m.PageAgentFoodsComponent),
         data: {
           title: 'Danh sách món ăn'
+        }
+      },
+      {
+        path: URL_ENDPOINT.AGENT_INVENTORY_RECEIPT_CREATE,
+        loadComponent: () => import('./pages/page-agent/agent-inventory-receipt-create/agent-inventory-receipt-create').then(m => m.PageAgentInventoryReceiptCreateComponent),
+        data: {
+          title: 'Tạo phiếu nhập kho'
+        }
+      },
+      {
+        path: URL_ENDPOINT.AGENT_INVENTORY_STOCKTAKE_CREATE,
+        loadComponent: () => import('./pages/page-agent/agent-inventory-stocktake-create/agent-inventory-stocktake-create').then(m => m.PageAgentInventoryStocktakeCreateComponent),
+        data: {
+          title: 'Tạo phiếu kiểm kho'
+        }
+      },
+      {
+        path: URL_ENDPOINT.AGENT_INVENTORY_RECEIPT_DETAIL,
+        loadComponent: () => import('./pages/page-agent/agent-inventory-document/agent-inventory-document').then(m => m.PageAgentInventoryDocumentComponent),
+        data: {
+          title: 'Chi tiết phiếu nhập',
+          docType: 'receipt'
+        }
+      },
+      {
+        path: URL_ENDPOINT.AGENT_INVENTORY_STOCKTAKE_DETAIL,
+        loadComponent: () => import('./pages/page-agent/agent-inventory-document/agent-inventory-document').then(m => m.PageAgentInventoryDocumentComponent),
+        data: {
+          title: 'Chi tiết phiếu kiểm kho',
+          docType: 'stocktake'
+        }
+      },
+      {
+        path: URL_ENDPOINT.AGENT_INVENTORY_STOCK,
+        loadComponent: () => import('./pages/page-agent/agent-inventory-stock/agent-inventory-stock').then(m => m.PageAgentInventoryStockComponent),
+        data: {
+          title: 'Tồn kho'
         }
       },
       {
@@ -163,18 +193,38 @@ export const routes: Routes = [
       },
       {
         path: URL_ENDPOINT.AGENT_SETTINGS,
-        loadComponent: () => import('./pages/page-agent/agent-settings/agent-settings').then(m => m.PageAgentSettingsComponent),
-        data: {
-          title: 'Cài đặt'
-        }
+        loadComponent: () => import('./pages/page-agent/agent-settings-layout/agent-settings-layout').then(m => m.PageAgentSettingsLayoutComponent),
+        children: [
+          { path: '', redirectTo: URL_ENDPOINT.AGENT_PROFILE, pathMatch: 'full' },
+          {
+            path: URL_ENDPOINT.AGENT_PROFILE,
+            loadComponent: () => import('./pages/page-agent/agent-info/agent-info').then(m => m.PageAgentInfoComponent),
+            data: { title: 'Thông tin tài khoản' }
+          },
+          {
+            path: URL_ENDPOINT.AGENT_SETTINGS_BANK,
+            loadComponent: () => import('./pages/page-agent/agent-info/agent-info').then(m => m.PageAgentInfoComponent),
+            data: { title: 'Tài khoản ngân hàng', section: 'bank' }
+          },
+          {
+            path: URL_ENDPOINT.AGENT_STORE,
+            loadComponent: () => import('./pages/page-agent/agent-store-info/agent-store-info').then(m => m.PageAgentStoreInfoComponent),
+            data: { title: 'Thông tin cửa hàng' }
+          },
+          {
+            path: URL_ENDPOINT.AGENT_SETTINGS_PAYMENT,
+            loadComponent: () => import('./pages/page-agent/agent-settings-payment/agent-settings-payment').then(m => m.PageAgentSettingsPaymentComponent),
+            data: { title: 'Phương thức thanh toán' }
+          },
+          {
+            path: URL_ENDPOINT.AGENT_SETTINGS_PASSWORD,
+            loadComponent: () => import('./pages/page-agent/agent-settings/agent-settings').then(m => m.PageAgentSettingsComponent),
+            data: { title: 'Đổi mật khẩu' }
+          }
+        ]
       },
-      {
-        path: URL_ENDPOINT.AGENT_STORE,
-        loadComponent: () => import('./pages/page-agent/agent-store-info/agent-store-info').then(m => m.PageAgentStoreInfoComponent),
-        data: {
-          title: 'Thông tin cửa hàng'
-        }
-      },
+      { path: URL_ENDPOINT.AGENT_PROFILE, redirectTo: `${URL_ENDPOINT.AGENT_SETTINGS}/${URL_ENDPOINT.AGENT_PROFILE}`, pathMatch: 'full' },
+      { path: URL_ENDPOINT.AGENT_STORE, redirectTo: `${URL_ENDPOINT.AGENT_SETTINGS}/${URL_ENDPOINT.AGENT_STORE}`, pathMatch: 'full' },
     ]
   },
 

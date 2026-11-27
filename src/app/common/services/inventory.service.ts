@@ -11,6 +11,9 @@ import {
     InventoryReceiptResponse,
     InventoryReceiptSearchRequest,
     InventoryStocktakeResponse,
+    InventoryStockItem,
+    InventoryStockSearchRequest,
+    InventoryStockSummary,
     InventoryTransactionResponse,
     InventoryTransactionSearchRequest
 } from '../models/inventory.model';
@@ -26,6 +29,17 @@ export class InventoryService {
             API_ENDPOINT.INVENTORY.TRANSACTIONS_SEARCH,
             request
         );
+    }
+
+    searchStock(request: BaseSearchRequest<InventoryStockSearchRequest>): Observable<BaseTableResponse<InventoryStockItem>> {
+        return this.apiService.post<BaseTableResponse<InventoryStockItem>, BaseSearchRequest<InventoryStockSearchRequest>>(
+            API_ENDPOINT.INVENTORY.STOCK_SEARCH,
+            request
+        );
+    }
+
+    getStockSummary(): Observable<BaseResponse<InventoryStockSummary>> {
+        return this.apiService.get<BaseResponse<InventoryStockSummary>>(API_ENDPOINT.INVENTORY.STOCK_SUMMARY);
     }
 
     searchReceipts(request: BaseSearchRequest<InventoryReceiptSearchRequest>): Observable<BaseTableResponse<InventoryReceiptResponse>> {

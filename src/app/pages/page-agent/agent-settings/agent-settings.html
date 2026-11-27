@@ -2,23 +2,15 @@
   <div class="flex items-start justify-between gap-4">
     <div>
       <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
-        Cài Đặt
+        Đổi Mật Khẩu
       </h1>
       <p class="mt-2 text-md leading-4 text-gray-500">
-        Cài đặt tài khoản của đại lý
+        Đổi mật khẩu đăng nhập của tài khoản đại lý
       </p>
     </div>
   </div>
 
-  <div class="rounded-md border border-white/5 bg-[#171322]">
-    <div class="flex border-b border-white/5">
-      <button type="button" (click)="setTab('password')" class="px-5 py-3 text-sm font-medium transition"
-        [class.text-violet-700]="activeTab() === 'password'" [class.border-b-2]="activeTab() === 'password'"
-        [class.border-violet-600]="activeTab() === 'password'" [class.text-gray-500]="activeTab() !== 'password'">
-        Đổi mật khẩu
-      </button>
-    </div>
-
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
     <div class="p-6">
       @if (activeTab() === 'password') {
       <div class="max-w-md space-y-4">

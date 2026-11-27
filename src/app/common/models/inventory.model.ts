@@ -93,3 +93,33 @@ export interface InventoryStocktakeResponse {
     actorName: string | null;
     items: InventoryStocktakeItemResponse[];
 }
+
+export type InventoryStockStatus = 'OUT_OF_STOCK' | 'LOW_STOCK' | 'IN_STOCK';
+
+export interface InventoryStockSearchRequest {
+    keyword?: string | null;
+    storeFoodCategoryId?: number | null;
+    stockStatus?: InventoryStockStatus | null;
+}
+
+export interface InventoryStockItem {
+    storeFoodId: number;
+    foodName: string;
+    productCode: string;
+    thumbnailUrl: string | null;
+    categoryName: string | null;
+    quantity: number;
+    costPrice: number;
+    price: number;
+    stockValue: number;
+    stockStatus: InventoryStockStatus;
+    isAvailable: boolean;
+}
+
+export interface InventoryStockSummary {
+    totalItems: number;
+    totalQuantity: number;
+    totalStockValue: number;
+    outOfStock: number;
+    lowStock: number;
+}

@@ -5,6 +5,8 @@ export interface ActivityLogResponse {
   actorName?: string | null;
   action: string;
   description: string;
+  targetType?: string | null;
+  targetId?: number | null;
   createdAt: string;
 }
 
@@ -13,6 +15,7 @@ export interface ActivityLogSearchRequest {
   action?: string | null;
   /** Nhóm thao tác: CREATE | UPDATE | DELETE | OTHER. */
   actionGroup?: string | null;
+  includeOrders?: boolean;
   fromDate?: string | null;
   toDate?: string | null;
 }

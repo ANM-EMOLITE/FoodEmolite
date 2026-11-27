@@ -17,14 +17,16 @@ import {
 } from 'ng-apexcharts';
 
 import { RevenueService } from '../../../common/services/revenue.service';
-import { AgentDashboardResponse, TopSellingProduct } from '../../../common/models/revenue.model';
+import { ActivityLogService } from '../../../common/services/activity-log.service';
+import { ActivityLogResponse } from '../../../common/models/activity-log.model';
+import { ActivityLink, getActivityLink } from '../../../common/utils/activity-link';
+import { AgentDashboardResponse } from '../../../common/models/revenue.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 import { DateRangePickerComponent, DateRangeValue } from '../../../shared/component/date-range-picker/date-range-picker';
 
 type TrendMetric = 'revenue' | 'orders' | 'customers';
 type TrendChartType = 'bar' | 'line';
-type TopMetric = 'quantity' | 'revenue';
 
 interface TrendChartOptions {
     series: ApexAxisChartSeries;
@@ -89,6 +91,12 @@ const COMPARE_LABELS: Record<string, string> = {
 export class AgentDashboardComponent implements OnInit {
     private readonly revenueService = inject(RevenueService);
     private readonly router = inject(Router);
+    private readonly activityLogService = inject(ActivityLogService);
+
+    readonly activities = signal<ActivityLogResponse[]>([]);
+    readonly activityLoading = signal(false);
+    private activityPage = 1;
+    private activityHasMore = true;
 
     readonly loading = signal(false);
     readonly data = signal<AgentDashboardResponse | null>(null);
@@ -98,7 +106,6 @@ export class AgentDashboardComponent implements OnInit {
 
     readonly trendMetric = signal<TrendMetric>('revenue');
     readonly trendChartType = signal<TrendChartType>('bar');
-    readonly topMetric = signal<TopMetric>('quantity');
 
     readonly dailyNewestFirst = signal(true);
 
@@ -169,18 +176,6 @@ export class AgentDashboardComponent implements OnInit {
 
     readonly hasStatusData = computed(() => this.statusItems().some(x => x.value > 0));
 
-    readonly topProducts = computed<TopSellingProduct[]>(() => {
-        const d = this.data();
-        if (!d) return [];
-        return this.topMetric() === 'quantity' ? d.topByQuantity : d.topByRevenue;
-    });
-
-    readonly topMax = computed(() => {
-        const items = this.topProducts();
-        const values = items.map(x => this.topValue(x));
-        return Math.max(1, ...values);
-    });
-
     readonly trendOptions = computed<TrendChartOptions>(() => this.buildTrendOptions());
 
     readonly donutOptions = computed<DonutChartOptions>(() => {
@@ -215,6 +210,7 @@ export class AgentDashboardComponent implements OnInit {
 
     ngOnInit(): void {
         this.load();
+        this.loadActivities();
     }
 
     load(): void {
@@ -241,16 +237,76 @@ export class AgentDashboardComponent implements OnInit {
         this.router.navigate(['/', URL_ENDPOINT.AGENT, path], status ? { queryParams: { status } } : {});
     }
 
+    loadActivities(): void {
+        if (this.activityLoading() || !this.activityHasMore) return;
+
+        this.activityLoading.set(true);
+
+        this.activityLogService.searchStoreLogs({
+            page: this.activityPage,
+            pageSize: 20,
+            sortBy: 'createdAt',
+            asc: false,
+            searchParams: { includeOrders: true }
+        }).subscribe({
+            next: response => {
+                const items = response.items ?? [];
+                this.activities.update(list => [...list, ...items]);
+                this.activityHasMore = this.activityPage < response.totalPages;
+                this.activityPage++;
+                this.activityLoading.set(false);
+            },
+            error: () => this.activityLoading.set(false)
+        });
+    }
+
+    onActivityScroll(event: Event): void {
+        const el = event.target as HTMLElement;
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 40) {
+            this.loadActivities();
+        }
+    }
+
+    activityParts(log: ActivityLogResponse): { before: string; code: string | null; after: string } {
+        const match = /"([^"]+)"/.exec(log.description);
+        if (!match) return { before: log.description, code: null, after: '' };
+        return {
+            before: log.description.slice(0, match.index),
+            code: match[1],
+            after: log.description.slice(match.index + match[0].length)
+        };
+    }
+
+    activityLink(log: ActivityLogResponse): ActivityLink | null {
+        return getActivityLink(log);
+    }
+
+    openActivity(log: ActivityLogResponse): void {
+        const link = getActivityLink(log);
+        if (!link) return;
+        this.router.navigate([link.url], link.queryParams ? { queryParams: link.queryParams } : {});
+    }
+
+    activityIcon(action: string): string {
+        if (action.endsWith('_FOOD')) return 'utensils';
+        if (action.endsWith('_CATEGORY')) return 'layout-list';
+        if (action.endsWith('_PROMOTION')) return 'ticket-percent';
+        if (action.endsWith('_SUPPLIER')) return 'truck';
+        if (action.endsWith('_STORE')) return 'store';
+        if (action === 'IMPORT_STOCK') return 'package-plus';
+        if (action === 'STOCKTAKE') return 'clipboard-check';
+        if (action === 'CONFIRM_PAYMENT' || action.endsWith('_ORDER')) return 'shopping-cart';
+        return 'history';
+    }
+
+    formatDateTime(value: string): string {
+        const d = new Date(value);
+        const time = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        return `${time}, ${this.formatDate(value)}`;
+    }
+
     goToUnpaidOrders(): void {
         this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_ORDERS], { queryParams: { status: 'UNPAID' } });
-    }
-
-    topValue(item: TopSellingProduct): number {
-        return this.topMetric() === 'quantity' ? item.quantitySold : item.revenue;
-    }
-
-    topValueText(item: TopSellingProduct): string {
-        return this.topMetric() === 'quantity' ? `${item.quantitySold}` : this.formatCurrency(item.revenue);
     }
 
     statusPercent(value: number): string {

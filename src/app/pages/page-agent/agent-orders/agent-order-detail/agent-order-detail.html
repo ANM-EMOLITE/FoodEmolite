@@ -161,9 +161,10 @@
             }
         </div>
 
+        <div class="min-w-0 space-y-4">
         @if (canEditPayLaterPrice()) {
         <div class="flex items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-            <p class="text-sm text-amber-300">Đơn có món trả tiền sau — nhập đơn giá rồi lưu để tính tổng tiền (thanh toán tiền mặt).</p>
+            <p class="text-sm text-amber-600">Đơn có món trả tiền sau — nhập đơn giá rồi lưu để tính tổng tiền (thanh toán tiền mặt).</p>
             <button type="button" (click)="savePayLaterPrices()" [disabled]="isSubmitting()"
                 class="shrink-0 rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-black transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-50">
                 Lưu giá
@@ -171,7 +172,7 @@
         </div>
         }
 
-        <div class="rounded-xl border border-[#322a4a] bg-[#171322] overflow-hidden">
+        <div class="custom-scroll overflow-x-auto rounded-xl border border-[#322a4a] bg-[#171322]">
             <table class="w-full border-collapse text-sm text-gray-200">
                 <thead class="bg-[#1a1628]">
                     <tr>
@@ -253,6 +254,7 @@
                     }
                 </tbody>
             </table>
+        </div>
         </div>
     </div>
     }

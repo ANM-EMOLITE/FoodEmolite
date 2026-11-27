@@ -51,9 +51,9 @@
 
       @if (!collapsed() && openGroups().has(entry.key)) {
       <ul class="mb-1 ml-5 space-y-0.5 border-l border-[#322a4a] pl-3 pt-1">
-        @for (item of entry.children; track item.path) {
+        @for (item of entry.children; track item.label) {
         <li>
-          <a [routerLink]="[item.path]" routerLinkActive="bg-violet-500/15 text-violet-300 font-semibold"
+          <a [routerLink]="[item.path]" [queryParams]="item.isPos ? posQueryParams() : item.queryParams ?? null" routerLinkActive="bg-violet-500/15 text-violet-300 font-semibold"
             class="group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium text-gray-500 transition-colors hover:bg-white/5">
             <lucide-icon [name]="item.icon" [size]="18" class="shrink-0 transition-colors group-hover:text-violet-500"></lucide-icon>
             {{ item.label }}

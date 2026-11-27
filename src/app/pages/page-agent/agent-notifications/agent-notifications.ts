@@ -1,3 +1,4 @@
+import { LucideAngularModule } from 'lucide-angular';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -18,7 +19,7 @@ interface NotificationGroup {
 
 @Component({
     selector: 'app-page-agent-notifications',
-    imports: [],
+    imports: [LucideAngularModule],
     templateUrl: './agent-notifications.html'
 })
 export class PageAgentNotificationsComponent {
@@ -103,6 +104,11 @@ export class PageAgentNotificationsComponent {
 
     /** Bấm đúp: mở chi tiết đơn hàng (lần bấm đầu đã đánh dấu đã đọc). */
     openOrder(notification: StoreNotificationResponse): void {
+        if (this.isStock(notification)) {
+            this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_INVENTORY_STOCK], { queryParams: { status: notification.type } });
+            return;
+        }
+
         if (notification.orderId) {
             this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_ORDERS, notification.orderId]);
         }
@@ -136,10 +142,18 @@ export class PageAgentNotificationsComponent {
         });
     }
 
+    isStock(notification: StoreNotificationResponse): boolean {
+        return notification.type === 'LOW_STOCK' || notification.type === 'OUT_OF_STOCK';
+    }
+
     getTitle(notification: StoreNotificationResponse): string {
         switch (notification.type) {
             case 'NEW_ORDER':
                 return 'Có đơn hàng mới';
+            case 'LOW_STOCK':
+                return 'Tồn kho sắp hết hàng';
+            case 'OUT_OF_STOCK':
+                return 'Tồn kho đã hết';
             default:
                 return notification.type;
         }
@@ -162,7 +176,7 @@ export class PageAgentNotificationsComponent {
     }
 
     private fetch(page: number, onItems: (items: StoreNotificationResponse[]) => void, done: () => void): void {
-        this.storeNotificationService.getMyStore(page, PAGE_SIZE, null, NOTIFICATION_DAYS).subscribe({
+        this.storeNotificationService.getMyStoreByGroup(null, page, PAGE_SIZE, null, NOTIFICATION_DAYS).subscribe({
             next: response => {
                 done();
 

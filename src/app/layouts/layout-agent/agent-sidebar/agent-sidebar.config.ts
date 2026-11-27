@@ -4,6 +4,8 @@ export interface AgentNavItem {
   label: string;
   path: string;
   icon: string;
+  isPos?: boolean;
+  queryParams?: Record<string, string>;
 }
 
 export interface AgentNavEntry {
@@ -27,7 +29,7 @@ export const AGENT_NAV: AgentNavEntry[] = [
     icon: 'shopping-bag',
     children: [
       { label: 'Đơn Hàng', path: URL_ENDPOINT.AGENT_ORDERS, icon: 'receipt-text' },
-      { label: 'POS Bán Hàng', path: `/${URL_ENDPOINT.POS}`, icon: 'monitor-smartphone' },
+      { label: 'POS Bán Hàng', path: `/${URL_ENDPOINT.POS}`, icon: 'monitor-smartphone', isPos: true },
       { label: 'Khuyến Mãi', path: URL_ENDPOINT.AGENT_PROMOTIONS, icon: 'ticket-percent' }
     ]
   },
@@ -37,8 +39,17 @@ export const AGENT_NAV: AgentNavEntry[] = [
     icon: 'package',
     children: [
       { label: 'Sản Phẩm', path: URL_ENDPOINT.AGENT_FOODS, icon: 'utensils' },
-      { label: 'Danh Mục', path: URL_ENDPOINT.AGENT_FOOD_CATEGORIES, icon: 'layout-list' },
-      { label: 'Kho Hàng', path: URL_ENDPOINT.AGENT_INVENTORY, icon: 'warehouse' }
+      { label: 'Danh Mục', path: URL_ENDPOINT.AGENT_FOOD_CATEGORIES, icon: 'layout-list' }
+    ]
+  },
+  {
+    key: 'inventory',
+    label: 'Quản Lý Kho',
+    icon: 'warehouse',
+    children: [
+      { label: 'Tồn Kho', path: URL_ENDPOINT.AGENT_INVENTORY_STOCK, icon: 'boxes' },
+      { label: 'Nhập Kho', path: URL_ENDPOINT.AGENT_INVENTORY, icon: 'package-plus', queryParams: { tab: 'receipts' } },
+      { label: 'Kiểm Kho', path: URL_ENDPOINT.AGENT_INVENTORY, icon: 'clipboard-check', queryParams: { tab: 'stocktakes' } }
     ]
   },
   {
@@ -60,15 +71,18 @@ export const AGENT_NAV: AgentNavEntry[] = [
     ]
   },
   {
-    key: 'store',
-    label: 'Cửa Hàng',
-    icon: 'store',
+    key: 'system',
+    label: 'Hệ Thống',
+    icon: 'monitor-cog',
     children: [
-      { label: 'Thông Tin', path: URL_ENDPOINT.AGENT_PROFILE, icon: 'user-round' },
-      { label: 'Thông Tin Cửa Hàng', path: URL_ENDPOINT.AGENT_STORE, icon: 'store' },
       { label: 'Thông Báo', path: URL_ENDPOINT.AGENT_NOTIFICATIONS, icon: 'bell' },
-      { label: 'Lịch Sử Hoạt Động', path: URL_ENDPOINT.AGENT_ACTIVITY_LOGS, icon: 'history' },
-      { label: 'Cài Đặt', path: URL_ENDPOINT.AGENT_SETTINGS, icon: 'settings' }
+      { label: 'Lịch Sử Hoạt Động', path: URL_ENDPOINT.AGENT_ACTIVITY_LOGS, icon: 'history' }
     ]
+  },
+  {
+    key: 'settings',
+    label: 'Cài Đặt',
+    icon: 'settings',
+    path: URL_ENDPOINT.AGENT_SETTINGS
   }
 ];

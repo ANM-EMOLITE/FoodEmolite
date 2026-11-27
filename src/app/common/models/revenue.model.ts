@@ -82,6 +82,4 @@ export interface AgentDashboardResponse {
   outOfStock: number;
   lowStock: number;
   unavailable: number;
-  topByQuantity: TopSellingProduct[];
-  topByRevenue: TopSellingProduct[];
 }

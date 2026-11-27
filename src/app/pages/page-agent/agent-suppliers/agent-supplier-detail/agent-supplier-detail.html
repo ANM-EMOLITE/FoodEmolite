@@ -125,11 +125,6 @@
   }
 </div>
 
-@if (viewingReceipt()) {
-<app-pop-up-inventory-document [receipt]="viewingReceipt()" (closed)="viewingReceipt.set(null)">
-</app-pop-up-inventory-document>
-}
-
 @if (isFormOpen()) {
 <app-pop-up-supplier-form [supplier]="supplier()" [isSubmitting]="isSubmitting()" (closed)="isFormOpen.set(false)"
   (submitted)="save($event)">

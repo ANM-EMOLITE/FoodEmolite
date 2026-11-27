@@ -24,6 +24,13 @@ export class StoreService {
     );
   }
 
+  updateMyPaymentMethods(request: { allowCash: boolean; allowBankTransfer: boolean }): Observable<BaseResponse<string>> {
+    return this.apiService.put<BaseResponse<string>, { allowCash: boolean; allowBankTransfer: boolean }>(
+      API_ENDPOINT.STORE.MY_PAYMENT_METHODS,
+      request
+    );
+  }
+
   getByRefCode(
     refCode: string,
   ): Observable<BaseResponse<StoreResponse>> {

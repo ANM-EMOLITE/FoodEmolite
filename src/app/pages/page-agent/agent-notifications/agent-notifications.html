@@ -42,20 +42,14 @@
 
     @for (notification of group.items; track notification.id) {
     <button type="button" (click)="markRead(notification)" (dblclick)="openOrder(notification)"
-      title="Nhấp đúp để mở đơn hàng"
+      [title]="isStock(notification) ? 'Nhấp đúp để mở tồn kho' : 'Nhấp đúp để mở đơn hàng'"
       class="flex w-full cursor-pointer select-none items-center gap-4 border-b border-[#2b243d] px-5 py-4 text-left transition hover:bg-violet-500/10"
       [class.bg-violet-500/5]="!notification.isRead">
 
       <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
         [class.bg-violet-600]="!notification.isRead" [class.text-white]="!notification.isRead"
         [class.bg-violet-500/15]="notification.isRead" [class.text-violet-300]="notification.isRead">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M16 10a4 4 0 0 1-8 0" />
-          <path d="M3.103 6.034h17.794" />
-          <path
-            d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" />
-        </svg>
+        <lucide-icon [name]="notification.type === 'OUT_OF_STOCK' ? 'package-x' : notification.type === 'LOW_STOCK' ? 'package-minus' : 'shopping-bag'" [size]="20"></lucide-icon>
       </div>
 
       <div class="min-w-0 flex-1">
@@ -68,9 +62,13 @@
         </p>
 
         <p class="mt-0.5 truncate text-sm text-gray-400">
+          @if (isStock(notification)) {
+          {{ notification.foodName }} · {{ notification.type === 'OUT_OF_STOCK' ? 'đã hết hàng' : 'còn ' + notification.quantity }}
+          } @else {
           {{ notification.customerName || 'Khách hàng' }}
           @if (notification.totalAmount !== null) {
           · <span class="font-medium text-gray-300">{{ formatCurrency(notification.totalAmount) }}</span>
+          }
           }
         </p>
       </div>

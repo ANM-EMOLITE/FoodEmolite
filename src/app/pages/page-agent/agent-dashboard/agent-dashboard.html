@@ -134,7 +134,7 @@
     <div class="flex flex-col rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
       <h2 class="mb-3 text-base font-semibold uppercase tracking-wide text-violet-200">Cảnh báo hàng hoá</h2>
       <div class="flex flex-1 flex-col gap-3">
-        <button type="button" (click)="goTo('foods')"
+        <button type="button" (click)="goTo('inventory-stock', 'OUT_OF_STOCK')"
           class="flex w-full flex-1 cursor-pointer items-center justify-between rounded-xl bg-red-500/5 px-4 py-4 transition hover:bg-red-500/10">
           <span class="flex items-center gap-3 text-gray-200">
             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/15 text-red-500"><lucide-icon name="triangle-alert" [size]="18"></lucide-icon></span>
@@ -142,7 +142,7 @@
           </span>
           <span class="flex items-center gap-1 text-lg font-semibold text-white">{{ data()?.outOfStock ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
         </button>
-        <button type="button" (click)="goTo('foods')"
+        <button type="button" (click)="goTo('inventory-stock', 'LOW_STOCK')"
           class="flex w-full flex-1 cursor-pointer items-center justify-between rounded-xl bg-amber-500/5 px-4 py-4 transition hover:bg-amber-500/10">
           <span class="flex items-center gap-3 text-gray-200">
             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/15 text-amber-500"><lucide-icon name="package-minus" [size]="18"></lucide-icon></span>
@@ -162,8 +162,8 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-1 gap-4 xl:grid-cols-5">
-    <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg xl:col-span-2">
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
       <h2 class="mb-3 text-base font-semibold uppercase tracking-wide text-violet-200">Tỷ lệ đơn theo trạng thái</h2>
       @if (hasStatusData()) {
       @let d = donutOptions();
@@ -186,47 +186,37 @@
       </div>
     </div>
 
-    <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg xl:col-span-3">
-      <div class="mb-4 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <h2 class="text-base font-semibold uppercase tracking-wide text-violet-200">Top 5 sản phẩm bán chạy nhất</h2>
-          <button type="button" (click)="goTo('product-revenue')" class="cursor-pointer text-violet-400 hover:text-violet-300"><lucide-icon name="arrow-up-right" [size]="18"></lucide-icon></button>
-        </div>
-        <div class="flex rounded-lg border border-[#322a4a] bg-[#1a1628] p-1">
-          <button type="button" (click)="topMetric.set('quantity')" class="cursor-pointer rounded-md px-3 py-1.5 text-sm transition"
-            [class.bg-violet-500]="topMetric() === 'quantity'" [class.text-white]="topMetric() === 'quantity'"
-            [class.text-gray-400]="topMetric() !== 'quantity'">Số lượng</button>
-          <button type="button" (click)="topMetric.set('revenue')" class="cursor-pointer rounded-md px-3 py-1.5 text-sm transition"
-            [class.bg-violet-500]="topMetric() === 'revenue'" [class.text-white]="topMetric() === 'revenue'"
-            [class.text-gray-400]="topMetric() !== 'revenue'">Doanh thu</button>
-        </div>
+    <div class="flex max-h-130 flex-col rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="text-base font-semibold uppercase tracking-wide text-violet-200">Hoạt động</h2>
+        <button type="button" (click)="goTo('activity-logs')" class="cursor-pointer text-violet-400 hover:text-violet-300"><lucide-icon name="arrow-up-right" [size]="18"></lucide-icon></button>
       </div>
 
-      @if (topProducts().length === 0) {
-      <div class="flex h-60 items-center justify-center text-sm text-gray-500">Chưa có sản phẩm bán ra trong kỳ</div>
-      } @else {
-      <div class="space-y-4">
-        @for (p of topProducts(); track p.storeFoodId; let i = $index) {
-        <div class="flex items-center gap-3">
-          <span class="w-5 text-center text-sm font-semibold text-gray-400">{{ i + 1 }}</span>
-          @if (p.thumbnailUrl) {
-          <img [src]="p.thumbnailUrl" [alt]="p.foodName" class="h-10 w-10 rounded-lg object-cover" />
-          } @else {
-          <div class="h-10 w-10 rounded-lg bg-[#1a1628]"></div>
-          }
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-3 text-sm">
-              <span class="truncate text-gray-200">{{ p.foodName }}</span>
-              <span class="whitespace-nowrap font-semibold text-white">{{ topValueText(p) }}</span>
-            </div>
-            <div class="mt-1.5 h-2 rounded-full bg-[#1a1628]">
-              <div class="h-2 rounded-full bg-violet-500" [style.width.%]="topValue(p) / topMax() * 100"></div>
-            </div>
+      <div class="custom-scroll -mr-2 flex-1 overflow-y-auto pr-2" (scroll)="onActivityScroll($event)">
+        @for (log of activities(); track log.id) {
+        @let parts = activityParts(log);
+        <div (click)="openActivity(log)" class="flex gap-3 rounded-lg border-b border-[#322a4a] px-2 py-3 transition last:border-b-0"
+          [class.cursor-pointer]="activityLink(log)" [class.hover:bg-white/5]="activityLink(log)">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-500/10 text-violet-400">
+            <lucide-icon [name]="activityIcon(log.action)" [size]="16"></lucide-icon>
+          </span>
+          <div class="min-w-0 flex-1 text-sm">
+            <p class="text-xs text-gray-500">{{ formatDateTime(log.createdAt) }}</p>
+            <p class="mt-0.5 text-gray-300">
+              <span class="font-semibold text-white">{{ log.actorName || 'Hệ thống' }}</span>
+              {{ parts.before }}@if (parts.code) {<span class="font-semibold text-violet-400">{{ parts.code }}</span>}{{ parts.after }}
+            </p>
           </div>
         </div>
+        } @empty {
+        @if (!activityLoading()) {
+        <div class="flex h-60 items-center justify-center text-sm text-gray-500">Chưa có hoạt động nào</div>
+        }
+        }
+        @if (activityLoading()) {
+        <p class="py-3 text-center text-xs text-gray-500">Đang tải...</p>
         }
       </div>
-      }
     </div>
   </div>
 </div>

@@ -1,0 +1,122 @@
+<div class="space-y-4">
+  <div class="flex items-center gap-3">
+    <button type="button" (click)="back()"
+      class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#322a4a] bg-[#171322] text-gray-400 transition hover:text-violet-400">
+      <lucide-icon name="arrow-left" [size]="18"></lucide-icon>
+    </button>
+    <div>
+      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Tạo phiếu kiểm kho</h1>
+      <p class="mt-1 text-md text-gray-500">Nhập số lượng đếm thực tế, tồn kho sẽ được cập nhật theo số này</p>
+    </div>
+  </div>
+
+  <div class="grid gap-4 xl:grid-cols-[1fr_340px]">
+    <div class="space-y-4 rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="min-w-60 flex-1">
+          <label class="mb-1 block text-sm font-medium text-gray-300">Tìm món</label>
+          <input type="text" [ngModel]="keyword()" (ngModelChange)="keyword.set($event)" placeholder="Tên hoặc mã món"
+            class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+        </div>
+
+        <label class="flex h-10.5 cursor-pointer items-center gap-2 text-sm text-gray-300">
+          <input type="checkbox" [ngModel]="onlyDifferent()" (ngModelChange)="onlyDifferent.set($event)" class="accent-violet-600" />
+          Chỉ món bị lệch
+        </label>
+      </div>
+
+      <div class="custom-scroll overflow-x-auto rounded-lg border border-[#322a4a]">
+        <table class="w-full min-w-[720px] text-sm">
+          <thead class="bg-[#1a1628] text-left text-xs uppercase text-violet-300">
+            <tr>
+              <th class="px-3 py-3">Món</th>
+              <th class="w-28 px-3 py-3 text-right">Hệ thống</th>
+              <th class="w-32 px-3 py-3">Thực tế</th>
+              <th class="w-28 px-3 py-3 text-right">Chênh lệch</th>
+              <th class="w-56 px-3 py-3">Ghi chú</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @if (loadingFoods()) {
+            <tr>
+              <td colspan="5" class="px-3 py-12 text-center text-gray-500">Đang tải danh sách món...</td>
+            </tr>
+            } @else {
+            @for (row of visibleLines(); track row.line.food.id) {
+            <tr class="border-t border-[#322a4a]" [class.bg-violet-500/5]="difference(row.line) !== 0">
+              <td class="px-3 py-2.5">
+                <div class="font-medium text-white">{{ row.line.food.foodName }}</div>
+                <div class="text-xs text-gray-500">{{ row.line.food.productCode }}</div>
+              </td>
+              <td class="px-3 py-2.5 text-right text-gray-400">{{ row.line.food.quantity }}</td>
+              <td class="px-3 py-2.5">
+                <input type="number" min="0" [ngModel]="row.line.actualQuantity"
+                  (ngModelChange)="updateLine(row.index, { actualQuantity: $event })"
+                  class="h-9 w-full rounded-md border border-[#322a4a] bg-[#1a1628] px-2 text-sm text-white outline-none focus:border-violet-500" />
+              </td>
+              <td class="px-3 py-2.5 text-right font-semibold"
+                [class.text-emerald-500]="difference(row.line) > 0"
+                [class.text-red-500]="difference(row.line) < 0"
+                [class.text-gray-500]="difference(row.line) === 0">
+                {{ formatDifference(difference(row.line)) }}
+              </td>
+              <td class="px-3 py-2.5">
+                <input type="text" [ngModel]="row.line.note" (ngModelChange)="updateLine(row.index, { note: $event })"
+                  placeholder="Lý do lệch"
+                  class="h-9 w-full rounded-md border border-[#322a4a] bg-[#1a1628] px-2 text-sm text-white placeholder:text-gray-500 outline-none focus:border-violet-500" />
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="5" class="px-3 py-12 text-center text-gray-500">Không có món nào</td>
+            </tr>
+            }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="h-fit space-y-4 rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg xl:sticky xl:top-20">
+      <h2 class="text-base font-semibold uppercase tracking-wide text-violet-200">Thông tin phiếu</h2>
+
+      <div>
+        <label class="mb-1 block text-sm font-medium text-gray-300">Ghi chú phiếu</label>
+        <textarea [(ngModel)]="note" rows="3" placeholder="Không bắt buộc"
+          class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
+      </div>
+
+      <div class="space-y-2 rounded-lg bg-[#1a1628] p-4 text-sm">
+        <div class="flex justify-between text-gray-400">
+          <span>Tổng số món</span>
+          <span class="font-medium text-white">{{ lines().length }}</span>
+        </div>
+        <div class="flex justify-between text-gray-400">
+          <span>Số món bị lệch</span>
+          <span class="font-medium text-white">{{ changedLines().length }}</span>
+        </div>
+        <div class="flex justify-between text-gray-400">
+          <span>Chênh lệch số lượng</span>
+          <span class="font-medium" [class.text-emerald-500]="totalDifference() > 0" [class.text-red-500]="totalDifference() < 0"
+            [class.text-white]="totalDifference() === 0">{{ formatDifference(totalDifference()) }}</span>
+        </div>
+        <div class="flex justify-between border-t border-[#322a4a] pt-2 text-gray-400">
+          <span>Giá trị lệch</span>
+          <span class="text-base font-semibold text-violet-400">{{ formatCurrency(differenceValue()) }}</span>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button type="button" (click)="back()"
+          class="flex-1 cursor-pointer rounded-md border border-[#322a4a] px-4 py-2.5 text-sm text-gray-300 transition hover:bg-white/5">
+          Huỷ
+        </button>
+        <button type="button" (click)="submit()" [disabled]="!isValid() || isSubmitting()"
+          class="flex-1 cursor-pointer rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
+          {{ isSubmitting() ? 'Đang lưu...' : 'Hoàn tất kiểm kho' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

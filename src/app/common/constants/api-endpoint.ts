@@ -8,7 +8,8 @@ export const API_ENDPOINT = {
   },
   STORE: {
     BASE: 'stores',
-    BY_REF: (refCode: string) => `stores/ref/${refCode}`
+    BY_REF: (refCode: string) => `stores/ref/${refCode}`,
+    MY_PAYMENT_METHODS: 'stores/my/payment-methods'
   },
   STORE_FOOD: {
     BASE: 'store-foods',
@@ -53,7 +54,9 @@ export const API_ENDPOINT = {
   STORE_NOTIFICATION: {
     BASE: 'store-notifications',
     READ: (id: number) => `store-notifications/${id}/read`,
-    READ_ALL: 'store-notifications/read-all'
+    READ_ALL: 'store-notifications/read-all',
+    GROUP: 'store-notifications/group',
+    READ_GROUP: (group: string) => `store-notifications/read-all/${group}`
   },
   ACTIVITY_LOG: {
     STORE_SEARCH: 'activity-logs/store/search'
@@ -65,7 +68,9 @@ export const API_ENDPOINT = {
     RECEIPT_DETAIL: (id: number) => `inventory/receipts/${id}`,
     STOCKTAKES: 'inventory/stocktakes',
     STOCKTAKES_SEARCH: 'inventory/stocktakes/search',
-    STOCKTAKE_DETAIL: (id: number) => `inventory/stocktakes/${id}`
+    STOCKTAKE_DETAIL: (id: number) => `inventory/stocktakes/${id}`,
+    STOCK_SEARCH: 'inventory/stock/search',
+    STOCK_SUMMARY: 'inventory/stock/summary'
   },
   SUPPLIER: {
     BASE: 'suppliers',

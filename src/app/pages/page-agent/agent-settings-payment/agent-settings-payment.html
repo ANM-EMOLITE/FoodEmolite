@@ -1,0 +1,73 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Phương Thức Thanh Toán</h1>
+    <p class="mt-2 text-md leading-4 text-gray-500">Chọn phương thức khách được dùng khi đặt món và khi bán tại quầy</p>
+  </div>
+
+  <div class="max-w-3xl rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
+    @if (loading()) {
+    <p class="p-6 text-sm text-gray-500">Đang tải...</p>
+    } @else {
+    <div>
+      <div class="flex items-center gap-4 p-5">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
+          <lucide-icon name="banknote" [size]="22"></lucide-icon>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold text-white">Tiền mặt</p>
+          <p class="mt-0.5 text-sm text-gray-500">Khách trả tiền mặt khi nhận món, đại lý xác nhận thanh toán thủ công</p>
+        </div>
+        <button type="button" role="switch" [attr.aria-checked]="allowCash()" (click)="toggleCash()"
+          class="relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition"
+          [class.bg-violet-600]="allowCash()" [class.bg-gray-500/30]="!allowCash()">
+          <span class="absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all"
+            [class.left-6]="allowCash()" [class.left-1]="!allowCash()"></span>
+        </button>
+      </div>
+
+      <div class="border-t border-[#322a4a] p-5">
+        <div class="flex items-center gap-4">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-500/10 text-sky-500">
+            <lucide-icon name="landmark" [size]="22"></lucide-icon>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-white">Chuyển khoản</p>
+            <p class="mt-0.5 text-sm text-gray-500">Khách quét mã VietQR, hệ thống tự xác nhận khi nhận được tiền</p>
+          </div>
+          <button type="button" role="switch" [attr.aria-checked]="allowBankTransfer()" (click)="toggleBankTransfer()"
+            class="relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition"
+            [class.bg-violet-600]="allowBankTransfer()" [class.bg-gray-500/30]="!allowBankTransfer()">
+            <span class="absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all"
+              [class.left-6]="allowBankTransfer()" [class.left-1]="!allowBankTransfer()"></span>
+          </button>
+        </div>
+
+        @if (allowBankTransfer() && !hasBankAccount()) {
+        <div class="mt-4 flex items-center justify-between gap-3 rounded-lg bg-amber-500/10 px-4 py-3 text-sm text-amber-600">
+          <span>Cửa hàng chưa có tài khoản ngân hàng, khách sẽ chưa chuyển khoản được.</span>
+          <a [routerLink]="bankAccountLink" class="shrink-0 font-semibold underline">Thêm tài khoản</a>
+        </div>
+        }
+      </div>
+    </div>
+
+    @if (!isValid()) {
+    <p class="border-t border-[#322a4a] px-5 py-3 text-sm text-red-500">Phải bật ít nhất một phương thức thanh toán.</p>
+    }
+
+    <div class="flex items-center justify-between gap-3 border-t border-[#322a4a] px-5 py-4">
+      <p class="text-xs text-gray-500">Đơn có món "trả tiền sau" luôn thanh toán tiền mặt.</p>
+      <div class="flex gap-3">
+        <button type="button" (click)="reset()" [disabled]="!isDirty() || isSubmitting()"
+          class="cursor-pointer rounded-md border border-[#322a4a] px-4 py-2 text-sm text-gray-300 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50">
+          Hoàn tác
+        </button>
+        <button type="button" (click)="save()" [disabled]="!isDirty() || !isValid() || isSubmitting()"
+          class="cursor-pointer rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
+          {{ isSubmitting() ? 'Đang lưu...' : 'Lưu thay đổi' }}
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+</div>

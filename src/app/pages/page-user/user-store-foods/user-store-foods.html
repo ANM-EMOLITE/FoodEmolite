@@ -34,11 +34,8 @@
                             @if (store.thumbnailUrl) {
                             <img [src]="store.thumbnailUrl" class="h-full w-full object-cover" />
                             } @else {
-                            <div
-                                class="flex h-full w-full items-center justify-center bg-linear-to-br from-violet-700 to-fuchsia-700">
-                                <svg class="h-5 w-5 text-white/20" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M8 2v20l13-6V8L8 2zM3 6h2v12H3z" />
-                                </svg>
+                            <div class="flex h-full w-full items-center justify-center bg-violet-500/10 text-violet-400">
+                                <lucide-icon name="store" [size]="18" [strokeWidth]="1.5"></lucide-icon>
                             </div>
                             }
                         </div>
@@ -170,10 +167,9 @@
                                 <img [src]="food.thumbnailUrl"
                                     class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
                                 } @else {
-                                <div class="w-full h-full flex items-center justify-center bg-linear-to-br from-violet-700 to-fuchsia-700">
-                                    <svg class="w-10 h-10 text-white/20" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M8 2v20l13-6V8L8 2zM3 6h2v12H3z" />
-                                    </svg>
+                                <div class="flex h-full w-full flex-col items-center justify-center gap-2 bg-violet-500/10 text-violet-400">
+                                    <lucide-icon name="utensils-crossed" [size]="40" [strokeWidth]="1.5"></lucide-icon>
+                                    <span class="text-xs font-medium opacity-70">Chưa có hình</span>
                                 </div>
                                 }
                             </div>
@@ -295,13 +291,8 @@
                             <img [id]="'food-img-' + food.id" [src]="food.thumbnailUrl"
                                 class="h-full w-full object-cover" />
                             } @else {
-                            <div
-                                class="w-full h-full flex items-center justify-center bg-linear-to-br from-violet-700 to-fuchsia-700">
-
-                                <svg class="w-7 h-7 text-white/20" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M8 2v20l13-6V8L8 2zM3 6h2v12H3z" />
-                                </svg>
-
+                            <div class="flex h-full w-full items-center justify-center bg-violet-500/10 text-violet-400">
+                                <lucide-icon name="utensils-crossed" [size]="26" [strokeWidth]="1.5"></lucide-icon>
                             </div>
                             }
 
@@ -440,6 +431,10 @@
                         <div class="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white/5">
                             @if (item.food.thumbnailUrl) {
                             <img [src]="item.food.thumbnailUrl" class="h-full w-full object-cover" />
+                            } @else {
+                            <div class="flex h-full w-full items-center justify-center bg-violet-500/10 text-violet-400">
+                                <lucide-icon name="utensils-crossed" [size]="20" [strokeWidth]="1.5"></lucide-icon>
+                            </div>
                             }
                         </div>
 
@@ -742,6 +737,10 @@
                 <div class="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white/5">
                     @if (item.food.thumbnailUrl) {
                     <img [src]="item.food.thumbnailUrl" class="h-full w-full object-cover" />
+                    } @else {
+                    <div class="flex h-full w-full items-center justify-center bg-violet-500/10 text-violet-400">
+                        <lucide-icon name="utensils-crossed" [size]="20" [strokeWidth]="1.5"></lucide-icon>
+                    </div>
                     }
                 </div>
 
@@ -1098,6 +1097,7 @@
                     <span class="payment-hint-arrow absolute left-1/2 top-full h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 md:left-0 md:top-1/2"></span>
                 </div>
                 }
+                @if (allowCash() || hasPayLaterItem()) {
                 <button type="button" (click)="setPaymentMethod('CASH')"
                     class="flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition cursor-pointer hover:border-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-700"
                     [class.border-emerald-500]="paymentMethod() === 'CASH'"
@@ -1122,6 +1122,8 @@
                     </svg>
                     }
                 </button>
+                }
+                @if (allowBankTransfer()) {
                 <button type="button" (click)="setPaymentMethod('BANK_TRANSFER')" [disabled]="hasPayLaterItem()"
                     class="flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition cursor-pointer hover:border-amber-500 hover:bg-amber-500/10 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-40"
                     [class.border-amber-500]="paymentMethod() === 'BANK_TRANSFER'"
@@ -1146,6 +1148,7 @@
                     </svg>
                     }
                 </button>
+                }
             </div>
         </div>
 

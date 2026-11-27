@@ -433,3 +433,36 @@ tr:hover > .table-sticky-action {
 .apexcharts-xaxistooltip::after {
   display: none;
 }
+
+.dropdown-pop {
+  transform-origin: top right;
+  animation: dropdownPop .18s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes dropdownPop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tab-fade {
+  animation: tabFade .2s ease-out both;
+}
+
+@keyframes tabFade {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

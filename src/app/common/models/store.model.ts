@@ -10,5 +10,7 @@ export interface StoreResponse {
   description: string | null;
   isActive: boolean;
   isApproved: boolean;
+  allowCash?: boolean;
+  allowBankTransfer?: boolean;
   createdAt: string;
 }

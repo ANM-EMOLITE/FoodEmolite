@@ -3,7 +3,7 @@ import { Observable, Subject } from 'rxjs';
 import { API_ENDPOINT } from '../constants/api-endpoint';
 import { ApiService } from '../constants/api.service';
 import { BaseResponse } from '../models/base-response.model';
-import { StoreNotificationListResponse } from '../models/store-notification.model';
+import { StoreNotificationGroup, StoreNotificationListResponse } from '../models/store-notification.model';
 
 /** Thông báo (chuông topbar) của cửa hàng mà đại lý đang đăng nhập sở hữu — được lưu ở BE. */
 @Injectable({
@@ -36,6 +36,26 @@ export class StoreNotificationService {
                 ...(isRead === null ? {} : { isRead }),
                 ...(days === null ? {} : { days })
             }
+        );
+    }
+
+    getMyStoreByGroup(group: StoreNotificationGroup | null, page = 1, pageSize = 20, isRead: boolean | null = null, days: number | null = null): Observable<BaseResponse<StoreNotificationListResponse>> {
+        return this.apiService.get<BaseResponse<StoreNotificationListResponse>>(
+            API_ENDPOINT.STORE_NOTIFICATION.GROUP,
+            {
+                page,
+                pageSize,
+                ...(group === null ? {} : { group }),
+                ...(isRead === null ? {} : { isRead }),
+                ...(days === null ? {} : { days })
+            }
+        );
+    }
+
+    markGroupRead(group: StoreNotificationGroup): Observable<BaseResponse<string>> {
+        return this.apiService.put<BaseResponse<string>, null>(
+            API_ENDPOINT.STORE_NOTIFICATION.READ_GROUP(group),
+            null
         );
     }
 

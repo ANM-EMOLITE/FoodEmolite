@@ -1,3 +1,4 @@
+import { LucideAngularModule } from 'lucide-angular';
 import {
     Component,
     OnDestroy,
@@ -57,7 +58,7 @@ interface CartItem {
 
 @Component({
     selector: 'app-page-user-store-foods',
-    imports: [PopUpUserFoodOptionsComponent, TooltipDirective],
+    imports: [PopUpUserFoodOptionsComponent, TooltipDirective, LucideAngularModule],
     templateUrl: './user-store-foods.html',
     styleUrl: './user-store-foods.css'
 })
@@ -133,6 +134,8 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     isLoggedIn = computed(() => this.authService.isLoggedIn());
 
     selectedStoreInfo = computed(() => this.selectedStoreService.storeInfo());
+    readonly allowCash = computed(() => this.selectedStoreInfo()?.allowCash ?? true);
+    readonly allowBankTransfer = computed(() => this.selectedStoreInfo()?.allowBankTransfer ?? true);
 
     hasPayLaterItem = computed(() => this.cart().some(item => !!item.food.isPayLater));
 
@@ -380,6 +383,11 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         this.loadFoods();
         this.loadActivePromotions();
         this.realtimeService.joinPublicStoreGroup(storeRefCode);
+        this.storeService.getByRefCode(storeRefCode).subscribe(response => {
+            if (response.isSuccess && response.data) {
+                this.selectedStoreService.setStore(response.data);
+            }
+        });
     }
 
     loadActivePromotions(): void {
@@ -817,9 +825,16 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     }
 
     private openConfirmOrderPopup(): void {
-        this.paymentMethod.set(this.hasPayLaterItem() ? 'CASH' : null);
+        this.paymentMethod.set(this.defaultPaymentMethod());
         this.hidePaymentHint();
         this.isConfirmOrderOpen.set(true);
+    }
+
+    private defaultPaymentMethod(): PaymentMethod | null {
+        if (this.hasPayLaterItem()) return 'CASH';
+        if (this.allowCash() && !this.allowBankTransfer()) return 'CASH';
+        if (this.allowBankTransfer() && !this.allowCash()) return 'BANK_TRANSFER';
+        return null;
     }
 
     submitGuestName(): void {
