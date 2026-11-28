@@ -132,7 +132,10 @@
 
 /* ---- scrollbar ---- */
 .user-theme-scope .custom-scroll {
-  scrollbar-color: #c4b5fd transparent;
+  scrollbar-color: #c4b5fd #f5f3ff;
+}
+.user-theme-scope .custom-scroll::-webkit-scrollbar-track {
+  background: #f5f3ff;
 }
 .user-theme-scope .custom-scroll::-webkit-scrollbar-thumb {
   background: #c4b5fd;
@@ -466,3 +469,43 @@ tr:hover > .table-sticky-action {
     transform: translateX(0);
   }
 }
+
+.history-tour-card {
+  animation: dropdownPop .25s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.history-tour-spot {
+  animation: historyTourPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes historyTourPulse {
+  0%, 100% {
+    outline: 0 solid rgba(167, 139, 250, .6);
+    outline-offset: 0;
+  }
+
+  50% {
+    outline: 6px solid rgba(167, 139, 250, 0);
+    outline-offset: 6px;
+  }
+}
+
+.history-detail-in {
+  animation: historyDetailIn .35s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes historyDetailIn {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.user-theme-scope .bg-\[\#1a1628\],
+.user-theme-scope .bg-\[\#171322\] { background-color: #ffffff; }
+.user-theme-scope .border-\[\#322a4a\] { border-color: #e5e7eb; }

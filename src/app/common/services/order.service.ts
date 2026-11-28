@@ -52,6 +52,18 @@ export class OrderService {
         );
     }
 
+    getGuestOrders(deviceId: string, page: number = 1, pageSize: number = 10): Observable<BaseTableResponse<OrderResponse>> {
+        return this.apiService.get<BaseTableResponse<OrderResponse>>(API_ENDPOINT.ORDER.GUEST_MY, { deviceId, page, pageSize });
+    }
+
+    cancelByCustomer(id: number): Observable<BaseResponse<string>> {
+        return this.apiService.put<BaseResponse<string>, null>(API_ENDPOINT.ORDER.CUSTOMER_CANCEL(id), null);
+    }
+
+    cancelByGuest(id: number, deviceId: string): Observable<BaseResponse<string>> {
+        return this.apiService.put<BaseResponse<string>, null>(API_ENDPOINT.ORDER.GUEST_CANCEL(id, deviceId), null);
+    }
+
     getMyOrders(
         page: number = 1,
         pageSize: number = 10

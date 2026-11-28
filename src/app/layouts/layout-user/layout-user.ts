@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { UserTopbarComponent } from "./user-topbar/user-topbar";
 import { UserFooterComponent } from "./user-footer/user-footer";
+import { HistoryTourComponent } from './history-tour/history-tour';
 import { URL_ENDPOINT } from '../../common/constants/url-endpoint';
 
 @Component({
@@ -10,7 +11,8 @@ import { URL_ENDPOINT } from '../../common/constants/url-endpoint';
   imports: [
     RouterOutlet,
     UserTopbarComponent,
-    UserFooterComponent
+    UserFooterComponent,
+    HistoryTourComponent
 ],
   templateUrl: './layout-user.html'
 })

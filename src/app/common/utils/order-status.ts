@@ -30,10 +30,10 @@ export function getOrderDisplayStatus(order: { orderStatus: OrderStatus; payment
 export function getOrderDisplayStatusBadgeClass(status: OrderDisplayStatus): string {
     switch (status) {
         case 'PAID':
-            return 'bg-emerald-50 text-emerald-700 ring-emerald-600/20';
+            return 'bg-emerald-100 text-emerald-700';
         case 'CANCELLED':
-            return 'bg-red-50 text-red-700 ring-red-600/20';
+            return 'bg-red-100 text-red-700';
         default:
-            return 'bg-orange-50 text-orange-700 ring-orange-600/20';
+            return 'bg-orange-100 text-orange-700';
     }
 }

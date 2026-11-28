@@ -1,3 +1,4 @@
+import { HistoryTourService } from '../../../common/services/history-tour.service';
 import { LucideAngularModule } from 'lucide-angular';
 import {
     Component,
@@ -84,6 +85,8 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
 
     /** POS (chủ cửa hàng bán tại quầy) = đơn tại quầy; trang user / link cửa hàng = đơn giao hàng. */
     readonly isDeliveryOrder = this.route.snapshot.data['isPos'] !== true;
+    private readonly historyTour = inject(HistoryTourService);
+    private readonly syncTourBlock = effect(() => this.historyTour.blocked.set(this.isQrPopupOpen()));
 
     activePromotions = signal<PromotionResponse[]>([]);
     selectedGifts = signal<SelectedGiftRequest[]>([]);
@@ -610,6 +613,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     }
 
     ngOnDestroy() {
+        this.historyTour.blocked.set(false);
         this.hidePaymentHint();
 
         if (this.paymentInterval) {
@@ -1015,6 +1019,10 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
                     this.checkStoreWideDiscountEligibility(currentRefCode);
                 }
                 this.closeMobileCart();
+
+                if (this.isDeliveryOrder) {
+                    this.historyTour.request();
+                }
 
                 if (order.totalAmount <= 0 || order.paymentStatus === PaymentStatus.Paid) {
                     this.toastService.success('Tạo đơn hàng thành công!');

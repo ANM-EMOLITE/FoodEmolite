@@ -1,0 +1,41 @@
+@if (open()) {
+<div class="fixed inset-0 z-[100]" (click)="dismiss()">
+  @if (spot(); as s) {
+  <div class="history-tour-spot pointer-events-none fixed rounded-xl ring-2 ring-violet-400"
+    [style.top.px]="s.top" [style.left.px]="s.left" [style.width.px]="s.width" [style.height.px]="s.height"
+    style="box-shadow: 0 0 0 9999px rgba(15, 10, 30, 0.6);"></div>
+  } @else {
+  <div class="fixed inset-0 bg-[rgba(15,10,30,0.6)]"></div>
+  }
+
+  <div class="history-tour-card fixed w-[300px] rounded-2xl bg-white p-5 text-left shadow-2xl"
+    [style.top.px]="cardTop()" [style.left.px]="cardLeft()" (click)="$event.stopPropagation()">
+    @if (spot()) {
+    <span class="absolute -top-2 h-4 w-4 rotate-45 bg-white" [style.left.px]="arrowLeft()"></span>
+    }
+
+    <div class="flex items-center gap-3">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600">
+        <lucide-icon name="history" [size]="20"></lucide-icon>
+      </span>
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wide text-violet-500">Tính năng mới</p>
+        <p class="text-base font-bold text-gray-900">Lịch sử đơn hàng</p>
+      </div>
+    </div>
+
+    <p class="mt-3 text-sm leading-relaxed text-gray-600">
+      Đơn bạn vừa đặt được lưu ở đây. Bấm <span class="font-semibold text-violet-600">Lịch sử</span> để xem lại đơn,
+      thanh toán tiếp hoặc huỷ đơn khi chưa thanh toán.
+    </p>
+
+    <div class="mt-4 flex items-center justify-between">
+      <span class="text-xs text-gray-400">1 / 1</span>
+      <button type="button" (click)="dismiss()"
+        class="cursor-pointer rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500">
+        Đã hiểu
+      </button>
+    </div>
+  </div>
+</div>
+}

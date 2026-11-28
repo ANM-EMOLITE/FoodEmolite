@@ -130,7 +130,6 @@ export class PageAgentNotificationsComponent {
                     return;
                 }
 
-                this.toastService.success(response.message);
                 this.storeNotificationService.notifyChanged();
                 this.notifications.update(list => list.map(x => ({ ...x, isRead: true })));
                 this.unreadCount.set(0);

@@ -30,8 +30,7 @@
         }
       </button>
 
-      @if (authService.isLoggedIn()) {
-      <button type="button" (click)="goHistory()" class="header-cta relative flex items-center gap-2 rounded-xl
+      <button id="user-history-btn" type="button" (click)="goHistory()" class="header-cta relative flex items-center gap-2 rounded-xl
                border border-violet-500/30
                bg-violet-600 h-10 w-25 justify-center
                text-sm font-semibold text-white
@@ -51,6 +50,7 @@
         Lịch sử
       </button>
 
+      @if (authService.isLoggedIn()) {
       <div class="relative">
         <button type="button" (click)="toggleUserMenu($event)"
           class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-900 text-sm font-semibold text-white">

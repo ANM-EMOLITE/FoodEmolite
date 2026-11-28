@@ -2,6 +2,7 @@ import {
     ArrowLeft,
     ArrowRight,
     ArrowUpRight,
+    Ban,
     Banknote,
     Bell,
     Boxes,
@@ -17,10 +18,12 @@ import {
     ChevronRight,
     ChevronsLeft,
     ChevronsRight,
+    CircleCheck,
     CirclePause,
     CircleX,
     ClipboardCheck,
     Clock,
+    Clock3,
     Coins,
     FileChartColumn,
     Handshake,
@@ -38,6 +41,7 @@ import {
     PackageMinus,
     PackagePlus,
     PackageX,
+    QrCode,
     ReceiptText,
     Settings,
     ShoppingBag,
@@ -54,13 +58,15 @@ import {
     Utensils,
     UtensilsCrossed,
     Wallet,
-    Warehouse
+    Warehouse,
+    X
 } from 'lucide-angular';
 
 export const APP_ICONS = {
     ArrowLeft,
     ArrowRight,
     ArrowUpRight,
+    Ban,
     Banknote,
     Bell,
     Boxes,
@@ -76,10 +82,12 @@ export const APP_ICONS = {
     ChevronRight,
     ChevronsLeft,
     ChevronsRight,
+    CircleCheck,
     CirclePause,
     CircleX,
     ClipboardCheck,
     Clock,
+    Clock3,
     Coins,
     FileChartColumn,
     Handshake,
@@ -97,6 +105,7 @@ export const APP_ICONS = {
     PackageMinus,
     PackagePlus,
     PackageX,
+    QrCode,
     ReceiptText,
     Settings,
     ShoppingBag,
@@ -113,5 +122,6 @@ export const APP_ICONS = {
     Utensils,
     UtensilsCrossed,
     Wallet,
-    Warehouse
+    Warehouse,
+    X
 };

@@ -1,8 +1,12 @@
+import { LucideAngularModule } from 'lucide-angular';
 import {
     Component,
     computed,
+    ElementRef,
     inject,
-    signal
+    OnDestroy,
+    signal,
+    ViewChild
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { OrderService } from '../../../common/services/order.service';
@@ -14,21 +18,30 @@ import {
     ORDER_DISPLAY_STATUS_TEXT
 } from '../../../common/utils/order-status';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
-import { PaginationComponent } from '../../../shared/component/pagination/pagination';
 import { UserOrderPaymentPopupComponent } from './user-order-payment-popup/user-order-payment-popup';
+import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/confirm-popup';
+import { AuthService } from '../../../common/services/auth.service';
+import { GuestService } from '../../../common/services/guest.service';
+import { OrderStatus, PaymentStatus } from '../../../common/enums/order.enum';
 
 @Component({
     selector: 'app-page-user-order-history',
     imports: [
-        PaginationComponent,
-        UserOrderPaymentPopupComponent
+        UserOrderPaymentPopupComponent,
+        ConfirmPopupComponent,
+        LucideAngularModule
     ],
     templateUrl: './user-histories.html'
 })
-export class PageUserOrderHistoryComponent {
+export class PageUserOrderHistoryComponent implements OnDestroy {
     private readonly router = inject(Router);
     private readonly orderService = inject(OrderService);
     private readonly toastService = inject(ToastService);
+    private readonly authService = inject(AuthService);
+    private readonly guestService = inject(GuestService);
+
+    cancelTarget = signal<OrderResponse | null>(null);
+    cancelling = signal(false);
 
     orders = signal<OrderResponse[]>([]);
     selectedOrder = signal<OrderResponse | null>(null);
@@ -39,29 +52,130 @@ export class PageUserOrderHistoryComponent {
     pageSize = signal(10);
     totalRecords = signal(0);
 
-    totalPages = computed(() =>
-        Math.ceil(this.totalRecords() / this.pageSize())
-    );
+    loadingMore = signal(false);
+    hasMore = computed(() => this.orders().length < this.totalRecords());
+
+    private observer: IntersectionObserver | null = null;
+
+    @ViewChild('loadMoreSentinel')
+    set sentinel(el: ElementRef<HTMLElement> | undefined) {
+        this.observer?.disconnect();
+        if (!el) return;
+        this.observer = new IntersectionObserver(entries => {
+            if (entries.some(e => e.isIntersecting)) this.loadMore();
+        }, { rootMargin: '200px' });
+        this.observer.observe(el.nativeElement);
+    }
+
+    ngOnDestroy(): void {
+        this.observer?.disconnect();
+    }
 
     constructor() {
         this.loadOrders();
     }
 
     loadOrders(): void {
+        this.page.set(1);
         this.loading.set(true);
 
-        this.orderService.getMyOrders(
-            this.page(),
-            this.pageSize()
-        ).subscribe({
+        this.fetchPage(1).subscribe({
             next: response => {
                 this.loading.set(false);
-                this.orders.set(response.items);
+                this.orders.set(response.items ?? []);
                 this.totalRecords.set(response.totalRecords);
             },
             error: () => {
                 this.loading.set(false);
                 this.toastService.error('Không tải được lịch sử đơn hàng');
+            }
+        });
+    }
+
+    loadMore(): void {
+        if (this.loading() || this.loadingMore() || !this.hasMore()) return;
+
+        const nextPage = this.page() + 1;
+        this.loadingMore.set(true);
+
+        this.fetchPage(nextPage).subscribe({
+            next: response => {
+                this.loadingMore.set(false);
+                this.page.set(nextPage);
+                const existing = new Set(this.orders().map(x => x.id));
+                this.orders.update(list => [...list, ...(response.items ?? []).filter(x => !existing.has(x.id))]);
+                this.totalRecords.set(response.totalRecords);
+            },
+            error: () => this.loadingMore.set(false)
+        });
+    }
+
+    private fetchPage(page: number) {
+        return this.authService.isLoggedIn()
+            ? this.orderService.getMyOrders(page, this.pageSize())
+            : this.orderService.getGuestOrders(this.guestService.getGuestToken(), page, this.pageSize());
+    }
+
+    getItemSummary(order: OrderResponse): string {
+        const items = order.items ?? [];
+        if (items.length === 0) return 'Không có món';
+        const names = items.slice(0, 2).map(x => `${x.quantity} × ${x.foodName}`).join(', ');
+        return items.length > 2 ? `${names} và ${items.length - 2} món khác` : names;
+    }
+
+    canCancel(order: OrderResponse): boolean {
+        return order.orderStatus !== OrderStatus.Cancelled
+            && order.orderStatus !== OrderStatus.Completed
+            && order.paymentStatus !== PaymentStatus.Paid;
+    }
+
+    askCancel(order: OrderResponse): void {
+        this.cancelTarget.set(order);
+    }
+
+    needsTransfer(order: OrderResponse): boolean {
+        return order.paymentMethod !== 'CASH' && this.canCancel(order);
+    }
+
+    payNow(order: OrderResponse, event: Event): void {
+        event.stopPropagation();
+        this.openPayment(order);
+    }
+
+    onPaid(): void {
+        this.selectedOrder.set(null);
+        this.loadOrders();
+    }
+
+    confirmCancel(): void {
+        const order = this.cancelTarget();
+        if (!order || this.cancelling()) return;
+
+        this.cancelling.set(true);
+
+        const cancel$ = this.authService.isLoggedIn()
+            ? this.orderService.cancelByCustomer(order.id)
+            : this.orderService.cancelByGuest(order.id, this.guestService.getGuestToken());
+
+        cancel$.subscribe({
+            next: response => {
+                this.cancelling.set(false);
+                this.cancelTarget.set(null);
+
+                if (!response.isSuccess) {
+                    this.toastService.error(response.message);
+                    return;
+                }
+
+                this.toastService.success(response.data || 'Đã huỷ đơn hàng');
+                if (this.selectedOrder()?.id === order.id) {
+                    this.selectedOrder.set(null);
+                }
+                this.loadOrders();
+            },
+            error: () => {
+                this.cancelling.set(false);
+                this.toastService.error('Huỷ đơn hàng thất bại');
             }
         });
     }
@@ -74,10 +188,6 @@ export class PageUserOrderHistoryComponent {
         this.selectedOrder.set(null);
     }
 
-    onPageChange(page: number): void {
-        this.page.set(page);
-        this.loadOrders();
-    }
 
     back(): void {
         this.router.navigate([

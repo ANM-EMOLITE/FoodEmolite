@@ -45,7 +45,10 @@ export const API_ENDPOINT = {
     ORDER_CANCEL: (id: number) => `orders/${id}/cancel`,
     BY_STORE: 'orders/store/search',
     PAYMENT_STATUS: (orderCode: string) => `orders/${orderCode}/payment-status`,
-    PENDING_ORDER: 'orders/pending-order'
+    PENDING_ORDER: 'orders/pending-order',
+    GUEST_MY: 'orders/guest/my',
+    CUSTOMER_CANCEL: (id: number) => `orders/${id}/customer-cancel`,
+    GUEST_CANCEL: (id: number, deviceId: string) => `orders/${id}/guest-cancel?deviceId=${encodeURIComponent(deviceId)}`
   },
   CUSTOMER: {
     AGENT_SEARCH: 'customers/agent/search',
