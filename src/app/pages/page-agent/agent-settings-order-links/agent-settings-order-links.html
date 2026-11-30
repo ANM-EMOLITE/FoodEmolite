@@ -1,0 +1,201 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Generate Link URL</h1>
+    <p class="mt-2 text-md leading-4 text-gray-500">Tạo link đặt món riêng cho cửa hàng, có thời hạn và có thể tạm dừng bất cứ lúc nào</p>
+  </div>
+
+  <div class="max-w-4xl rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
+    <div class="flex items-center gap-3 border-b border-[#322a4a] px-5 py-4">
+      <span class="flex h-9 w-9 items-center justify-center rounded-full bg-violet-500/10 text-violet-400">
+        <lucide-icon name="link" [size]="18"></lucide-icon>
+      </span>
+      <p class="text-base font-semibold text-white">Tạo link mới</p>
+    </div>
+
+    <div class="space-y-5 p-5">
+      <div>
+        <label class="text-sm font-medium text-gray-300">Tên gợi nhớ <span class="text-gray-500">(không bắt buộc)</span></label>
+        <input type="text" maxlength="100" [ngModel]="name()" (ngModelChange)="name.set($event)" placeholder="VD: Bàn 5, Fanpage, Nhóm Zalo..."
+          class="mt-2 w-full rounded-md border border-[#322a4a] bg-[#0f0d1a] px-3 py-2.5 text-sm text-white outline-none transition focus:border-violet-500" />
+      </div>
+
+      <div>
+        <label class="text-sm font-medium text-gray-300">Thời gian tồn tại</label>
+        <div class="mt-2 flex flex-wrap gap-2">
+          @for (preset of presets; track preset.minutes) {
+          <button type="button" (click)="selectPreset(preset.minutes)"
+            class="cursor-pointer rounded-full border px-4 py-1.5 text-sm transition"
+            [class]="selectedPreset() === preset.minutes ? 'border-violet-500 bg-violet-500/15 text-violet-300' : 'border-[#322a4a] text-gray-400 hover:bg-white/5'">
+            {{ preset.label }}
+          </button>
+          }
+          <button type="button" (click)="useCustom()"
+            class="cursor-pointer rounded-full border px-4 py-1.5 text-sm transition"
+            [class]="selectedPreset() === null ? 'border-violet-500 bg-violet-500/15 text-violet-300' : 'border-[#322a4a] text-gray-400 hover:bg-white/5'">
+            Tuỳ chỉnh
+          </button>
+        </div>
+
+        @if (selectedPreset() === null) {
+        <div class="mt-3 flex max-w-sm gap-2">
+          <input type="number" min="1" [ngModel]="customValue()" (ngModelChange)="customValue.set($event)" placeholder="Nhập số"
+            class="w-full rounded-md border border-[#322a4a] bg-[#0f0d1a] px-3 py-2.5 text-sm text-white outline-none transition focus:border-violet-500" />
+          <select [ngModel]="customUnit()" (ngModelChange)="customUnit.set($event)"
+            class="rounded-md border border-[#322a4a] bg-[#0f0d1a] px-3 py-2.5 text-sm text-white outline-none focus:border-violet-500">
+            <option value="minute">Phút</option>
+            <option value="hour">Giờ</option>
+            <option value="day">Ngày</option>
+          </select>
+        </div>
+        }
+
+        @if (!isDurationValid() && (selectedPreset() !== null || customValue())) {
+        <p class="mt-2 text-sm text-red-500">Thời gian tồn tại phải từ 5 phút đến 30 ngày.</p>
+        }
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between gap-3 border-t border-[#322a4a] px-5 py-4">
+      <p class="text-xs text-gray-500">Link hết hạn tự động sau thời gian đã chọn. Tạm dừng không kéo dài thời hạn.</p>
+      <button type="button" (click)="create()" [disabled]="!isDurationValid() || isCreating()"
+        class="flex shrink-0 cursor-pointer items-center gap-2 rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
+        <lucide-icon name="plus" [size]="16"></lucide-icon>
+        {{ isCreating() ? 'Đang tạo...' : 'Tạo link' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="max-w-4xl rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#322a4a] px-5 py-4">
+      <p class="text-base font-semibold text-white">Danh sách link</p>
+      <div class="flex flex-wrap gap-1">
+        @for (tab of statusTabs; track tab.label) {
+        <button type="button" (click)="selectStatus(tab.key)"
+          class="cursor-pointer rounded-md px-3 py-1.5 text-sm transition"
+          [class]="statusFilter() === tab.key ? 'bg-violet-500/15 font-semibold text-violet-300' : 'text-gray-500 hover:bg-white/5'">
+          {{ tab.label }}
+        </button>
+        }
+      </div>
+    </div>
+
+    @if (loading() && links().length === 0) {
+    <p class="p-6 text-sm text-gray-500">Đang tải...</p>
+    } @else if (links().length === 0) {
+    <p class="p-6 text-sm text-gray-500">Chưa có link nào.</p>
+    } @else {
+    <ul>
+      @for (link of links(); track link.id) {
+      <li class="border-b border-[#322a4a] last:border-b-0" [class.bg-violet-500/5]="highlightId() === link.id">
+        <div class="flex flex-wrap items-start gap-4 p-5">
+          <div class="min-w-0 flex-1 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-sm font-semibold text-white">{{ link.name || 'Link ' + link.code }}</p>
+              <span class="rounded-full px-2.5 py-0.5 text-xs font-medium" [class]="statusMeta[link.status].tone">
+                {{ statusMeta[link.status].label }}
+              </span>
+              @if (isOpen(link)) {
+              <span class="flex items-center gap-1 text-xs text-gray-400">
+                <lucide-icon name="timer" [size]="14"></lucide-icon>
+                Còn {{ remainingText(link) }}
+              </span>
+              }
+            </div>
+
+            <div class="flex items-center gap-2">
+              <code class="min-w-0 truncate rounded bg-[#0f0d1a] px-2 py-1 text-xs text-violet-300"
+                [class.line-through]="!isOpen(link)" [class.opacity-50]="!isOpen(link)">{{ buildUrl(link) }}</code>
+              @if (isOpen(link)) {
+              <button type="button" (click)="copy(link)" title="Sao chép link"
+                class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-gray-400 transition hover:bg-white/5 hover:text-violet-300">
+                <lucide-icon name="copy" [size]="15"></lucide-icon>
+              </button>
+              }
+            </div>
+
+            <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-gray-500">
+              <span>Tạo lúc {{ link.createdAt | date: 'HH:mm dd/MM/yyyy' }}@if (link.createdByName) { bởi {{ link.createdByName }}}</span>
+              <span>Thời hạn {{ durationText(link.durationMinutes) }}</span>
+              <span>Hết hạn {{ link.expiresAt | date: 'HH:mm dd/MM/yyyy' }}</span>
+              @if (link.endedAt) {
+              <span>Kết thúc {{ link.endedAt | date: 'HH:mm dd/MM/yyyy' }} ({{ link.endedAutomatically ? 'tự động' : 'thủ công' }})</span>
+              }
+              <span>{{ link.orderCount }} đơn qua link</span>
+            </div>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-2">
+            @if (link.status === 'ACTIVE') {
+            <button type="button" (click)="pause(link)" [disabled]="busyId() === link.id"
+              class="flex cursor-pointer items-center gap-1.5 rounded-md border border-amber-500/40 px-3 py-1.5 text-sm text-amber-500 transition hover:bg-amber-500/10 disabled:opacity-50">
+              <lucide-icon name="circle-pause" [size]="15"></lucide-icon>
+              Tạm dừng
+            </button>
+            }
+            @if (link.status === 'PAUSED') {
+            <button type="button" (click)="resume(link)" [disabled]="busyId() === link.id"
+              class="flex cursor-pointer items-center gap-1.5 rounded-md border border-emerald-500/40 px-3 py-1.5 text-sm text-emerald-500 transition hover:bg-emerald-500/10 disabled:opacity-50">
+              <lucide-icon name="circle-play" [size]="15"></lucide-icon>
+              Tiếp tục
+            </button>
+            }
+            @if (isOpen(link)) {
+            <button type="button" (click)="endTarget.set(link)" [disabled]="busyId() === link.id"
+              class="flex cursor-pointer items-center gap-1.5 rounded-md border border-red-500/40 px-3 py-1.5 text-sm text-red-500 transition hover:bg-red-500/10 disabled:opacity-50">
+              <lucide-icon name="circle-stop" [size]="15"></lucide-icon>
+              Kết thúc
+            </button>
+            }
+            <button type="button" (click)="toggleLogs(link)" title="Lịch sử link"
+              class="flex cursor-pointer items-center gap-1.5 rounded-md border border-[#322a4a] px-3 py-1.5 text-sm text-gray-400 transition hover:bg-white/5"
+              [class.text-violet-300]="expandedId() === link.id">
+              <lucide-icon name="history" [size]="15"></lucide-icon>
+              Lịch sử
+            </button>
+          </div>
+        </div>
+
+        @if (expandedId() === link.id) {
+        <div class="mx-5 mb-5 rounded-lg border border-[#322a4a] bg-[#0f0d1a] p-4">
+          @if (logsLoading() && logs().length === 0) {
+          <p class="text-sm text-gray-500">Đang tải...</p>
+          } @else if (logs().length === 0) {
+          <p class="text-sm text-gray-500">Chưa có lịch sử.</p>
+          } @else {
+          <ol class="space-y-3">
+            @for (log of logs(); track $index) {
+            <li class="flex gap-3 text-sm">
+              <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                [class]="log.actorType === 'System' ? 'bg-gray-400' : 'bg-violet-400'"></span>
+              <div class="min-w-0">
+                <p class="text-white">
+                  {{ logText[log.action] || log.action }}
+                  <span class="text-xs text-gray-500">· {{ log.createdAt | date: 'HH:mm:ss dd/MM/yyyy' }} · {{ log.actorType === 'System' ? 'Tự động (hệ thống)' : (log.actorName || 'Đại lý') }}</span>
+                </p>
+                <p class="mt-0.5 text-xs text-gray-500">{{ log.description }}</p>
+              </div>
+            </li>
+            }
+          </ol>
+          }
+        </div>
+        }
+      </li>
+      }
+    </ul>
+
+    @if (totalRecords() > pageSize()) {
+    <div class="border-t border-[#322a4a] px-5 py-3">
+      <app-pagination variant="admin" [currentPage]="page()" [totalPages]="totalPages()" [totalRecords]="totalRecords()"
+        [pageSize]="pageSize()" (pageChange)="changePage($event)" (pageSizeChange)="changePageSize($event)" />
+    </div>
+    }
+    }
+  </div>
+</div>
+
+@if (endTarget(); as target) {
+<app-confirm-popup title="Kết thúc link" confirmText="Kết thúc"
+  [message]="'Link &quot;' + (target.name || target.code) + '&quot; sẽ ngừng hoạt động ngay và không thể bật lại. Khách đang mở link sẽ không đặt món được nữa.'"
+  [isSubmitting]="busyId() === target.id" (confirmed)="confirmEnd()" (cancelled)="endTarget.set(null)" />
+}

@@ -4,6 +4,7 @@ export type PaymentMethod = 'CASH' | 'BANK_TRANSFER';
 
 export interface CreateOrderRequest {
   storeRefCode: string;
+  orderLinkCode?: string | null;
   note?: string | null;
   items: CreateOrderItemRequest[];
   selectedGifts?: SelectedGiftRequest[];

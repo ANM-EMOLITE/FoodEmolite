@@ -293,6 +293,7 @@ export class AgentDashboardComponent implements OnInit {
         if (action.endsWith('_PROMOTION')) return 'ticket-percent';
         if (action.endsWith('_SUPPLIER')) return 'truck';
         if (action.endsWith('_STORE')) return 'store';
+        if (action.endsWith('_ORDER_LINK')) return 'link';
         if (action === 'IMPORT_STOCK') return 'package-plus';
         if (action === 'STOCKTAKE') return 'clipboard-check';
         if (action === 'CONFIRM_PAYMENT' || action.endsWith('_ORDER')) return 'shopping-cart';

@@ -96,5 +96,14 @@ export const API_ENDPOINT = {
     CANCEL: (id: number) => `promotions/${id}/cancel`,
     ACTIVE_BY_STORE: (storeRefCode: string) => `promotions/store/${storeRefCode}/active`,
     STORE_WIDE_DISCOUNT_ELIGIBILITY: (storeRefCode: string) => `promotions/store/${storeRefCode}/store-wide-discount-eligibility`
+  },
+  ORDER_LINK: {
+    BASE: 'order-links',
+    SEARCH: 'order-links/search',
+    PAUSE: (id: number) => `order-links/${id}/pause`,
+    RESUME: (id: number) => `order-links/${id}/resume`,
+    END: (id: number) => `order-links/${id}/end`,
+    LOGS: (id: number) => `order-links/${id}/logs`,
+    RESOLVE: (code: string) => `order-links/resolve/${encodeURIComponent(code)}`
   }
 } as const;

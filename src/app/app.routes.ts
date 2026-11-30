@@ -217,6 +217,11 @@ export const routes: Routes = [
             data: { title: 'Phương thức thanh toán' }
           },
           {
+            path: URL_ENDPOINT.AGENT_SETTINGS_ORDER_LINKS,
+            loadComponent: () => import('./pages/page-agent/agent-settings-order-links/agent-settings-order-links').then(m => m.PageAgentSettingsOrderLinksComponent),
+            data: { title: 'Link đặt món' }
+          },
+          {
             path: URL_ENDPOINT.AGENT_SETTINGS_PASSWORD,
             loadComponent: () => import('./pages/page-agent/agent-settings/agent-settings').then(m => m.PageAgentSettingsComponent),
             data: { title: 'Đổi mật khẩu' }

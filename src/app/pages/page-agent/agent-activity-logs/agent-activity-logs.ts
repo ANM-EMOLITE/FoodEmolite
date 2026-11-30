@@ -49,12 +49,19 @@ const ACTION_TEXT: Record<string, string> = {
     STOCKTAKE: 'Kiểm kho',
     CREATE_SUPPLIER: 'Thêm nhà cung cấp',
     UPDATE_SUPPLIER: 'Cập nhật nhà cung cấp',
-    DELETE_SUPPLIER: 'Xoá nhà cung cấp'
+    DELETE_SUPPLIER: 'Xoá nhà cung cấp',
+    CREATE_ORDER_LINK: 'Tạo link đặt món',
+    PAUSE_ORDER_LINK: 'Tạm dừng link đặt món',
+    RESUME_ORDER_LINK: 'Tiếp tục link đặt món',
+    END_ORDER_LINK: 'Kết thúc link đặt món',
+    EXPIRE_ORDER_LINK: 'Link đặt món hết hạn'
 };
 
 /** Màu badge theo nhóm hành động (dùng lại các giá trị màu có sẵn của bảng): tạo/tiếp tục = xanh lá, cập nhật = xanh dương, tạm dừng = vàng, xoá/huỷ = đỏ. */
 function getActionTone(action: string): string {
-    if (action.startsWith('CREATE_') || action === 'RESUME_PROMOTION' || action === 'CONFIRM_PAYMENT' || action === 'IMPORT_STOCK' || action === 'APPROVE_STORE') return 'ACTIVE';
+    if (action === 'PAUSE_ORDER_LINK') return 'PAUSED';
+    if (action === 'END_ORDER_LINK' || action === 'EXPIRE_ORDER_LINK') return 'ENDED';
+    if (action.startsWith('CREATE_') || action.startsWith('RESUME_') || action === 'CONFIRM_PAYMENT' || action === 'IMPORT_STOCK' || action === 'APPROVE_STORE') return 'ACTIVE';
     if (action.startsWith('UPDATE_') || action === 'STOCKTAKE') return 'SCHEDULED';
     if (action === 'PAUSE_PROMOTION') return 'PAUSED';
     if (action.startsWith('DELETE_') || action.startsWith('CANCEL_') || action === 'REJECT_STORE') return 'ENDED';

@@ -39,6 +39,14 @@ import { GuestService } from '../../../common/services/guest.service';
 import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 import { DeliveryInfoService } from '../../../common/services/delivery-info.service';
 import { CartStateService } from '../../../common/services/cart-state.service';
+import { OrderLinkService } from '../../../common/services/order-link.service';
+import { OrderLinkStatus } from '../../../common/models/order-link.model';
+
+const ORDER_LINK_BLOCKED_TEXT: Partial<Record<OrderLinkStatus, string>> = {
+    PAUSED: 'Link đặt món đang tạm dừng. Vui lòng quay lại sau.',
+    EXPIRED: 'Link đặt món đã hết hạn.',
+    ENDED: 'Link đặt món đã kết thúc.'
+};
 
 export interface CartItemOption {
     optionGroupId: number;
@@ -79,6 +87,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     private readonly posSearchService = inject(PosSearchService);
     readonly deliveryInfoService = inject(DeliveryInfoService);
     private readonly cartStateService = inject(CartStateService);
+    private readonly orderLinkService = inject(OrderLinkService);
     private paymentInterval: any;
     private nextCartItemId = 1;
     private restoredCartFor: string | null = null;
@@ -103,6 +112,8 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     qrData = signal<any>(null);
     storeRefCode = signal('');
     isFromDirectLink = signal(false);
+    orderLinkCode = signal<string | null>(null);
+    orderLinkBlockedText = signal<string | null>(null);
     foods = signal<StoreFoodResponse[]>([]);
     cart = signal<CartItem[]>([]);
 
@@ -366,11 +377,46 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
             }
         });
 
-        const linkStoreRefCode = this.route.snapshot.queryParamMap.get('storeRefCode');
+        this.realtimeService.orderLinkStatusChanged$
+            .pipe(takeUntilDestroyed())
+            .subscribe(notification => {
+                if (notification.code !== this.orderLinkCode()) {
+                    return;
+                }
 
-        if (linkStoreRefCode) {
+                this.orderLinkBlockedText.set(ORDER_LINK_BLOCKED_TEXT[notification.status] ?? null);
+            });
+
+        const orderLinkCode = this.route.snapshot.queryParamMap.get('link');
+
+        if (orderLinkCode) {
             this.isFromDirectLink.set(true);
-            this.loadStoreByRefCode(linkStoreRefCode);
+            this.orderLinkCode.set(orderLinkCode);
+            this.loading.set(true);
+
+            this.orderLinkService.resolve(orderLinkCode).subscribe({
+                next: response => {
+                    if (!response.isSuccess || !response.data) {
+                        this.loading.set(false);
+                        this.orderLinkBlockedText.set(response.message || 'Link đặt món không hợp lệ.');
+                        return;
+                    }
+
+                    this.orderLinkBlockedText.set(ORDER_LINK_BLOCKED_TEXT[response.data.status] ?? null);
+                    this.loadStoreByRefCode(response.data.storeRefCode);
+                },
+                error: () => {
+                    this.loading.set(false);
+                    this.orderLinkBlockedText.set('Link đặt món không hợp lệ.');
+                }
+            });
+            return;
+        }
+
+        const posStoreRefCode = this.isDeliveryOrder ? null : this.route.snapshot.queryParamMap.get('storeRefCode');
+
+        if (posStoreRefCode) {
+            this.loadStoreByRefCode(posStoreRefCode);
             return;
         }
 
@@ -965,6 +1011,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
 
         const request = {
             storeRefCode: this.storeRefCode(),
+            orderLinkCode: this.orderLinkCode(),
             note: this.orderNote().trim() || null,
             items: this.cart().map(item => ({
                 storeFoodId: item.food.id,

@@ -8,6 +8,7 @@ import {
     PromotionStatusChangedNotification
 } from '../models/realtime.model';
 import { StockAlertNotification } from '../models/store-notification.model';
+import { OrderLinkStatusChangedNotification } from '../models/order-link.model';
 
 /**
  * Shared SignalR connection for the whole app. Any feature area can inject this
@@ -34,6 +35,9 @@ export class RealtimeService {
 
     private readonly stockAlertSubject = new Subject<StockAlertNotification>();
     readonly stockAlert$ = this.stockAlertSubject.asObservable();
+
+    private readonly orderLinkStatusChangedSubject = new Subject<OrderLinkStatusChangedNotification>();
+    readonly orderLinkStatusChanged$ = this.orderLinkStatusChangedSubject.asObservable();
 
     connect(): void {
         if (this.hubConnection) {
@@ -64,6 +68,10 @@ export class RealtimeService {
 
         this.hubConnection.on('PromotionStatusChanged', (payload: PromotionStatusChangedNotification) => {
             this.promotionStatusChangedSubject.next(payload);
+        });
+
+        this.hubConnection.on('OrderLinkStatusChanged', (payload: OrderLinkStatusChangedNotification) => {
+            this.orderLinkStatusChangedSubject.next(payload);
         });
 
         this.hubConnection.onreconnected(() => {

@@ -33,6 +33,7 @@ export const URL_ENDPOINT = {
   AGENT_SETTINGS_PASSWORD: 'password',
   AGENT_SETTINGS_BANK: 'bank-account',
   AGENT_SETTINGS_PAYMENT: 'payment-methods',
+  AGENT_SETTINGS_ORDER_LINKS: 'order-links',
   AGENT_STORE: 'store',
 
   USER: 'user',
