@@ -3,6 +3,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastService } from '../../../../common/services/toast.service';
+import { PopUpCancelOrderComponent } from '../pop-up-cancel-order/pop-up-cancel-order';
 import { OrderService } from '../../../../common/services/order.service';
 import { OrderResponse } from '../../../../common/models/order.model';
 import { getOrderDisplayStatus, ORDER_DISPLAY_STATUS_TEXT } from '../../../../common/utils/order-status';
@@ -12,7 +13,7 @@ import { getFullDeliveryAddress, getGoogleMapsUrl, getMapQuery } from '../../../
 
 @Component({
     selector: 'app-page-agent-order-detail',
-    imports: [],
+    imports: [PopUpCancelOrderComponent],
     templateUrl: './agent-order-detail.html'
 })
 export class PageAgentOrderDetailComponent {
@@ -100,12 +101,14 @@ export class PageAgentOrderDetailComponent {
         }
     });
 
-    /** Đơn chưa huỷ, chưa hoàn thành, chưa thanh toán mới huỷ được — giống rule ở trang danh sách đơn hàng. */
+    /** Đơn chưa huỷ, chưa hoàn thành thì huỷ được (kể cả đã thanh toán — popup sẽ cảnh báo ảnh hưởng). */
     readonly canCancel = computed(() => {
         const order = this.order();
 
-        return !!order && order.orderStatus !== OrderStatus.Cancelled && order.orderStatus !== OrderStatus.Completed && order.paymentStatus !== PaymentStatus.Paid;
+        return !!order && order.orderStatus !== OrderStatus.Cancelled && order.orderStatus !== OrderStatus.Completed;
     });
+
+    readonly isCancelPopupOpen = signal(false);
 
     /** Đơn chưa thanh toán và chưa huỷ mới xác nhận thanh toán được — giống rule ở trang danh sách đơn hàng. */
     readonly canConfirmPayment = computed(() => {
@@ -200,25 +203,17 @@ export class PageAgentOrderDetailComponent {
 
         if (!order || !this.canCancel()) return;
 
-        this.isSubmitting.set(true);
+        this.isCancelPopupOpen.set(true);
+    }
 
-        this.orderService.cancelOrder(order.id).subscribe({
-            next: response => {
-                this.isSubmitting.set(false);
+    onOrderCancelled(): void {
+        this.isCancelPopupOpen.set(false);
 
-                if (!response.isSuccess) {
-                    this.toastService.error(response.message);
-                    return;
-                }
+        const order = this.order();
 
-                this.toastService.success(response.message);
-                this.loadOrder(order.id);
-            },
-            error: () => {
-                this.isSubmitting.set(false);
-                this.toastService.error('Huỷ đơn hàng thất bại');
-            }
-        });
+        if (order) {
+            this.loadOrder(order.id);
+        }
     }
 
     confirmPayment(): void {

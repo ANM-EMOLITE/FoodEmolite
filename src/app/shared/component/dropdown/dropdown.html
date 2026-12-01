@@ -88,7 +88,7 @@
 
         class="flex items-center justify-between
                px-4 py-2.5
-               text-sm
+               text-sm text-white
                transition"
 
         [class.cursor-pointer]="!option.disabled"
@@ -97,9 +97,6 @@
         [class.opacity-40]="option.disabled"
 
         [class.bg-violet-600]="option.value === value"
-        [class.text-white]="option.value === value"
-
-        [class.text-gray-200]="option.value !== value"
         [class.hover:bg-violet-500/15]="option.value !== value">
 
         {{ option.label }}

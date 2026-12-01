@@ -71,7 +71,7 @@
   <app-filter [fields]="filterFields" [initialValues]="filter()" (filterChange)="onFilterChange($event)">
   </app-filter>
   <div></div>
-  <app-table [columns]="columns" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
+  <app-table [filterValue]="filter()" [columns]="columns" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
     [totalRecords]="totalRecords()" [pageSize]="pageSize()" (pageSizeChange)="onPageSizeChange($event)"
     [loading]="loading() || isDetailLoading()" [sortBy]="sortBy()" [asc]="asc()" emptyText="Không có món ăn"
     [rowClickToggle]="true"

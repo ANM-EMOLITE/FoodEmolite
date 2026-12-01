@@ -124,7 +124,8 @@ export class AuthService {
   }
 
   private redirectByRole(role: string): void {
-    const currentUrl = this.router.url;
+    // Lúc F5, router chưa điều hướng xong nên router.url vẫn là '/' → đọc URL thật trên thanh địa chỉ.
+    const currentUrl = window.location.pathname;
     const isOnNeutralPage = currentUrl === '/' || currentUrl.startsWith(`/${URL_ENDPOINT.LOGIN}`);
 
     if (!isOnNeutralPage) return;

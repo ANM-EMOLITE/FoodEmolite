@@ -34,7 +34,7 @@
     (filterChange)="onFilterChange($event)">
   </app-filter>
   <div></div>
-  <app-table
+  <app-table [filterValue]="filter()"
     [columns]="columns"
     [rows]="rows()"
     [currentPage]="page()"

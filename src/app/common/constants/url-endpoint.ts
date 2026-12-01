@@ -2,6 +2,9 @@ export const URL_ENDPOINT = {
   LOGIN: 'login',
   REGISTER: 'register',
   SUCCESS: 'success',
+  ERROR_401: '401',
+  ERROR_403: '403',
+  ERROR_500: '500',
 
   AGENT: 'agent',
   /** Bán hàng tại quầy: chủ cửa hàng dùng trang đặt món của khách, nhưng giữ topbar của agent. */

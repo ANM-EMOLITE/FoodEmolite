@@ -11,6 +11,7 @@ import { OrderLinkLog, OrderLinkResponse, OrderLinkStatus } from '../../../commo
 import { BaseResponse } from '../../../common/models/base-response.model';
 import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/confirm-popup';
 import { PaginationComponent } from '../../../shared/component/pagination/pagination';
+import { DropdownComponent, DropdownOption } from '../../../shared/component/dropdown/dropdown';
 import { Observable } from 'rxjs';
 
 type DurationUnit = 'minute' | 'hour' | 'day';
@@ -34,13 +35,19 @@ const LOG_TEXT: Record<string, string> = {
 
 @Component({
     selector: 'app-page-agent-settings-order-links',
-    imports: [LucideAngularModule, FormsModule, DatePipe, ConfirmPopupComponent, PaginationComponent],
+    imports: [LucideAngularModule, FormsModule, DatePipe, ConfirmPopupComponent, PaginationComponent, DropdownComponent],
     templateUrl: './agent-settings-order-links.html'
 })
 export class PageAgentSettingsOrderLinksComponent {
     private readonly orderLinkService = inject(OrderLinkService);
     private readonly realtimeService = inject(RealtimeService);
     private readonly toastService = inject(ToastService);
+
+    readonly unitOptions: DropdownOption[] = [
+        { label: 'Phút', value: 'minute' },
+        { label: 'Giờ', value: 'hour' },
+        { label: 'Ngày', value: 'day' }
+    ];
 
     readonly presets = [
         { label: '30 phút', minutes: 30 },

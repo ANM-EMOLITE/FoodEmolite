@@ -1,3 +1,7 @@
+@if (cancelOrderId(); as orderId) {
+<app-pop-up-cancel-order [orderId]="orderId" (cancelled)="onOrderCancelled()" (closed)="cancelOrderId.set(null)" />
+}
+
 <div class="space-y-3">
     <div class="flex items-start justify-between gap-4">
         <div>
@@ -48,7 +52,7 @@
     <app-filter [fields]="filterFields" [initialValues]="filter()" (filterChange)="onFilterChange($event)">
     </app-filter>
     <div></div>
-    <app-table [columns]="columns" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
+    <app-table [filterValue]="filter()" [columns]="columns" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
         [totalRecords]="totalRecords()" [pageSize]="pageSize()" (pageSizeChange)="onPageSizeChange($event)"
         [loading]="loading() || isSubmitting()" [sortBy]="sortBy()" [asc]="asc()" emptyText="Không có đơn hàng"
         [rowActions]="rowActions" [rowClickToggle]="true" [rowSelectable]="isSelectableRow"

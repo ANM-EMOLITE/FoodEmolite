@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { API_ENDPOINT } from '../constants/api-endpoint';
 import { ApiService } from '../constants/api.service';
 import { BaseResponse, BaseTableResponse } from '../models/base-response.model';
@@ -21,6 +21,9 @@ import {
 })
 export class ProfileService {
   private readonly apiService = inject(ApiService);
+
+  /** Phát khi hồ sơ vừa được lưu — topbar nghe để cập nhật ảnh/tên. */
+  readonly profileChanged = new Subject<void>();
 
   getMyProfile(): Observable<BaseResponse<MyProfileResponse>> {
     return this.apiService.get<BaseResponse<MyProfileResponse>>(

@@ -25,6 +25,7 @@ import { BaseSearchRequest } from '../../../common/models/base-search.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { ORDER_SOURCE_OPTIONS, ORDER_SOURCE_TEXT, OrderSource, OrderStatus, PaymentStatus } from '../../../common/enums/order.enum';
 import { getFullDeliveryAddress } from '../../../common/utils/delivery-address';
+import { PopUpCancelOrderComponent } from './pop-up-cancel-order/pop-up-cancel-order';
 
 interface OrderFilter {
     status: string;
@@ -40,7 +41,8 @@ interface OrderFilter {
     selector: 'app-page-agent-orders',
     imports: [
         AppTableComponent,
-        FilterComponent
+        FilterComponent,
+        PopUpCancelOrderComponent
     ],
     templateUrl: './agent-orders.html'
 })
@@ -68,6 +70,7 @@ export class PageAgentOrdersComponent {
     totalRecords = signal(0);
     loading = signal(false);
     isSubmitting = signal(false);
+    readonly cancelOrderId = signal<number | null>(null);
 
     selectedOrders = computed(() => {
         const ids = this.selectedOrderIds();
@@ -510,7 +513,12 @@ export class PageAgentOrdersComponent {
             return;
         }
 
-        this.bulkCancel([order.id]);
+        this.cancelOrderId.set(order.id);
+    }
+
+    onOrderCancelled(): void {
+        this.cancelOrderId.set(null);
+        this.loadOrders();
     }
 
     /** Xác nhận thanh toán các đơn đã chọn — chạy ngay, không hỏi lại. */
@@ -551,36 +559,6 @@ export class PageAgentOrdersComponent {
         });
     }
 
-    private bulkCancel(ids: number[]): void {
-        if (!ids.length) {
-            return;
-        }
-
-        this.isSubmitting.set(true);
-
-        let completed = 0;
-        let failed = 0;
-
-        ids.forEach(id => {
-            this.orderService.cancelOrder(id).subscribe({
-                next: response => {
-                    completed++;
-
-                    if (!response.isSuccess) {
-                        failed++;
-                    }
-
-                    this.finishBulkUpdate(completed, failed, ids.length);
-                },
-                error: () => {
-                    completed++;
-                    failed++;
-                    this.finishBulkUpdate(completed, failed, ids.length);
-                }
-            });
-        });
-    }
-
     private finishBulkUpdate(completed: number, failed: number, total: number): void {
         if (completed < total) {
             return;
@@ -603,7 +581,7 @@ export class PageAgentOrdersComponent {
     }
 
     canCancel(order: OrderResponse): boolean {
-        return order.orderStatus !== OrderStatus.Cancelled && order.orderStatus !== OrderStatus.Completed && order.paymentStatus !== PaymentStatus.Paid;
+        return order.orderStatus !== OrderStatus.Cancelled && order.orderStatus !== OrderStatus.Completed;
     }
 
     private isSelected(orderId: number): boolean {

@@ -12,12 +12,44 @@
                 </button>
 
                 <div>
-                    <h1 class="text-lg font-bold text-white">Thông tin nhận hàng</h1>
+                    <h1 class="text-lg font-bold text-white">{{ isLoggedIn() ? 'Hồ sơ & thông tin nhận hàng' : 'Thông tin nhận hàng' }}</h1>
                     <p class="mt-0.5 text-sm text-white/40">
-                        Không bắt buộc — thông tin được lưu trên máy này và tự gửi kèm khi bạn đặt đơn.
+                        Thông tin nhận hàng được lưu trên máy này và tự gửi kèm khi bạn đặt đơn.
                     </p>
                 </div>
             </div>
+
+            @if (isLoggedIn()) {
+            <div class="flex flex-col gap-5 border-b border-white/5 pb-5 sm:flex-row sm:items-start">
+                <label class="group relative mx-auto h-28 w-28 shrink-0 cursor-pointer overflow-hidden rounded-full sm:mx-0"
+                    title="Đổi ảnh đại diện">
+                    <img [src]="avatarPreview() || defaultAvatar" alt="" class="h-full w-full object-cover" />
+                    <span class="absolute inset-0 flex items-center justify-center bg-black/45 text-sm font-semibold text-white opacity-0 transition group-hover:opacity-100">
+                        Đổi ảnh
+                    </span>
+                    <input type="file" accept="image/*" class="hidden" (change)="onAvatarChange($event)" />
+                </label>
+
+                <div class="grid flex-1 grid-cols-1 gap-4 md:grid-cols-3">
+                    <div>
+                        <p class="mb-1.5 text-sm font-medium text-white/80">Họ tên <span class="text-red-500">*</span></p>
+                        <input type="text" [value]="profile().fullName" (input)="patchProfile({ fullName: $any($event.target).value })"
+                            placeholder="Nhập họ tên"
+                            class="h-[42px] w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-violet-500/50" />
+                    </div>
+                    <div>
+                        <p class="mb-1.5 text-sm font-medium text-white/80">Giới tính</p>
+                        <app-dropdown [options]="genderOptions" [value]="profile().gender || null" placeholder="Chọn giới tính"
+                            (changed)="patchProfile({ gender: $event?.value?.toString() || '' })" />
+                    </div>
+                    <div>
+                        <p class="mb-1.5 text-sm font-medium text-white/80">Ngày sinh</p>
+                        <app-date-picker [value]="profile().dateOfBirth" placeholder="Chọn ngày sinh"
+                            (valueChange)="patchProfile({ dateOfBirth: $event })" />
+                    </div>
+                </div>
+            </div>
+            }
 
             <app-delivery-address-form layout="split" [(value)]="draft">
             <!-- Tên khách vãng lai được nhập lần đầu khi đặt đơn; đã có tên (đã đặt đơn) thì sửa ở đây -->
@@ -74,9 +106,9 @@
                     class="cursor-pointer rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/70 transition hover:bg-white/10">
                     Huỷ
                 </button>
-                <button type="button" (click)="save()"
-                    class="cursor-pointer rounded-xl bg-violet-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-violet-500">
-                    Lưu thông tin
+                <button type="button" (click)="save()" [disabled]="saving()"
+                    class="cursor-pointer rounded-xl bg-violet-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-violet-500 disabled:opacity-50">
+                    {{ saving() ? 'Đang lưu...' : 'Lưu thông tin' }}
                 </button>
             </div>
         </div>

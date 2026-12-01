@@ -8,18 +8,29 @@ import { ToastService } from '../../../common/services/toast.service';
 import { DeliveryInfoService } from '../../../common/services/delivery-info.service';
 import { DeliveryAddressValue } from '../../../common/models/address.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
+import { DEFAULT_AVATAR } from '../../../common/constants/mascot';
+import { getFullDeliveryAddress } from '../../../common/utils/delivery-address';
 import {
     DeliveryAddressFormComponent,
     validateDeliveryAddress
 } from '../../../shared/component/delivery-address-form/delivery-address-form';
+import { DropdownComponent, DropdownOption } from '../../../shared/component/dropdown/dropdown';
+import { DatePickerComponent } from '../../../shared/component/date-picker/date-picker';
+
+interface ProfileForm {
+    fullName: string;
+    gender: string;
+    dateOfBirth: string;
+    avatarFile: File | null;
+}
 
 /**
- * Trang "Thông tin nhận hàng" (mở từ icon trên topbar user): tên khách vãng lai, SĐT, địa chỉ, ghim bản đồ.
- * Không bắt buộc — lưu trên máy và tự gửi kèm khi đặt đơn.
+ * Trang "Thông tin nhận hàng" (mở khi bấm avatar trên topbar user): tên khách vãng lai, SĐT, địa chỉ, ghim bản đồ.
+ * User đã đăng nhập thì gộp luôn hồ sơ cá nhân (ảnh, họ tên, giới tính, ngày sinh) — SĐT/địa chỉ dùng chung.
  */
 @Component({
     selector: 'app-page-user-delivery-info',
-    imports: [DeliveryAddressFormComponent],
+    imports: [DeliveryAddressFormComponent, DropdownComponent, DatePickerComponent],
     templateUrl: './user-delivery-info.html'
 })
 export class PageUserDeliveryInfoComponent {
@@ -41,19 +52,55 @@ export class PageUserDeliveryInfoComponent {
     readonly nameEdit = signal('');
     readonly savingName = signal(false);
 
-    constructor() {
-        // User đã đăng nhập chưa có SĐT nhận hàng thì điền sẵn từ hồ sơ
-        if (this.isLoggedIn() && !this.draft().phone) {
-            this.profileService.getMyProfile().subscribe({
-                next: res => {
-                    const phone = res.data?.profile?.phoneNumber?.trim();
+    readonly defaultAvatar = DEFAULT_AVATAR;
+    readonly genderOptions: DropdownOption[] = [
+        { label: 'Nam', value: 'Nam' },
+        { label: 'Nữ', value: 'Nữ' }
+    ];
+    readonly profile = signal<ProfileForm>({ fullName: '', gender: '', dateOfBirth: '', avatarFile: null });
+    readonly avatarPreview = signal('');
+    readonly hasProfile = signal(false);
+    readonly saving = signal(false);
 
-                    if (phone && !this.draft().phone) {
-                        this.draft.update(v => ({ ...v, phone }));
-                    }
+    constructor() {
+        if (!this.isLoggedIn()) return;
+
+        this.profileService.getMyProfile().subscribe({
+            next: res => {
+                const profile = res.data?.profile;
+
+                if (!profile) return;
+
+                this.hasProfile.set(true);
+                this.profile.set({
+                    fullName: profile.fullName || '',
+                    gender: profile.gender || '',
+                    dateOfBirth: profile.dateOfBirth || '',
+                    avatarFile: null
+                });
+                this.avatarPreview.set(profile.avatarUrl || '');
+
+                // Chưa có SĐT nhận hàng thì điền sẵn từ hồ sơ
+                const phone = profile.phoneNumber?.trim();
+
+                if (phone && !this.draft().phone) {
+                    this.draft.update(v => ({ ...v, phone }));
                 }
-            });
-        }
+            }
+        });
+    }
+
+    patchProfile(patch: Partial<ProfileForm>): void {
+        this.profile.update(p => ({ ...p, ...patch }));
+    }
+
+    onAvatarChange(event: Event): void {
+        const file = (event.target as HTMLInputElement).files?.[0];
+
+        if (!file) return;
+
+        this.patchProfile({ avatarFile: file });
+        this.avatarPreview.set(URL.createObjectURL(file));
     }
 
     startEditName(): void {
@@ -99,9 +146,55 @@ export class PageUserDeliveryInfoComponent {
             return;
         }
 
-        this.deliveryInfoService.save(this.draft());
-        this.toastService.success('Đã lưu thông tin nhận hàng');
-        this.back();
+        if (!this.isLoggedIn()) {
+            this.deliveryInfoService.save(this.draft());
+            this.toastService.success('Đã lưu thông tin nhận hàng');
+            this.back();
+            return;
+        }
+
+        const profile = this.profile();
+
+        if (!profile.fullName.trim()) {
+            this.toastService.error('Vui lòng nhập họ tên');
+            return;
+        }
+
+        if (this.saving()) return;
+
+        const draft = this.draft();
+        const request = {
+            fullName: profile.fullName.trim(),
+            gender: profile.gender || null,
+            dateOfBirth: profile.dateOfBirth || null,
+            avatarUrl: profile.avatarFile,
+            phoneNumber: draft.phone.replace(/[\s.-]/g, '') || null,
+            address: getFullDeliveryAddress({
+                deliveryStreet: draft.street,
+                deliveryWardName: draft.wardName,
+                deliveryProvinceName: draft.provinceName
+            }) || null
+        };
+
+        this.saving.set(true);
+
+        const request$ = this.hasProfile()
+            ? this.profileService.updateAccountProfile(request)
+            : this.profileService.createAccountProfile(request);
+
+        request$.subscribe({
+            next: () => {
+                this.saving.set(false);
+                this.deliveryInfoService.save(draft);
+                this.profileService.profileChanged.next();
+                this.toastService.success('Đã lưu thông tin');
+                this.back();
+            },
+            error: () => {
+                this.saving.set(false);
+                this.toastService.error('Không lưu được hồ sơ');
+            }
+        });
     }
 
     back(): void {

@@ -8,11 +8,13 @@ import { ToastService } from '../services/toast.service';
 import { URL_ENDPOINT } from '../constants/url-endpoint';
 import { AGENT_STORE_FREE_PATHS, AGENT_VALIDATION_CODE } from './agent.guard';
 
+const BACKGROUND_API_PARTS = ['/payment-status', '/store-notifications'];
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = localStorage.getItem('access_token');
 
-  // Chỉ gắn token khi gọi BE của mình — không gửi token sang API bên ngoài (VietQR, danh mục tỉnh thành, bản đồ...)
-  if (!token || !req.url.startsWith(environment.apiUrl)) {
+  // Chỉ gắn token / xử lý lỗi khi gọi BE của mình — không đụng tới API bên ngoài (VietQR, danh mục tỉnh thành, bản đồ...)
+  if (!req.url.startsWith(environment.apiUrl)) {
     return next(req);
   }
 
@@ -20,33 +22,55 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const toastService = inject(ToastService);
   const router = inject(Router);
 
-  const clonedRequest = req.clone({
-    setHeaders: {
-      Authorization: `Bearer ${token}`
-    }
-  });
+  const request = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  const isAuthApi = req.url.startsWith(`${environment.apiUrl}/auth/`);
+  const isBackgroundApi = BACKGROUND_API_PARTS.some(part => req.url.includes(part));
 
-  return next(clonedRequest).pipe(
+  // Giữ nguyên URL trên thanh địa chỉ để "Thử lại" tải lại đúng trang đang xem (vd: link đặt món ?link=...).
+  const showErrorPage = (page: string) => router.navigate([`/${page}`], { skipLocationChange: true });
+
+  return next(request).pipe(
     catchError((error: HttpErrorResponse) => {
       const code = error.error?.data;
       const message = error.error?.message;
 
-      const inAgentArea = router.url.startsWith(`/${URL_ENDPOINT.AGENT}`) || router.url.startsWith(`/${URL_ENDPOINT.POS}`);
+      // Lúc F5 router.url vẫn là '/' → đọc URL thật trên thanh địa chỉ.
+      const path = window.location.pathname;
+      const inAgentArea = path.startsWith(`/${URL_ENDPOINT.AGENT}`) || path.startsWith(`/${URL_ENDPOINT.POS}`);
+      const onErrorPage = [URL_ENDPOINT.ERROR_401, URL_ENDPOINT.ERROR_403, URL_ENDPOINT.ERROR_500].some(p => router.url === `/${p}`);
 
-      if (error.status === 401 && inAgentArea) {
-        authService.logout();
-        toastService.error(message || 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
-        router.navigate([`/${URL_ENDPOINT.LOGIN}`]);
+      if (isAuthApi || onErrorPage) {
+        return throwError(() => error);
       }
 
-      if (error.status === 403
-        && (code === AGENT_VALIDATION_CODE.StoreNotFound || code === AGENT_VALIDATION_CODE.StoreNotApproved)) {
-        const onFreePage = AGENT_STORE_FREE_PATHS.some(path => router.url.startsWith(`/${URL_ENDPOINT.AGENT}/${path}`));
+      if (error.status === 401 && token) {
+        authService.logout();
 
-        if (!onFreePage) {
-          toastService.error(message);
-          router.navigateByUrl(`/${URL_ENDPOINT.AGENT}/${URL_ENDPOINT.AGENT_SETTINGS}/${URL_ENDPOINT.AGENT_STORE}`);
+        if (inAgentArea) {
+          toastService.error(message || 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
+          router.navigate([`/${URL_ENDPOINT.LOGIN}`]);
+        } else {
+          showErrorPage(URL_ENDPOINT.ERROR_401);
         }
+      }
+
+      if (error.status === 403) {
+        if (code === AGENT_VALIDATION_CODE.StoreNotFound || code === AGENT_VALIDATION_CODE.StoreNotApproved) {
+          const onFreePage = AGENT_STORE_FREE_PATHS.some(p => path.startsWith(`/${URL_ENDPOINT.AGENT}/${p}`));
+
+          if (!onFreePage) {
+            toastService.error(message);
+            router.navigateByUrl(`/${URL_ENDPOINT.AGENT}/${URL_ENDPOINT.AGENT_SETTINGS}/${URL_ENDPOINT.AGENT_STORE}`);
+          }
+        } else {
+          showErrorPage(URL_ENDPOINT.ERROR_403);
+        }
+      }
+
+      // Chỉ chuyển trang khi lỗi lúc tải dữ liệu (GET); lỗi khi lưu thì để trang tự báo, tránh mất dữ liệu đang nhập.
+      // Request chạy ngầm (kiểm tra thanh toán, thông báo) lỗi thì bỏ qua, lần gọi sau tự thử lại.
+      if (error.status >= 500 && req.method === 'GET' && !isBackgroundApi) {
+        showErrorPage(URL_ENDPOINT.ERROR_500);
       }
 
       return throwError(() => error);

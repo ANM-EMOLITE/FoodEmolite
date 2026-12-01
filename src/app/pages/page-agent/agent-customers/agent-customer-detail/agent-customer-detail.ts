@@ -8,6 +8,7 @@ import { CustomerDetail } from '../../../../common/models/customer.model';
 import { OrderResponse } from '../../../../common/models/order.model';
 import { TableColumn, TableRow } from '../../../../common/models/front-end/table/table-column.model';
 import { URL_ENDPOINT } from '../../../../common/constants/url-endpoint';
+import { DEFAULT_AVATAR } from '../../../../common/constants/mascot';
 import { ORDER_SOURCE_TEXT, ORDER_TYPE_TEXT, OrderStatus, OrderType, PaymentStatus } from '../../../../common/enums/order.enum';
 import { getOrderDisplayStatus, ORDER_DISPLAY_STATUS_TEXT, OrderDisplayStatus } from '../../../../common/utils/order-status';
 import { AppTableComponent } from '../../../../shared/component/table/table';
@@ -37,6 +38,7 @@ export class PageAgentCustomerDetailComponent {
     readonly activeTab = signal<CustomerDetailTab>('info');
 
     readonly customer = signal<CustomerDetail | null>(null);
+    readonly defaultAvatar = DEFAULT_AVATAR;
     readonly loadingCustomer = signal(true);
 
     readonly orders = signal<OrderResponse[]>([]);

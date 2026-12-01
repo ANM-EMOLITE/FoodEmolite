@@ -1,6 +1,6 @@
 <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg overflow-hidden">
 
-  <div class="custom-scroll max-h-[550px] overflow-auto" (scroll)="closeMenu()">
+  <div class="custom-scroll max-h-137.5 overflow-auto" (scroll)="closeMenu()">
 
     <table class="w-full table-fixed border-collapse text-sm text-gray-200">
 
@@ -40,7 +40,7 @@
 
               @if (column.sortable) {
 
-              <svg xmlns="http://www.w3.org/2000/svg" class="mt-[1px] h-4 w-4 shrink-0 transition-all duration-200"
+              <svg xmlns="http://www.w3.org/2000/svg" class="mt-px h-4 w-4 shrink-0 transition-all duration-200"
                 [class.text-gray-600]="sortBy !== column.key" [class.text-violet-300]="sortBy === column.key"
                 [class.rotate-180]="sortBy === column.key && asc" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                 stroke-width="2">
@@ -84,10 +84,26 @@
 
         <tr>
 
-          <td [attr.colspan]="columns.length" class="py-10 text-center text-gray-500">
-
-            {{ emptyText }}
-
+          <td [attr.colspan]="columns.length" class="py-8">
+            <div class="flex flex-col items-center text-center">
+              @if (showFilteredEmpty) {
+              <img src="/mascot/no-result.png" alt="" class="h-36 w-auto object-contain" />
+              } @else {
+              <img src="/mascot/empty.webp" alt="" class="h-36 w-auto object-contain" />
+              }
+              <p class="mt-3 text-base font-semibold text-white">
+                {{ showFilteredEmpty ? 'Ơ… không tìm thấy kết quả nào' : emptyText }}
+              </p>
+              <p class="mt-1 text-sm text-gray-500">
+                {{ showFilteredEmpty ? 'Thử đổi từ khoá hoặc bỏ bớt bộ lọc nhé.' : emptyDescription }}
+              </p>
+              @if (showFilteredEmpty && clearFilters.observed) {
+              <button type="button" (click)="clearFilters.emit()"
+                class="mt-3 cursor-pointer rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-sm font-medium text-violet-400 transition hover:bg-violet-500/20">
+                Xoá bộ lọc
+              </button>
+              }
+            </div>
           </td>
 
         </tr>
@@ -179,7 +195,11 @@
 
             @if (getValue(row, column.key)) {
 
+            @if (column.imageShape === 'circle') {
+            <img [src]="getValue(row, column.key)" class="mx-auto h-11 w-11 rounded-full object-cover" />
+            } @else {
             <img [src]="getValue(row, column.key)" class="h-11 w-11 rounded-lg border border-[#322a4a] object-cover" />
+            }
 
             }
 

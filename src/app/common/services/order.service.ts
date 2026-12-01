@@ -5,6 +5,7 @@ import { ApiService } from '../constants/api.service';
 import { BaseResponse } from '../models/base-response.model';
 import { BaseTableResponse } from '../models/base-response.model';
 import {
+    CancelOrderImpact,
     CreateGuestOrderRequest,
     CreateOrderRequest,
     CreateOrderResponse,
@@ -143,6 +144,10 @@ export class OrderService {
             API_ENDPOINT.ORDER.ORDER_CANCEL(id),
             null
         );
+    }
+
+    getCancelImpact(id: number): Observable<BaseResponse<CancelOrderImpact>> {
+        return this.apiService.get<BaseResponse<CancelOrderImpact>>(API_ENDPOINT.ORDER.CANCEL_IMPACT(id));
     }
 
     checkPendingOrder(deviceId: string): Observable<BaseResponse<string | null>> {

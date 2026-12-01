@@ -28,6 +28,8 @@ export interface TableColumn {
     type?: 'image' | 'status' | 'date' | 'checkbox' | 'badge' | 'toggle' | 'actions' | 'product';
     trueText?: string;
     falseText?: string;
+    /** Cột type 'image': 'circle' = ảnh tròn, không viền (avatar). Mặc định vuông bo góc có viền. */
+    imageShape?: 'square' | 'circle';
 }
 
 /** 1 lựa chọn trong menu thao tác của từng dòng (cột type 'actions'). */

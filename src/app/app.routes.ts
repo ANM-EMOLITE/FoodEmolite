@@ -284,5 +284,26 @@ export const routes: Routes = [
         }
       }
     ]
+  },
+
+  {
+    path: URL_ENDPOINT.ERROR_401,
+    loadComponent: () => import('./pages/page-error/page-error').then(m => m.PageErrorComponent),
+    data: { code: 401 }
+  },
+  {
+    path: URL_ENDPOINT.ERROR_403,
+    loadComponent: () => import('./pages/page-error/page-error').then(m => m.PageErrorComponent),
+    data: { code: 403 }
+  },
+  {
+    path: URL_ENDPOINT.ERROR_500,
+    loadComponent: () => import('./pages/page-error/page-error').then(m => m.PageErrorComponent),
+    data: { code: 500 }
+  },
+  {
+    path: '**',
+    loadComponent: () => import('./pages/page-error/page-error').then(m => m.PageErrorComponent),
+    data: { code: 404 }
   }
 ];

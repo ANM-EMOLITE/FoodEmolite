@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivateChildFn, CanActivateFn, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivateChildFn, CanActivateFn, RedirectCommand, Router, UrlTree } from '@angular/router';
 import { catchError, map, Observable, of, switchMap } from 'rxjs';
 
 import { AuthService } from '../services/auth.service';
@@ -33,7 +33,7 @@ export function isTokenExpired(token: string): boolean {
     }
 }
 
-export function validateAgent(requireStore: boolean): Observable<true | UrlTree> {
+export function validateAgent(requireStore: boolean): Observable<true | UrlTree | RedirectCommand> {
     const authService = inject(AuthService);
     const profileService = inject(ProfileService);
     const toastService = inject(ToastService);
@@ -42,10 +42,10 @@ export function validateAgent(requireStore: boolean): Observable<true | UrlTree>
     const loginUrl = router.createUrlTree([`/${URL_ENDPOINT.LOGIN}`]);
     const storeUrl = router.parseUrl(`/${URL_ENDPOINT.AGENT}/${URL_ENDPOINT.AGENT_SETTINGS}/${URL_ENDPOINT.AGENT_STORE}`);
     const token = authService.token();
+    const errorPage = (page: string) => new RedirectCommand(router.parseUrl(`/${page}`), { skipLocationChange: true });
 
     if (!token) {
-        toastService.error('Bạn chưa đăng nhập');
-        return of(loginUrl);
+        return of(errorPage(URL_ENDPOINT.ERROR_401));
     }
 
     if (isTokenExpired(token)) {
@@ -71,7 +71,7 @@ export function validateAgent(requireStore: boolean): Observable<true | UrlTree>
             }
 
             if (user.role !== 'Agent') {
-                return of(router.createUrlTree([`/${URL_ENDPOINT.USER}/${URL_ENDPOINT.USER_STORES}`]));
+                return of(errorPage(URL_ENDPOINT.ERROR_403));
             }
 
             if (!requireStore) {

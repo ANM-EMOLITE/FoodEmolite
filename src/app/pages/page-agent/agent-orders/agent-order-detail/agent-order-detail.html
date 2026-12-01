@@ -1,3 +1,7 @@
+@if (isCancelPopupOpen() && order()) {
+<app-pop-up-cancel-order [orderId]="order()!.id" (cancelled)="onOrderCancelled()" (closed)="isCancelPopupOpen.set(false)" />
+}
+
 <div class="space-y-4">
     <div class="flex items-center gap-3">
         <button type="button" (click)="goBack()" title="Quay lại danh sách đơn hàng"

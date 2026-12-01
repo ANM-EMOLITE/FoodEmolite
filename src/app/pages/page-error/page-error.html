@@ -1,0 +1,29 @@
+<div class="font-dialogue relative flex min-h-screen items-center justify-center overflow-hidden bg-[#1c1933] px-6 py-12">
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-[85vh] bg-[#2a2163] [clip-path:polygon(40%_0,60%_0,95%_100%,5%_100%)]"></div>
+
+  <div class="relative flex w-full flex-col items-center gap-10 lg:flex-row lg:justify-center lg:gap-14 2xl:gap-20">
+    <div class="order-2 text-center lg:order-1 lg:text-left">
+      <p class="text-[120px] font-extrabold leading-none tracking-[0.12em] md:text-[200px] 2xl:text-[260px]" [class]="page.codeColor">{{ digits() }}</p>
+      <p class="mt-4 text-[28px] font-extrabold text-white md:text-[36px] 2xl:text-[46px]">{{ page.title }}</p>
+      <p class="mx-auto mt-3 max-w-xl text-lg leading-relaxed text-violet-200/80 md:text-xl lg:mx-0 2xl:max-w-2xl 2xl:text-2xl">
+        {{ page.description }}
+      </p>
+
+      <div class="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start 2xl:mt-10 2xl:gap-5">
+        <button type="button" (click)="run(page.secondary)"
+          class="flex cursor-pointer items-center gap-2 rounded-full border-2 border-violet-300/40 px-7 py-3.5 text-base font-bold text-violet-100 transition hover:bg-white/10 md:text-lg 2xl:px-9 2xl:py-4 2xl:text-xl">
+          <lucide-icon [name]="secondary.icon" [size]="20"></lucide-icon>
+          {{ secondary.label }}
+        </button>
+        <button type="button" (click)="run(page.primary)"
+          class="flex cursor-pointer items-center gap-2 rounded-full bg-[#8b5cf6] px-7 py-3.5 text-base font-bold text-white transition hover:bg-[#a78bfa] md:text-lg 2xl:px-9 2xl:py-4 2xl:text-xl">
+          <lucide-icon [name]="primary.icon" [size]="20"></lucide-icon>
+          {{ primary.label }}
+        </button>
+      </div>
+    </div>
+
+    <img src="/mascot/not-found.png" alt="Lỗi {{ code }}"
+      class="order-1 h-64 w-auto select-none lg:order-2 md:h-88 2xl:h-112" draggable="false" />
+  </div>
+</div>

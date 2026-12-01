@@ -41,6 +41,16 @@ export class AppTableComponent {
   @Input() sortBy = '';
   @Input() asc = false;
   @Input() emptyText = 'Không có dữ liệu';
+  @Input() emptyDescription = 'Dữ liệu mới sẽ hiện ở đây.';
+
+  /** Giá trị bộ lọc hiện tại của trang — có ô nào được nhập thì trạng thái trống đổi sang "không tìm thấy kết quả". */
+  @Input() filterValue: object | null = null;
+  @Input() isFiltered = false;
+  @Output() clearFilters = new EventEmitter<void>();
+
+  get showFilteredEmpty(): boolean {
+    return this.isFiltered || (!!this.filterValue && Object.values(this.filterValue).some(v => v !== '' && v !== null && v !== undefined));
+  }
 
   /** Danh sách thao tác của từng dòng cho cột type 'actions' (có thể khác nhau theo trạng thái dòng). */
   @Input() rowActions: ((row: TableRow) => TableAction[]) | null = null;

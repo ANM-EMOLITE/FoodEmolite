@@ -8,6 +8,7 @@ import { BaseSearchRequest } from '../../../common/models/base-search.model';
 
 import { AppTableComponent } from '../../../shared/component/table/table';
 import { FilterComponent } from '../../../shared/component/filter/filter';
+import { DEFAULT_AVATAR } from '../../../common/constants/mascot';
 import { FilterField } from '../../../common/models/front-end/filter/filter-field.model';
 import {
     TableColumn,
@@ -65,7 +66,8 @@ export class PageAgentCustomersComponent {
             label: 'Ảnh',
             width: '70px',
             align: 'center',
-            type: 'image'
+            type: 'image',
+            imageShape: 'circle'
         },
         {
             key: 'customerName',
@@ -122,7 +124,7 @@ export class PageAgentCustomersComponent {
             index: (this.page() - 1) * this.pageSize() + index + 1,
             refCode: customer.refCode,
             isGuest: customer.isGuest,
-            avatarUrl: customer.avatarUrl,
+            avatarUrl: customer.avatarUrl || DEFAULT_AVATAR,
             customerName: customer.customerName,
             typeText: {
                 text: customer.isGuest ? 'Vãng lai' : 'Thành viên',

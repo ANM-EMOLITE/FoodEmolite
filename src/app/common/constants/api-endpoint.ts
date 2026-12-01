@@ -43,6 +43,7 @@ export const API_ENDPOINT = {
     STATUS_PAYMENT: (id: number) => `orders/${id}/payment-status`,
     PAY_LATER_PRICE: (id: number) => `orders/${id}/pay-later-price`,
     ORDER_CANCEL: (id: number) => `orders/${id}/cancel`,
+    CANCEL_IMPACT: (id: number) => `orders/${id}/cancel-impact`,
     BY_STORE: 'orders/store/search',
     PAYMENT_STATUS: (orderCode: string) => `orders/${orderCode}/payment-status`,
     PENDING_ORDER: 'orders/pending-order',

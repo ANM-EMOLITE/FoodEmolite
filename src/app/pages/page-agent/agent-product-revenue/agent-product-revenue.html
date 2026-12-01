@@ -92,12 +92,12 @@
 
     <div class="mt-4">
       @if (activeTab() === 'PRODUCT') {
-      <app-table [columns]="productColumns" [rows]="productRows()" [currentPage]="page()" [totalPages]="totalPages()" [totalRecords]="totalRecords()" [pageSize]="pageSize()" (pageSizeChange)="onPageSizeChange($event)"
+      <app-table [filterValue]="filter()" [columns]="productColumns" [rows]="productRows()" [currentPage]="page()" [totalPages]="totalPages()" [totalRecords]="totalRecords()" [pageSize]="pageSize()" (pageSizeChange)="onPageSizeChange($event)"
         [sortBy]="productSortBy()" [asc]="productAsc()" (sortChange)="onProductSortChange($event)"
         [loading]="loadingTable()" emptyText="Chưa có dữ liệu" (pageChange)="onPageChange($event)">
       </app-table>
       } @else {
-      <app-table [columns]="orderColumns" [rows]="orderRows()" [currentPage]="page()" [totalPages]="totalPages()" [totalRecords]="totalRecords()" [pageSize]="pageSize()" (pageSizeChange)="onPageSizeChange($event)"
+      <app-table [filterValue]="filter()" [columns]="orderColumns" [rows]="orderRows()" [currentPage]="page()" [totalPages]="totalPages()" [totalRecords]="totalRecords()" [pageSize]="pageSize()" (pageSizeChange)="onPageSizeChange($event)"
         [loading]="loadingTable()" emptyText="Chưa có đơn hàng đã thanh toán" (pageChange)="onPageChange($event)">
       </app-table>
       }

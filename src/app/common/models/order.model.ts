@@ -144,3 +144,18 @@ export interface CreateOrderResponse {
 export interface UpdatePayLaterPriceRequest {
   items: { orderItemId: number; unitPrice: number }[];
 }
+
+export interface CancelOrderImpact {
+  orderCode: string;
+  isPaid: boolean;
+  paymentMethod: string | null;
+  orderDate: string;
+  totalAmount: number;
+  costAmount: number;
+  profitAmount: number;
+  restockQuantity: number;
+  restockFoodCount: number;
+  bankTransferredAmount: number;
+  promotionNames: string[];
+  customerName: string | null;
+}

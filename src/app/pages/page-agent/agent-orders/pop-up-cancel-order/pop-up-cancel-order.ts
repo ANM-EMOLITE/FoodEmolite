@@ -1,0 +1,150 @@
+import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { LucideAngularModule } from 'lucide-angular';
+import { OrderService } from '../../../../common/services/order.service';
+import { ToastService } from '../../../../common/services/toast.service';
+import { CancelOrderImpact } from '../../../../common/models/order.model';
+import { CheckboxComponent } from '../../../../shared/component/checkbox/checkbox';
+
+@Component({
+    selector: 'app-pop-up-cancel-order',
+    imports: [LucideAngularModule, CheckboxComponent],
+    templateUrl: './pop-up-cancel-order.html'
+})
+export class PopUpCancelOrderComponent implements OnInit {
+    private readonly orderService = inject(OrderService);
+    private readonly toastService = inject(ToastService);
+
+    orderId = input.required<number>();
+
+    cancelled = output<void>();
+    closed = output<void>();
+
+    readonly loading = signal(true);
+    readonly isSubmitting = signal(false);
+    readonly impact = signal<CancelOrderImpact | null>(null);
+    readonly acknowledged = signal(false);
+
+    readonly warnings = computed(() => {
+        const impact = this.impact();
+
+        if (!impact?.isPaid) {
+            return [];
+        }
+
+        const money = (value: number) => this.formatCurrency(value);
+        const orderDate = new Date(impact.orderDate).toLocaleDateString('vi-VN');
+        const list: { icon: string; tone: string; text: string }[] = [
+            {
+                icon: 'trending-down',
+                tone: 'text-red-400',
+                text: `Doanh thu giảm ${money(impact.totalAmount)} (tính vào ngày ${orderDate}) — báo cáo Tổng quan, Thống kê, Doanh thu sản phẩm đã xem trước đó sẽ thay đổi.`
+            },
+            {
+                icon: 'coins',
+                tone: impact.profitAmount >= 0 ? 'text-red-400' : 'text-emerald-400',
+                text: impact.profitAmount >= 0
+                    ? `Lợi nhuận giảm ${money(impact.profitAmount)} (giá vốn ${money(impact.costAmount)}).`
+                    : `Đơn này đang lỗ ${money(-impact.profitAmount)}, huỷ đơn sẽ làm lợi nhuận tăng tương ứng.`
+            }
+        ];
+
+        if (impact.restockQuantity > 0) {
+            list.push({
+                icon: 'package-plus',
+                tone: 'text-amber-400',
+                text: `Hoàn ${impact.restockQuantity} sản phẩm (${impact.restockFoodCount} món) về kho — tồn kho tăng và ghi nhận giao dịch "Huỷ đơn trả hàng".`
+            });
+        }
+
+        if (impact.bankTransferredAmount > 0) {
+            list.push({
+                icon: 'landmark',
+                tone: 'text-amber-400',
+                text: `Khách đã chuyển khoản ${money(impact.bankTransferredAmount)}. Hệ thống KHÔNG tự hoàn tiền — bạn cần tự chuyển trả cho khách.`
+            });
+        } else {
+            list.push({
+                icon: 'banknote',
+                tone: 'text-amber-400',
+                text: `Khách đã thanh toán ${money(impact.totalAmount)}${impact.paymentMethod === 'CASH' ? ' tiền mặt' : ''}. Hệ thống KHÔNG tự hoàn tiền — bạn cần tự hoàn lại cho khách.`
+            });
+        }
+
+        if (impact.customerName) {
+            list.push({
+                icon: 'user-round',
+                tone: 'text-gray-400',
+                text: `Tổng chi tiêu và số đơn đã thanh toán của khách "${impact.customerName}" sẽ giảm.`
+            });
+        }
+
+        if (impact.promotionNames.length) {
+            list.push({
+                icon: 'ticket-percent',
+                tone: 'text-gray-400',
+                text: `Doanh thu khuyến mãi của ${impact.promotionNames.map(x => `"${x}"`).join(', ')} giảm; lượt khách đã dùng khuyến mãi vẫn được giữ.`
+            });
+        }
+
+        list.push({
+            icon: 'circle-x',
+            tone: 'text-red-400',
+            text: 'Đơn chuyển sang "Đã huỷ – Chưa thanh toán" và không thể khôi phục.'
+        });
+
+        return list;
+    });
+
+    ngOnInit(): void {
+        this.orderService.getCancelImpact(this.orderId()).subscribe({
+            next: response => {
+                this.loading.set(false);
+
+                if (!response.isSuccess || !response.data) {
+                    this.toastService.error(response.message || 'Không tải được thông tin đơn hàng');
+                    this.closed.emit();
+                    return;
+                }
+
+                this.impact.set(response.data);
+            },
+            error: () => {
+                this.loading.set(false);
+                this.toastService.error('Không tải được thông tin đơn hàng');
+                this.closed.emit();
+            }
+        });
+    }
+
+    confirm(): void {
+        const impact = this.impact();
+
+        if (!impact || this.isSubmitting() || (impact.isPaid && !this.acknowledged())) {
+            return;
+        }
+
+        this.isSubmitting.set(true);
+
+        this.orderService.cancelOrder(this.orderId()).subscribe({
+            next: response => {
+                this.isSubmitting.set(false);
+
+                if (!response.isSuccess) {
+                    this.toastService.error(response.message || 'Huỷ đơn hàng thất bại');
+                    return;
+                }
+
+                this.toastService.success(response.message);
+                this.cancelled.emit();
+            },
+            error: () => {
+                this.isSubmitting.set(false);
+                this.toastService.error('Huỷ đơn hàng thất bại');
+            }
+        });
+    }
+
+    formatCurrency(value: number): string {
+        return `${new Intl.NumberFormat('vi-VN').format(value)}đ`;
+    }
+}

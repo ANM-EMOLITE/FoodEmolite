@@ -1,0 +1,53 @@
+<div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
+  <div class="w-full max-w-lg rounded-2xl border border-white/10 bg-[#1a1035] shadow-2xl">
+    @if (loading()) {
+    <p class="px-6 py-8 text-center text-sm text-white/50">Đang kiểm tra đơn hàng...</p>
+    } @else if (impact(); as data) {
+    <div class="px-6 py-5">
+      <div class="flex items-center gap-3">
+        @if (data.isPaid) {
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-500/15 text-red-400">
+          <lucide-icon name="triangle-alert" [size]="20"></lucide-icon>
+        </span>
+        }
+        <div>
+          <h2 class="text-base font-bold text-white">{{ data.isPaid ? 'Huỷ đơn đã thanh toán' : 'Huỷ đơn hàng' }}</h2>
+          <p class="text-sm text-white/50">Đơn "{{ data.orderCode }}" · {{ formatCurrency(data.totalAmount) }}</p>
+        </div>
+      </div>
+
+      @if (data.isPaid) {
+      <p class="mt-4 text-sm text-white/70">Đơn này đã được thanh toán. Huỷ đơn sẽ ảnh hưởng tới số liệu hệ thống:</p>
+      <ul class="custom-scroll mt-3 max-h-[50vh] space-y-2.5 overflow-y-auto">
+        @for (warning of warnings(); track $index) {
+        <li class="flex gap-2.5 rounded-lg bg-white/5 px-3 py-2.5 text-sm text-white/80">
+          <lucide-icon [name]="warning.icon" [size]="16" class="mt-0.5 shrink-0" [class]="warning.tone"></lucide-icon>
+          <span>{{ warning.text }}</span>
+        </li>
+        }
+      </ul>
+
+      <label class="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-white/80">
+        <app-checkbox class="mt-0.5" [checked]="acknowledged()" (changed)="acknowledged.set($event)" />
+        Tôi đã hiểu các ảnh hưởng trên và sẽ tự hoàn tiền cho khách.
+      </label>
+      } @else {
+      <p class="mt-4 text-sm text-white/60">
+        Đơn sẽ chuyển sang "Đã huỷ"@if (data.restockQuantity > 0) { và hoàn {{ data.restockQuantity }} sản phẩm về kho}. Thao tác này không thể khôi phục.
+      </p>
+      }
+    </div>
+
+    <div class="flex items-center justify-end gap-3 border-t border-white/10 px-6 py-4">
+      <button type="button" (click)="closed.emit()" [disabled]="isSubmitting()"
+        class="cursor-pointer rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/70 transition hover:bg-white/10 disabled:opacity-60">
+        Đóng
+      </button>
+      <button type="button" (click)="confirm()" [disabled]="isSubmitting() || (data.isPaid && !acknowledged())"
+        class="cursor-pointer rounded-md border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50">
+        {{ isSubmitting() ? 'Đang huỷ...' : 'Xác nhận huỷ đơn' }}
+      </button>
+    </div>
+    }
+  </div>
+</div>

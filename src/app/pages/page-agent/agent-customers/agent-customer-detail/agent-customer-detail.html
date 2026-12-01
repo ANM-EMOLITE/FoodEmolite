@@ -8,8 +8,8 @@
       </svg>
     </button>
 
-    @if (customer()?.avatarUrl) {
-    <img [src]="customer()!.avatarUrl" alt="" class="h-10 w-10 rounded-full object-cover" />
+    @if (customer(); as c) {
+    <img [src]="c.avatarUrl || defaultAvatar" alt="" class="h-10 w-10 rounded-full object-cover" />
     }
 
     <div>

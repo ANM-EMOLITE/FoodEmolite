@@ -54,7 +54,7 @@
   <app-filter [fields]="filterFields" [initialValues]="filter()" (filterChange)="onFilterChange($event)">
   </app-filter>
   <div></div>
-  <app-table [columns]="columns" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
+  <app-table [filterValue]="filter()" [columns]="columns" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
     [totalRecords]="totalRecords()" [pageSize]="pageSize()" [loading]="loading()" [sortBy]="sortBy()" [asc]="asc()"
     emptyText="Không có món nào" (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"
     (sortChange)="onSortChange($event)">
