@@ -302,6 +302,11 @@ export const routes: Routes = [
     data: { code: 500 }
   },
   {
+    path: URL_ENDPOINT.STORE_HIDDEN,
+    loadComponent: () => import('./pages/page-error/page-error').then(m => m.PageErrorComponent),
+    data: { page: 'store-hidden' }
+  },
+  {
     path: '**',
     loadComponent: () => import('./pages/page-error/page-error').then(m => m.PageErrorComponent),
     data: { code: 404 }

@@ -11,7 +11,8 @@ export const AGENT_VALIDATION_CODE = {
     Unauthorized: 'UNAUTHORIZED',
     TokenExpired: 'TOKEN_EXPIRED',
     StoreNotFound: 'STORE_NOT_FOUND',
-    StoreNotApproved: 'STORE_NOT_APPROVED'
+    StoreNotApproved: 'STORE_NOT_APPROVED',
+    StoreHidden: 'STORE_HIDDEN'
 } as const;
 
 export const AGENT_STORE_FREE_PATHS: string[] = [
@@ -74,13 +75,18 @@ export function validateAgent(requireStore: boolean): Observable<true | UrlTree 
                 return of(errorPage(URL_ENDPOINT.ERROR_403));
             }
 
-            if (!requireStore) {
-                return of(true as const);
-            }
-
             return profileService.getMyProfile().pipe(
                 map(res => {
                     const store = res.data?.store;
+
+                    // Cửa hàng bị admin ẩn: chặn toàn bộ khu vực đại lý (kể cả trang cài đặt), chỉ còn trang xin mở lại.
+                    if (store && !store.isActive) {
+                        return errorPage(URL_ENDPOINT.STORE_HIDDEN);
+                    }
+
+                    if (!requireStore) {
+                        return true as const;
+                    }
 
                     if (!store) {
                         toastService.error('Bạn chưa có thông tin cửa hàng, vui lòng tạo cửa hàng trước');

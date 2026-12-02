@@ -24,6 +24,14 @@ export class StoreService {
     );
   }
 
+  /** Đại lý có cửa hàng bị admin ẩn gửi yêu cầu mở lại (BE gửi mail cho admin). */
+  requestReopen(message: string | null): Observable<BaseResponse<string>> {
+    return this.apiService.post<BaseResponse<string>, { message: string | null }>(
+      API_ENDPOINT.STORE.MY_REOPEN_REQUEST,
+      { message }
+    );
+  }
+
   updateMyPaymentMethods(request: { allowCash: boolean; allowBankTransfer: boolean }): Observable<BaseResponse<string>> {
     return this.apiService.put<BaseResponse<string>, { allowCash: boolean; allowBankTransfer: boolean }>(
       API_ENDPOINT.STORE.MY_PAYMENT_METHODS,

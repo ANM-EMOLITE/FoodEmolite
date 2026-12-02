@@ -31,6 +31,9 @@ const ACTION_TEXT: Record<string, string> = {
     DELETE_STORE: 'Xoá cửa hàng',
     APPROVE_STORE: 'Duyệt cửa hàng',
     REJECT_STORE: 'Từ chối cửa hàng',
+    HIDE_STORE: 'Ẩn cửa hàng',
+    SHOW_STORE: 'Hiển thị lại cửa hàng',
+    REQUEST_REOPEN_STORE: 'Gửi yêu cầu mở lại cửa hàng',
     CREATE_CATEGORY: 'Tạo danh mục',
     UPDATE_CATEGORY: 'Cập nhật danh mục',
     DELETE_CATEGORY: 'Xoá danh mục',
@@ -59,7 +62,8 @@ const ACTION_TEXT: Record<string, string> = {
 
 /** Màu badge theo nhóm hành động (dùng lại các giá trị màu có sẵn của bảng): tạo/tiếp tục = xanh lá, cập nhật = xanh dương, tạm dừng = vàng, xoá/huỷ = đỏ. */
 function getActionTone(action: string): string {
-    if (action === 'PAUSE_ORDER_LINK') return 'PAUSED';
+    if (action === 'PAUSE_ORDER_LINK' || action === 'HIDE_STORE' || action === 'REQUEST_REOPEN_STORE') return 'PAUSED';
+    if (action === 'SHOW_STORE') return 'ACTIVE';
     if (action === 'END_ORDER_LINK' || action === 'EXPIRE_ORDER_LINK') return 'ENDED';
     if (action.startsWith('CREATE_') || action.startsWith('RESUME_') || action === 'CONFIRM_PAYMENT' || action === 'IMPORT_STOCK' || action === 'APPROVE_STORE') return 'ACTIVE';
     if (action.startsWith('UPDATE_') || action === 'STOCKTAKE') return 'SCHEDULED';

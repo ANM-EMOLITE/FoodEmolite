@@ -5,6 +5,8 @@ export const URL_ENDPOINT = {
   ERROR_401: '401',
   ERROR_403: '403',
   ERROR_500: '500',
+  /** Đại lý có cửa hàng bị admin ẩn (403 STORE_HIDDEN) — có nút gửi yêu cầu mở lại. */
+  STORE_HIDDEN: 'store-hidden',
 
   AGENT: 'agent',
   /** Bán hàng tại quầy: chủ cửa hàng dùng trang đặt món của khách, nhưng giữ topbar của agent. */

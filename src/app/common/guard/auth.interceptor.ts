@@ -37,7 +37,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       // Lúc F5 router.url vẫn là '/' → đọc URL thật trên thanh địa chỉ.
       const path = window.location.pathname;
       const inAgentArea = path.startsWith(`/${URL_ENDPOINT.AGENT}`) || path.startsWith(`/${URL_ENDPOINT.POS}`);
-      const onErrorPage = [URL_ENDPOINT.ERROR_401, URL_ENDPOINT.ERROR_403, URL_ENDPOINT.ERROR_500].some(p => router.url === `/${p}`);
+      const onErrorPage = [URL_ENDPOINT.ERROR_401, URL_ENDPOINT.ERROR_403, URL_ENDPOINT.ERROR_500, URL_ENDPOINT.STORE_HIDDEN].some(p => router.url === `/${p}`);
 
       if (isAuthApi || onErrorPage) {
         return throwError(() => error);
@@ -55,7 +55,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       if (error.status === 403) {
-        if (code === AGENT_VALIDATION_CODE.StoreNotFound || code === AGENT_VALIDATION_CODE.StoreNotApproved) {
+        if (code === AGENT_VALIDATION_CODE.StoreHidden) {
+          showErrorPage(URL_ENDPOINT.STORE_HIDDEN);
+        } else if (code === AGENT_VALIDATION_CODE.StoreNotFound || code === AGENT_VALIDATION_CODE.StoreNotApproved) {
           const onFreePage = AGENT_STORE_FREE_PATHS.some(p => path.startsWith(`/${URL_ENDPOINT.AGENT}/${p}`));
 
           if (!onFreePage) {

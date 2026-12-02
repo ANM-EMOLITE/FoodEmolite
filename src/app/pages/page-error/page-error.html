@@ -3,24 +3,52 @@
 
   <div class="relative flex w-full flex-col items-center gap-10 lg:flex-row lg:justify-center lg:gap-14 2xl:gap-20">
     <div class="order-2 text-center lg:order-1 lg:text-left">
-      <p class="text-[120px] font-extrabold leading-none tracking-[0.12em] md:text-[200px] 2xl:text-[260px]" [class]="page.codeColor">{{ digits() }}</p>
+      <p class="text-[120px] font-extrabold leading-none tracking-[0.12em] md:text-[200px] 2xl:text-[260px]" [class]="page.codeColor">{{ code }}</p>
       <p class="mt-4 text-[28px] font-extrabold text-white md:text-[36px] 2xl:text-[46px]">{{ page.title }}</p>
       <p class="mx-auto mt-3 max-w-xl text-lg leading-relaxed text-violet-200/80 md:text-xl lg:mx-0 2xl:max-w-2xl 2xl:text-2xl">
         {{ page.description }}
       </p>
 
+      @if (isRequestOpen()) {
+      <div class="mx-auto mt-8 max-w-xl rounded-2xl border border-violet-300/20 bg-white/5 p-5 text-left lg:mx-0">
+        <p class="text-base font-bold text-white">Gửi yêu cầu mở lại cửa hàng</p>
+        <p class="mt-1 text-sm text-violet-200/70">Yêu cầu sẽ được gửi qua email tới quản trị viên. Bạn có thể nhắn thêm lý do (không bắt buộc).</p>
+        <textarea rows="3" maxlength="500" [value]="requestMessage()" (input)="requestMessage.set($any($event.target).value)"
+          placeholder="VD: Cửa hàng đã cập nhật lại thực đơn và giá, mong được mở lại…"
+          class="mt-3 w-full resize-none rounded-xl border border-violet-300/20 bg-[#1c1933] px-4 py-3 text-sm text-white outline-none placeholder:text-violet-200/40 focus:border-violet-400"></textarea>
+        <div class="mt-3 flex justify-end gap-3">
+          <button type="button" (click)="isRequestOpen.set(false)" [disabled]="sending()"
+            class="cursor-pointer rounded-full border border-violet-300/30 px-5 py-2 text-sm font-semibold text-violet-100 transition hover:bg-white/10 disabled:opacity-50">
+            Huỷ
+          </button>
+          <button type="button" (click)="sendRequest()" [disabled]="sending()"
+            class="flex cursor-pointer items-center gap-2 rounded-full bg-[#8b5cf6] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#a78bfa] disabled:opacity-50">
+            <lucide-icon name="send" [size]="16"></lucide-icon>
+            {{ sending() ? 'Đang gửi…' : 'Gửi yêu cầu' }}
+          </button>
+        </div>
+      </div>
+      } @else {
       <div class="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start 2xl:mt-10 2xl:gap-5">
         <button type="button" (click)="run(page.secondary)"
           class="flex cursor-pointer items-center gap-2 rounded-full border-2 border-violet-300/40 px-7 py-3.5 text-base font-bold text-violet-100 transition hover:bg-white/10 md:text-lg 2xl:px-9 2xl:py-4 2xl:text-xl">
           <lucide-icon [name]="secondary.icon" [size]="20"></lucide-icon>
           {{ secondary.label }}
         </button>
+        @if (page.primary === 'request' && sent()) {
+        <span class="flex items-center gap-2 rounded-full bg-emerald-500/15 px-7 py-3.5 text-base font-bold text-emerald-300 md:text-lg 2xl:px-9 2xl:py-4 2xl:text-xl">
+          <lucide-icon name="circle-check" [size]="20"></lucide-icon>
+          Đã gửi yêu cầu
+        </span>
+        } @else {
         <button type="button" (click)="run(page.primary)"
           class="flex cursor-pointer items-center gap-2 rounded-full bg-[#8b5cf6] px-7 py-3.5 text-base font-bold text-white transition hover:bg-[#a78bfa] md:text-lg 2xl:px-9 2xl:py-4 2xl:text-xl">
           <lucide-icon [name]="primary.icon" [size]="20"></lucide-icon>
           {{ primary.label }}
         </button>
+        }
       </div>
+      }
     </div>
 
     <img src="/mascot/not-found.png" alt="Lỗi {{ code }}"

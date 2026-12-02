@@ -9,7 +9,8 @@ export const API_ENDPOINT = {
   STORE: {
     BASE: 'stores',
     BY_REF: (refCode: string) => `stores/ref/${refCode}`,
-    MY_PAYMENT_METHODS: 'stores/my/payment-methods'
+    MY_PAYMENT_METHODS: 'stores/my/payment-methods',
+    MY_REOPEN_REQUEST: 'stores/my/reopen-request'
   },
   STORE_FOOD: {
     BASE: 'store-foods',
