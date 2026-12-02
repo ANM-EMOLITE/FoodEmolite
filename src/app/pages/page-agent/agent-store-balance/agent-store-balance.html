@@ -1,0 +1,53 @@
+<div class="space-y-3">
+  <div>
+    <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
+      Số Dư Quyết Toán
+    </h1>
+    <p class="mt-2 text-md leading-4 text-gray-500">
+      Tiền khách trả bằng ví được hệ thống giữ và quyết toán lại cho cửa hàng
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-3 md:grid-cols-4">
+    <div class="rounded-xl border border-violet-200 bg-white p-4 md:col-span-1">
+      <p class="text-sm font-medium text-gray-600">Số dư hiện tại</p>
+      <p class="mt-2 text-base font-semibold"
+        [class.text-violet-600]="(summary()?.balance ?? 0) >= 0" [class.text-red-600]="(summary()?.balance ?? 0) < 0">
+        {{ (summary()?.balance ?? 0) | number:'1.0-0' }}đ
+      </p>
+      <p class="mt-1 text-xs text-gray-500">
+        @if ((summary()?.balance ?? 0) < 0) {
+        Cửa hàng đang nợ hệ thống do đã hoàn tiền vào ví khách
+        } @else {
+        Hệ thống sẽ chuyển khoản này cho cửa hàng
+        }
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-4">
+      <p class="text-sm font-medium text-gray-600">Khách trả bằng ví</p>
+      <p class="mt-2 text-base font-semibold text-green-600">+{{ (summary()?.totalWalletOrders ?? 0) | number:'1.0-0' }}đ</p>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-4">
+      <p class="text-sm font-medium text-gray-600">Đã hoàn vào ví khách</p>
+      <p class="mt-2 text-base font-semibold text-red-600">-{{ (summary()?.totalWalletRefunds ?? 0) | number:'1.0-0' }}đ</p>
+    </div>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-4">
+      <p class="text-sm font-medium text-gray-600">Đã quyết toán</p>
+      <p class="mt-2 text-base font-semibold text-blue-600">{{ (summary()?.totalSettled ?? 0) | number:'1.0-0' }}đ</p>
+      <p class="mt-1 text-xs text-gray-500">
+        Lần gần nhất: {{ summary()?.lastSettledAt ? (summary()!.lastSettledAt | date:'dd/MM/yyyy HH:mm') : '—' }}
+      </p>
+    </div>
+  </div>
+
+  <app-filter [fields]="filterFields" [initialValues]="filter()" (filterChange)="onFilterChange($event)">
+  </app-filter>
+  <div></div>
+  <app-table [filterValue]="filter()" [columns]="columns" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
+    [totalRecords]="totalRecords()" [pageSize]="pageSize()" [loading]="loading()" emptyText="Chưa có giao dịch nào"
+    (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)">
+  </app-table>
+</div>

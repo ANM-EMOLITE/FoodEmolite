@@ -1,3 +1,5 @@
+import { OrderStatus } from '../enums/order.enum';
+
 export interface NewOrderNotification {
     /** Id thông báo đã lưu ở BE (bảng store_notifications). */
     notificationId: number;
@@ -13,6 +15,13 @@ export interface FoodQuantityChangedNotification {
     storeFoodId: number;
     storeRefCode: string;
     quantity: number;
+}
+
+export interface OrderStatusChangedNotification {
+    orderId: number;
+    orderCode: string;
+    orderStatus: OrderStatus;
+    totalAmount: number;
 }
 
 export interface PromotionStatusChangedNotification {

@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../common/services/auth.service';
 import { GuestService } from '../../../common/services/guest.service';
@@ -35,7 +34,6 @@ interface ProfileForm {
 })
 export class PageUserDeliveryInfoComponent {
     private readonly router = inject(Router);
-    private readonly location = inject(Location);
     private readonly authService = inject(AuthService);
     private readonly guestService = inject(GuestService);
     private readonly profileService = inject(ProfileService);
@@ -198,12 +196,6 @@ export class PageUserDeliveryInfoComponent {
     }
 
     back(): void {
-        // Quay lại trang trước (thường là trang đặt món); mở thẳng link thì về danh sách cửa hàng
-        if (window.history.length > 1) {
-            this.location.back();
-            return;
-        }
-
         this.router.navigate(['/', URL_ENDPOINT.USER, URL_ENDPOINT.USER_STORES]);
     }
 }

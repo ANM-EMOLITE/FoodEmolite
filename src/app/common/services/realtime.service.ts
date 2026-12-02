@@ -5,6 +5,7 @@ import { environment } from '../../../environment/environment';
 import {
     FoodQuantityChangedNotification,
     NewOrderNotification,
+    OrderStatusChangedNotification,
     PromotionStatusChangedNotification
 } from '../models/realtime.model';
 import { StockAlertNotification } from '../models/store-notification.model';
@@ -38,6 +39,12 @@ export class RealtimeService {
 
     private readonly orderLinkStatusChangedSubject = new Subject<OrderLinkStatusChangedNotification>();
     readonly orderLinkStatusChanged$ = this.orderLinkStatusChangedSubject.asObservable();
+
+    private readonly orderStatusChangedSubject = new Subject<OrderStatusChangedNotification>();
+    /** Đơn của chính khách vừa đổi trạng thái (cửa hàng xác nhận thanh toán, huỷ, cập nhật giá). */
+    readonly orderStatusChanged$ = this.orderStatusChangedSubject.asObservable();
+
+    private customerGroupDeviceId: string | null | undefined = undefined;
 
     connect(): void {
         if (this.hubConnection) {
@@ -74,10 +81,15 @@ export class RealtimeService {
             this.orderLinkStatusChangedSubject.next(payload);
         });
 
+        this.hubConnection.on('OrderStatusChanged', (payload: OrderStatusChangedNotification) => {
+            this.orderStatusChangedSubject.next(payload);
+        });
+
         this.hubConnection.onreconnected(() => {
             this.isConnected.set(true);
             this.rejoinStoreGroup();
             this.rejoinPublicStoreGroup();
+            this.rejoinCustomerGroup();
         });
 
         this.hubConnection.onclose(() => {
@@ -90,6 +102,7 @@ export class RealtimeService {
                 this.isConnected.set(true);
                 this.rejoinStoreGroup();
                 this.rejoinPublicStoreGroup();
+                this.rejoinCustomerGroup();
             })
             .catch(() => {
                 this.isConnected.set(false);
@@ -108,9 +121,16 @@ export class RealtimeService {
         this.rejoinPublicStoreGroup();
     }
 
+    /** Nhận cập nhật đơn của chính khách: đã đăng nhập thì BE lấy tài khoản từ token, khách vãng lai truyền guest token. */
+    joinCustomerGroup(deviceId: string | null): void {
+        this.customerGroupDeviceId = deviceId;
+        this.rejoinCustomerGroup();
+    }
+
     disconnect(): void {
         this.joinedStoreRefCode = null;
         this.joinedPublicStoreRefCode = null;
+        this.customerGroupDeviceId = undefined;
 
         const connection = this.hubConnection;
         this.hubConnection = null;
@@ -130,6 +150,20 @@ export class RealtimeService {
 
         this.hubConnection
             .invoke('JoinStoreGroup', this.joinedStoreRefCode)
+            .catch(() => {});
+    }
+
+    private rejoinCustomerGroup(): void {
+        if (this.customerGroupDeviceId === undefined) {
+            return;
+        }
+
+        if (this.hubConnection?.state !== signalR.HubConnectionState.Connected) {
+            return;
+        }
+
+        this.hubConnection
+            .invoke('JoinCustomerGroup', this.customerGroupDeviceId)
             .catch(() => {});
     }
 

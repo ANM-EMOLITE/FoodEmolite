@@ -63,7 +63,7 @@
                     <div class="flex justify-between gap-3">
                         <span class="text-gray-400">Phương thức thanh toán</span>
                         <span class="text-right font-medium text-white">
-                            {{ order()!.paymentMethod === 'CASH' ? 'Tiền mặt' : 'Chuyển khoản' }}
+                            {{ order()!.paymentMethod === 'CASH' ? 'Tiền mặt' : order()!.paymentMethod === 'WALLET' ? 'Ví cá nhân' : 'Chuyển khoản' }}
                         </span>
                     </div>
 

@@ -1,6 +1,6 @@
 import { OrderSource, OrderStatus, OrderType } from '../enums/order.enum';
 
-export type PaymentMethod = 'CASH' | 'BANK_TRANSFER';
+export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'WALLET';
 
 export interface CreateOrderRequest {
   storeRefCode: string;
@@ -148,7 +148,8 @@ export interface CancelOrderImpact {
   profitAmount: number;
   restockQuantity: number;
   restockFoodCount: number;
-  bankTransferredAmount: number;
   promotionNames: string[];
   customerName: string | null;
+  canRefundToWallet: boolean;
+  refundToWalletDefault: boolean;
 }

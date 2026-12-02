@@ -106,5 +106,20 @@ export const API_ENDPOINT = {
     END: (id: number) => `order-links/${id}/end`,
     LOGS: (id: number) => `order-links/${id}/logs`,
     RESOLVE: (code: string) => `order-links/resolve/${encodeURIComponent(code)}`
+  },
+  WALLET: {
+    MY: (deviceId: string | null) => `wallet/my${deviceId ? `?deviceId=${encodeURIComponent(deviceId)}` : ''}`,
+    TOPUPS: 'wallet/topups',
+    TOPUP: (code: string, deviceId: string | null) =>
+      `wallet/topups/${encodeURIComponent(code)}${deviceId ? `?deviceId=${encodeURIComponent(deviceId)}` : ''}`,
+    TOPUP_CANCEL: (code: string, deviceId: string | null) =>
+      `wallet/topups/${encodeURIComponent(code)}/cancel${deviceId ? `?deviceId=${encodeURIComponent(deviceId)}` : ''}`
+  },
+  STORE_FINANCE: {
+    BALANCE: 'store-finance/balance',
+    BALANCE_TRANSACTIONS_SEARCH: 'store-finance/balance/transactions/search',
+    DEBTS_SEARCH: 'store-finance/debts/search',
+    DEBTS_SUMMARY: 'store-finance/debts/summary',
+    DEBT_RESOLVE: (id: number) => `store-finance/debts/${id}/resolve`
   }
 } as const;

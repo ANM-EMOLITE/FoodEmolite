@@ -58,8 +58,8 @@
                     {{ getStatusText(order) }}
                   </span>
                   <span class="flex items-center gap-1 text-xs text-white/40">
-                    <lucide-icon [name]="order.paymentMethod === 'CASH' ? 'banknote' : 'landmark'" [size]="14"></lucide-icon>
-                    {{ order.paymentMethod === 'CASH' ? 'Tiền mặt' : 'Chuyển khoản' }}
+                    <lucide-icon [name]="order.paymentMethod === 'CASH' ? 'banknote' : order.paymentMethod === 'WALLET' ? 'wallet' : 'landmark'" [size]="14"></lucide-icon>
+                    {{ order.paymentMethod === 'CASH' ? 'Tiền mặt' : order.paymentMethod === 'WALLET' ? 'Ví cá nhân' : 'Chuyển khoản' }}
                   </span>
                 </div>
 
@@ -92,7 +92,7 @@
       @for (o of [current]; track o.id) {
       <aside class="history-detail-in min-w-0 overflow-hidden rounded-2xl bg-[#130f21] shadow-sm lg:sticky lg:top-4 lg:w-2/3">
         <app-user-order-payment-popup [order]="o" [canCancel]="canCancel(o)"
-          (cancelRequested)="askCancel($event)" (paid)="onPaid()" (closed)="closePayment()">
+          (cancelRequested)="askCancel($event)" (closed)="closePayment()">
         </app-user-order-payment-popup>
       </aside>
       }

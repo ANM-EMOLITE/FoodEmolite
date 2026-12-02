@@ -109,6 +109,10 @@ export class UserTopbarComponent {
     ]);
   }
 
+  goWallet(): void {
+    this.router.navigate(['/', URL_ENDPOINT.USER, URL_ENDPOINT.USER_WALLET]);
+  }
+
   logout(): void {
     this.authService.logout();
     this.router.navigateByUrl(URL_ENDPOINT.LOGIN);

@@ -1,0 +1,137 @@
+<div class="min-h-full bg-[#0f0d1a] text-white">
+    <div class="mx-auto w-full max-w-4xl space-y-5 p-4 sm:p-6">
+
+        <div class="flex items-start gap-3">
+            <button type="button" (click)="goWallet()" title="Về ví"
+                class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/10 text-white/60 transition hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-violet-300">
+                <lucide-icon name="chevron-left" [size]="16"></lucide-icon>
+            </button>
+            <div>
+                <h1 class="text-base font-bold text-white md:text-[20px]">Thanh toán nạp ví</h1>
+                <p class="mt-0.5 text-sm text-white/40">Quét mã QR hoặc chuyển khoản theo thông tin bên dưới.</p>
+            </div>
+        </div>
+
+        @if (loading()) {
+        <p class="py-16 text-center text-sm text-white/40">Đang tải yêu cầu nạp...</p>
+        } @else if (notFound() || !topup()) {
+        <div class="rounded-2xl border border-white/10 bg-[#130f21] p-10 text-center">
+            <p class="text-base font-semibold text-white">Không tìm thấy yêu cầu nạp</p>
+            <p class="mt-1 text-sm text-white/40">Yêu cầu không tồn tại hoặc không thuộc ví của bạn.</p>
+            <button type="button" (click)="goWallet()"
+                class="mt-5 cursor-pointer rounded-xl bg-violet-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-violet-500">
+                Về trang nạp ví
+            </button>
+        </div>
+        } @else {
+        @let t = topup()!;
+
+        <!-- Trạng thái -->
+        <div class="flex items-center gap-3 rounded-2xl border p-4"
+            [class.border-amber-500/30]="t.status === 'PENDING'" [class.bg-amber-500/5]="t.status === 'PENDING'"
+            [class.border-emerald-500/30]="t.status === 'APPROVED'" [class.bg-emerald-500/5]="t.status === 'APPROVED'"
+            [class.border-white/10]="t.status === 'CANCELLED'" [class.bg-white/5]="t.status === 'CANCELLED'"
+            [class.border-red-500/30]="t.status === 'REJECTED'" [class.bg-red-500/5]="t.status === 'REJECTED'">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                [class.bg-amber-500/10]="t.status === 'PENDING'" [class.text-amber-400]="t.status === 'PENDING'"
+                [class.bg-emerald-500/10]="t.status === 'APPROVED'" [class.text-emerald-400]="t.status === 'APPROVED'"
+                [class.bg-white/10]="t.status === 'CANCELLED'" [class.text-white/50]="t.status === 'CANCELLED'"
+                [class.bg-red-500/10]="t.status === 'REJECTED'" [class.text-red-400]="t.status === 'REJECTED'">
+                <lucide-icon [size]="20"
+                    [name]="t.status === 'PENDING' ? 'clock-3' : t.status === 'APPROVED' ? 'circle-check' : t.status === 'REJECTED' ? 'circle-x' : 'ban'">
+                </lucide-icon>
+            </span>
+            <div class="min-w-0">
+                <p class="text-sm font-semibold text-white">
+                    {{ t.status === 'PENDING' ? 'Đang chờ admin duyệt' : statusText[t.status] }}
+                </p>
+                <p class="mt-0.5 text-sm text-white/50">
+                    @switch (t.status) {
+                    @case ('PENDING') { Sau khi chuyển khoản, admin sẽ kiểm tra và cộng tiền vào ví. Trang tự cập nhật khi được duyệt. }
+                    @case ('APPROVED') { {{ t.amount | number:'1.0-0' }}đ đã được cộng vào ví của bạn. }
+                    @case ('REJECTED') { {{ t.processedNote || 'Admin không xác nhận được giao dịch này.' }} }
+                    @default { Yêu cầu nạp đã được huỷ. }
+                    }
+                </p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-5">
+            <!-- QR -->
+            <div class="rounded-2xl border border-white/10 bg-[#130f21] p-5 text-center md:col-span-2">
+                @if (qrUrl()) {
+                <img [src]="qrUrl()" alt="Mã QR nạp ví"
+                    class="mx-auto w-full max-w-60 rounded-xl border border-violet-500/10 bg-white object-contain"
+                    [class.opacity-30]="t.status !== 'PENDING'" />
+                } @else {
+                <div class="mx-auto flex aspect-square w-full max-w-60 items-center justify-center rounded-xl border border-dashed border-white/10 text-sm text-white/40">
+                    Chưa có mã QR
+                </div>
+                }
+                <p class="mt-4 text-base font-bold text-violet-300">{{ t.amount | number:'1.0-0' }}đ</p>
+                <p class="text-xs text-white/40">Số tiền cần chuyển</p>
+                @if (t.status === 'PENDING') {
+                <p class="mt-3 flex items-center justify-center gap-1.5 text-sm text-violet-300">
+                    <span class="h-2 w-2 animate-pulse rounded-full bg-violet-500"></span>
+                    Đang chờ xác nhận...
+                </p>
+                }
+            </div>
+
+            <!-- Thông tin chuyển khoản -->
+            <div class="rounded-2xl border border-white/10 bg-[#130f21] p-5 md:col-span-3">
+                <h2 class="text-base font-semibold text-white">Thông tin chuyển khoản</h2>
+
+                <dl class="mt-4 divide-y divide-white/5">
+                    @for (row of rows(); track row.label) {
+                    <div class="flex items-center justify-between gap-3 py-3">
+                        <dt class="text-sm text-white/50">{{ row.label }}</dt>
+                        <dd class="flex min-w-0 items-center gap-2">
+                            <span class="truncate text-sm font-semibold"
+                                [class.text-violet-300]="row.highlight" [class.text-white]="!row.highlight">{{ row.value }}</span>
+                            @if (row.copy) {
+                            <button type="button" (click)="copy(row.raw ?? row.value)" title="Sao chép"
+                                class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/10 text-white/50 transition hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-violet-300">
+                                <lucide-icon name="copy" [size]="14"></lucide-icon>
+                            </button>
+                            }
+                        </dd>
+                    </div>
+                    }
+                </dl>
+
+                <div class="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-sm text-amber-200/80">
+                    Ghi đúng <span class="font-semibold text-amber-300">nội dung {{ t.code }}</span> để admin đối soát nhanh. Sai nội dung có thể làm chậm việc cộng ví.
+                </div>
+
+                <ol class="mt-4 space-y-2 text-sm text-white/60">
+                    <li><span class="font-semibold text-white">1.</span> Mở app ngân hàng, quét mã QR hoặc nhập thông tin chuyển khoản.</li>
+                    <li><span class="font-semibold text-white">2.</span> Kiểm tra số tiền và nội dung rồi xác nhận chuyển.</li>
+                    <li><span class="font-semibold text-white">3.</span> Chờ admin duyệt, số dư được cộng tự động.</li>
+                </ol>
+
+                @if (t.status === 'PENDING') {
+                <button type="button" (click)="confirmCancel.set(true)"
+                    class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 py-2.5 text-sm font-semibold text-red-400 transition hover:bg-red-500/20">
+                    <lucide-icon name="ban" [size]="16"></lucide-icon>
+                    Huỷ yêu cầu
+                </button>
+                } @else {
+                <button type="button" (click)="goWallet()"
+                    class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-violet-600 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500">
+                    <lucide-icon name="wallet" [size]="16"></lucide-icon>
+                    Về ví của tôi
+                </button>
+                }
+            </div>
+        </div>
+        }
+    </div>
+</div>
+
+@if (confirmCancel()) {
+<app-confirm-popup title="Huỷ yêu cầu nạp?"
+    message="Nếu bạn đã chuyển khoản, đừng huỷ — hãy chờ admin duyệt. Huỷ xong mã nạp này sẽ không còn hiệu lực."
+    confirmText="Huỷ yêu cầu" cancelText="Đóng" [isSubmitting]="cancelling()"
+    (confirmed)="cancel()" (cancelled)="confirmCancel.set(false)" />
+}

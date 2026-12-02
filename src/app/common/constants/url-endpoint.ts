@@ -1,7 +1,6 @@
 export const URL_ENDPOINT = {
   LOGIN: 'login',
   REGISTER: 'register',
-  SUCCESS: 'success',
   ERROR_401: '401',
   ERROR_403: '403',
   ERROR_500: '500',
@@ -33,6 +32,8 @@ export const URL_ENDPOINT = {
   AGENT_CUSTOMERS: 'customers',
   AGENT_CUSTOMER_DETAIL: 'customers/:refCode',
   AGENT_ACTIVITY_LOGS: 'activity-logs',
+  AGENT_DEBTS: 'debts',
+  AGENT_STORE_BALANCE: 'store-balance',
   AGENT_NOTIFICATIONS: 'notifications',
   AGENT_SETTINGS: 'settings',
   AGENT_SETTINGS_PASSWORD: 'password',
@@ -47,5 +48,7 @@ export const URL_ENDPOINT = {
   USER_ORDER: 'order',
   USER_HISTORY: 'history',
   /** Thông tin nhận hàng (tên, SĐT, địa chỉ, ghim bản đồ) — mở từ icon trên topbar user. */
-  USER_DELIVERY_INFO: 'delivery-info'
+  USER_DELIVERY_INFO: 'delivery-info',
+  USER_WALLET: 'wallet',
+  USER_WALLET_TOPUP: 'wallet/topup/:code'
 } as const;

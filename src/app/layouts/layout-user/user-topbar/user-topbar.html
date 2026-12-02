@@ -28,6 +28,12 @@
         </span>
       </button>
 
+      <button type="button" (click)="goWallet()" title="Ví cá nhân" aria-label="Ví cá nhân"
+        class="order-1 flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-violet-500/30 bg-white/5 px-3 text-sm font-semibold text-violet-300 transition hover:bg-violet-500/10">
+        <lucide-icon name="wallet" [size]="18"></lucide-icon>
+        <span class="hidden sm:inline">Ví</span>
+      </button>
+
       <button id="user-history-btn" type="button" (click)="goHistory()" class="header-cta relative order-1 flex items-center gap-2 rounded-xl
                border border-violet-500/30
                bg-violet-600 h-10 w-25 justify-center

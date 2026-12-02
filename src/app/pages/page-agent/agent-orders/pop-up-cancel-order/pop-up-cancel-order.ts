@@ -23,6 +23,8 @@ export class PopUpCancelOrderComponent implements OnInit {
     readonly isSubmitting = signal(false);
     readonly impact = signal<CancelOrderImpact | null>(null);
     readonly acknowledged = signal(false);
+    readonly step = signal<'impact' | 'refund'>('impact');
+    readonly refundToWallet = signal(true);
 
     readonly warnings = computed(() => {
         const impact = this.impact();
@@ -56,17 +58,18 @@ export class PopUpCancelOrderComponent implements OnInit {
             });
         }
 
-        if (impact.bankTransferredAmount > 0) {
+        if (impact.canRefundToWallet) {
             list.push({
-                icon: 'landmark',
-                tone: 'text-amber-400',
-                text: `Khách đã chuyển khoản ${money(impact.bankTransferredAmount)}. Hệ thống KHÔNG tự hoàn tiền — bạn cần tự chuyển trả cho khách.`
+                icon: 'wallet',
+                tone: 'text-violet-300',
+                text: `Khách đã thanh toán ${money(impact.totalAmount)}${impact.paymentMethod === 'WALLET' ? ' bằng ví cá nhân' : ''}. Bước tiếp theo bạn chọn hoàn vào ví của khách hoặc tự hoàn tiền.`
             });
         } else {
+            const paidBy = impact.paymentMethod === 'CASH' ? ' tiền mặt' : impact.paymentMethod === 'BANK_TRANSFER' ? ' qua chuyển khoản' : '';
             list.push({
-                icon: 'banknote',
+                icon: impact.paymentMethod === 'BANK_TRANSFER' ? 'landmark' : 'banknote',
                 tone: 'text-amber-400',
-                text: `Khách đã thanh toán ${money(impact.totalAmount)}${impact.paymentMethod === 'CASH' ? ' tiền mặt' : ''}. Hệ thống KHÔNG tự hoàn tiền — bạn cần tự hoàn lại cho khách.`
+                text: `Khách đã thanh toán ${money(impact.totalAmount)}${paidBy}. Hệ thống KHÔNG tự hoàn tiền — bạn cần tự hoàn lại cho khách.`
             });
         }
 
@@ -107,6 +110,7 @@ export class PopUpCancelOrderComponent implements OnInit {
                 }
 
                 this.impact.set(response.data);
+                this.refundToWallet.set(response.data.refundToWalletDefault);
             },
             error: () => {
                 this.loading.set(false);
@@ -123,9 +127,14 @@ export class PopUpCancelOrderComponent implements OnInit {
             return;
         }
 
+        if (impact.canRefundToWallet && this.step() === 'impact') {
+            this.step.set('refund');
+            return;
+        }
+
         this.isSubmitting.set(true);
 
-        this.orderService.cancelOrder(this.orderId()).subscribe({
+        this.orderService.cancelOrder(this.orderId(), impact.canRefundToWallet && this.refundToWallet()).subscribe({
             next: response => {
                 this.isSubmitting.set(false);
 

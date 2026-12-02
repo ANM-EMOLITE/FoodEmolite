@@ -19,10 +19,6 @@ export const routes: Routes = [
     path: URL_ENDPOINT.REGISTER,
     loadComponent: () => import('./pages/page-login/register/register').then(m => m.PageRegisterComponent)
   },
-  {
-    path: URL_ENDPOINT.SUCCESS,
-    loadComponent: () => import('./pages/page-user/order-success/order-success').then(m => m.PageOrderSuccessComponent)
-  },
 
   {
     path: URL_ENDPOINT.AGENT,
@@ -178,6 +174,20 @@ export const routes: Routes = [
         }
       },
       {
+        path: URL_ENDPOINT.AGENT_DEBTS,
+        loadComponent: () => import('./pages/page-agent/agent-debts/agent-debts').then(m => m.PageAgentDebtsComponent),
+        data: {
+          title: 'Ghi nợ'
+        }
+      },
+      {
+        path: URL_ENDPOINT.AGENT_STORE_BALANCE,
+        loadComponent: () => import('./pages/page-agent/agent-store-balance/agent-store-balance').then(m => m.PageAgentStoreBalanceComponent),
+        data: {
+          title: 'Số dư quyết toán'
+        }
+      },
+      {
         path: URL_ENDPOINT.AGENT_ACTIVITY_LOGS,
         loadComponent: () => import('./pages/page-agent/agent-activity-logs/agent-activity-logs').then(m => m.PageAgentActivityLogsComponent),
         data: {
@@ -281,6 +291,20 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/page-user/user-delivery-info/user-delivery-info').then(m => m.PageUserDeliveryInfoComponent),
         data: {
           title: 'Thông tin nhận hàng'
+        }
+      },
+      {
+        path: URL_ENDPOINT.USER_WALLET,
+        loadComponent: () => import('./pages/page-user/user-wallet/user-wallet').then(m => m.PageUserWalletComponent),
+        data: {
+          title: 'Ví cá nhân'
+        }
+      },
+      {
+        path: URL_ENDPOINT.USER_WALLET_TOPUP,
+        loadComponent: () => import('./pages/page-user/user-wallet-topup/user-wallet-topup').then(m => m.PageUserWalletTopupComponent),
+        data: {
+          title: 'Thanh toán nạp ví'
         }
       }
     ]

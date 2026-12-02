@@ -4,7 +4,6 @@ import {
     computed,
     effect,
     inject,
-    OnDestroy,
     input,
     output,
     signal
@@ -14,14 +13,13 @@ import { OrderItemResponse, OrderResponse } from '../../../../common/models/orde
 import { StorePaymentInfoResponse } from '../../../../common/models/profile.model';
 import { ProfileService } from '../../../../common/services/profile.service';
 import { ToastService } from '../../../../common/services/toast.service';
-import { OrderService } from '../../../../common/services/order.service';
 
 @Component({
     selector: 'app-user-order-payment-popup',
     imports: [LucideAngularModule],
     templateUrl: './user-order-payment-popup.html'
 })
-export class UserOrderPaymentPopupComponent implements OnDestroy {
+export class UserOrderPaymentPopupComponent {
     private readonly profileService = inject(ProfileService);
     private readonly toastService = inject(ToastService);
 
@@ -29,14 +27,11 @@ export class UserOrderPaymentPopupComponent implements OnDestroy {
     canCancel = input(false);
     closed = output<void>();
     cancelRequested = output<OrderResponse>();
-    paid = output<OrderResponse>();
-
-    private readonly orderService = inject(OrderService);
-    private pollTimer: ReturnType<typeof setInterval> | null = null;
 
     paymentInfo = signal<StorePaymentInfoResponse | null>(null);
     loading = signal(false);
 
+    /** Trạng thái đơn đổi realtime từ trang lịch sử — QR tự ẩn khi cửa hàng xác nhận / huỷ. */
     constructor() {
         effect(() => {
             const order = this.order();
@@ -44,7 +39,6 @@ export class UserOrderPaymentPopupComponent implements OnDestroy {
             if (!order) return;
 
             this.loadPaymentInfo();
-            this.startPolling();
         });
     }
 
@@ -103,35 +97,6 @@ export class UserOrderPaymentPopupComponent implements OnDestroy {
         );
 
         return item.unitPrice - optionAmount;
-    }
-
-    private startPolling(): void {
-        this.stopPolling();
-
-        if (!this.showQr()) return;
-
-        const order = this.order();
-
-        this.pollTimer = setInterval(() => {
-            this.orderService.getPaymentStatus(order.orderCode).subscribe(res => {
-                if (res.isSuccess && res.data === 'PAID') {
-                    this.stopPolling();
-                    this.toastService.success('Thanh toán thành công');
-                    this.paid.emit(order);
-                }
-            });
-        }, 3000);
-    }
-
-    private stopPolling(): void {
-        if (this.pollTimer) {
-            clearInterval(this.pollTimer);
-            this.pollTimer = null;
-        }
-    }
-
-    ngOnDestroy(): void {
-        this.stopPolling();
     }
 
     close(): void {

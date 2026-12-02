@@ -1139,7 +1139,30 @@
                     }
                 </button>
                 }
+                @if (isDeliveryOrder && !hasPayLaterItem()) {
+                <button type="button" (click)="setPaymentMethod('WALLET')"
+                    [disabled]="walletBalance() === null || walletBalance()! < totalAmount()"
+                    class="flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition cursor-pointer hover:border-violet-500 hover:bg-violet-500/10 hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-40"
+                    [class.border-violet-500]="paymentMethod() === 'WALLET'"
+                    [class.bg-violet-500/15]="paymentMethod() === 'WALLET'"
+                    [class.text-violet-300]="paymentMethod() === 'WALLET'"
+                    [class.border-white/10]="paymentMethod() !== 'WALLET'"
+                    [class.text-white/60]="paymentMethod() !== 'WALLET'">
+                    <lucide-icon name="wallet" [size]="20" class="shrink-0"></lucide-icon>
+                    Ví cá nhân
+                    <span class="text-xs opacity-70">({{ (walletBalance() ?? 0) | number:'1.0-0' }}đ)</span>
+                    @if (paymentMethod() === 'WALLET') {
+                    <lucide-icon name="circle-check" [size]="20" class="ml-auto shrink-0"></lucide-icon>
+                    }
+                </button>
+                }
             </div>
+            @if (isDeliveryOrder && !hasPayLaterItem() && walletBalance() !== null && walletBalance()! < totalAmount()) {
+            <p class="mt-2 text-xs text-white/40">
+                Số dư ví không đủ cho đơn này.
+                <button type="button" (click)="goWallet()" class="cursor-pointer font-semibold text-violet-300 hover:underline">Nạp thêm</button>
+            </p>
+            }
         </div>
 
         <div class="mt-6 flex justify-end gap-3">
@@ -1248,6 +1271,11 @@
                 </div>
 
             </div>
+
+            <p class="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-sm text-white/70">
+                <span class="font-semibold text-amber-600">Lưu ý:</span>
+                Khi bạn đã chuyển xong, có thể đợi 2-3 phút để cửa hàng xác nhận. Không cần chờ tại đây.
+            </p>
 
         </div>
 

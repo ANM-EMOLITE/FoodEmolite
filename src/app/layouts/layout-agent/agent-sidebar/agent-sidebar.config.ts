@@ -62,6 +62,15 @@ export const AGENT_NAV: AgentNavEntry[] = [
     ]
   },
   {
+    key: 'finance',
+    label: 'Tài Chính',
+    icon: 'wallet',
+    children: [
+      { label: 'Ghi Nợ', path: URL_ENDPOINT.AGENT_DEBTS, icon: 'receipt-text' },
+      { label: 'Số Dư Quyết Toán', path: URL_ENDPOINT.AGENT_STORE_BALANCE, icon: 'coins' }
+    ]
+  },
+  {
     key: 'reports',
     label: 'Báo Cáo',
     icon: 'chart-no-axes-combined',

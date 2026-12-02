@@ -1,0 +1,93 @@
+<div class="space-y-3">
+  <div>
+    <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
+      Ghi Nợ
+    </h1>
+    <p class="mt-2 text-md leading-4 text-gray-500">
+      Các khoản cửa hàng cần trả khách và khoản khách còn nợ cửa hàng
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <button type="button" (click)="selectType('STORE_OWES')"
+      class="cursor-pointer rounded-xl border bg-white p-4 text-left transition hover:border-violet-400"
+      [class.border-violet-500]="type() === 'STORE_OWES'" [class.ring-2]="type() === 'STORE_OWES'"
+      [class.ring-violet-200]="type() === 'STORE_OWES'" [class.border-gray-200]="type() !== 'STORE_OWES'">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-medium text-gray-600">Tôi phải trả</span>
+        <span class="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
+          {{ summary()?.storeOwesCount ?? 0 }} đơn
+        </span>
+      </div>
+      <p class="mt-2 text-base font-semibold text-red-600">{{ (summary()?.storeOwesAmount ?? 0) | number:'1.0-0' }}đ</p>
+      <p class="mt-1 text-xs text-gray-500">Đơn đã thanh toán bị huỷ nhưng chưa hoàn tiền cho khách</p>
+    </button>
+
+    <button type="button" (click)="selectType('CUSTOMER_OWES')"
+      class="cursor-pointer rounded-xl border bg-white p-4 text-left transition hover:border-violet-400"
+      [class.border-violet-500]="type() === 'CUSTOMER_OWES'" [class.ring-2]="type() === 'CUSTOMER_OWES'"
+      [class.ring-violet-200]="type() === 'CUSTOMER_OWES'" [class.border-gray-200]="type() !== 'CUSTOMER_OWES'">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-medium text-gray-600">Khách phải trả</span>
+        <span class="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700">
+          {{ summary()?.customerOwesCount ?? 0 }} đơn
+        </span>
+      </div>
+      <p class="mt-2 text-base font-semibold text-yellow-600">{{ (summary()?.customerOwesAmount ?? 0) | number:'1.0-0' }}đ</p>
+      <p class="mt-1 text-xs text-gray-500">Đơn quá 24 giờ vẫn chưa thanh toán</p>
+    </button>
+  </div>
+
+  <app-filter [fields]="filterFields" [initialValues]="filter()" (filterChange)="onFilterChange($event)">
+  </app-filter>
+  <div></div>
+  <app-table [filterValue]="filter()" [columns]="columns" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
+    [totalRecords]="totalRecords()" [pageSize]="pageSize()" [loading]="loading()" [emptyText]="emptyText()"
+    [rowActions]="rowActions" (actionClick)="onRowAction($event)" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)">
+  </app-table>
+</div>
+
+@if (resolvingDebt(); as debt) {
+<app-confirm-popup title="Xử lý khoản phải trả"
+  [message]="'Đơn ' + debt.orderCode + ' — ' + debt.customerName + ' — ' + (debt.amount | number:'1.0-0') + 'đ'"
+  confirmText="Xác nhận" [isSubmitting]="isSubmitting()" (confirmed)="submitResolve()" (cancelled)="resolvingDebt.set(null)">
+  <div class="mt-4 space-y-2">
+    <label class="flex items-start gap-3 rounded-lg border border-white/10 p-3 text-sm"
+      [class.cursor-pointer]="debt.canRefundToWallet" [class.opacity-50]="!debt.canRefundToWallet">
+      <input type="radio" name="resolve-method" class="mt-0.5" [checked]="resolveToWallet()"
+        [disabled]="!debt.canRefundToWallet" (change)="resolveToWallet.set(true)" />
+      <span>
+        <span class="block font-medium text-white">Hoàn vào ví cá nhân của khách</span>
+        <span class="block text-xs text-white/50">
+          @if (debt.canRefundToWallet) {
+          Tiền được cộng vào ví khách và trừ vào số dư quyết toán của cửa hàng
+          } @else {
+          Đơn tại quầy không có ví khách
+          }
+        </span>
+      </span>
+    </label>
+
+    <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-white/10 p-3 text-sm">
+      <input type="radio" name="resolve-method" class="mt-0.5" [checked]="!resolveToWallet()"
+        (change)="resolveToWallet.set(false)" />
+      <span>
+        <span class="block font-medium text-white">Đã trả tiền cho khách</span>
+        <span class="block text-xs text-white/50">Cửa hàng đã tự trả (tiền mặt, chuyển khoản...)</span>
+      </span>
+    </label>
+
+    <textarea rows="2" placeholder="Ghi chú (không bắt buộc)" [ngModel]="resolveNote()"
+      (ngModelChange)="resolveNote.set($event)"
+      class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-violet-500"></textarea>
+  </div>
+</app-confirm-popup>
+}
+
+@if (confirmingPaidDebt(); as debt) {
+<app-confirm-popup title="Xác nhận khách đã thanh toán"
+  [message]="'Đơn ' + debt.orderCode + ' (' + (debt.amount | number:'1.0-0') + 'đ) sẽ chuyển sang đã thanh toán và khoản nợ được xoá.'"
+  confirmText="Xác nhận" [isSubmitting]="isSubmitting()" (confirmed)="submitPaid()" (cancelled)="confirmingPaidDebt.set(null)">
+</app-confirm-popup>
+}

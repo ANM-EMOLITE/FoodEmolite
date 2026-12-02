@@ -1,5 +1,6 @@
 import { HistoryTourService } from '../../../common/services/history-tour.service';
 import { LucideAngularModule } from 'lucide-angular';
+import { DecimalPipe } from '@angular/common';
 import {
     Component,
     OnDestroy,
@@ -22,6 +23,7 @@ import { StoreFoodResponse } from '../../../common/models/store-food.model';
 import { PromotionResponse } from '../../../common/models/promotion.model';
 import { OrderStatus } from '../../../common/enums/order.enum';
 import { PaymentMethod, SelectedGiftRequest, SelectedStoreWideDiscountRequest } from '../../../common/models/order.model';
+import { WalletService } from '../../../common/services/wallet.service';
 import {
     PromotionalPriceInfo,
     getEligibleGiftPromotions,
@@ -67,7 +69,7 @@ interface CartItem {
 
 @Component({
     selector: 'app-page-user-store-foods',
-    imports: [PopUpUserFoodOptionsComponent, TooltipDirective, LucideAngularModule],
+    imports: [PopUpUserFoodOptionsComponent, TooltipDirective, LucideAngularModule, DecimalPipe],
     templateUrl: './user-store-foods.html',
     styleUrl: './user-store-foods.css'
 })
@@ -88,7 +90,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     readonly deliveryInfoService = inject(DeliveryInfoService);
     private readonly cartStateService = inject(CartStateService);
     private readonly orderLinkService = inject(OrderLinkService);
-    private paymentInterval: any;
+    private qrOrderCode: string | null = null;
     private nextCartItemId = 1;
     private restoredCartFor: string | null = null;
 
@@ -103,6 +105,8 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     promoCodeInput = signal('');
     appliedPromoCode = signal<string | null>(null);
     paymentMethod = signal<PaymentMethod | null>(null);
+    walletBalance = signal<number | null>(null);
+    private readonly walletService = inject(WalletService);
     isPaymentHintOpen = signal(false);
     private paymentHintTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -344,6 +348,11 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         });
 
         this.realtimeService.connect();
+        this.realtimeService.joinCustomerGroup(this.isLoggedIn() ? null : this.guestService.guestToken());
+
+        this.realtimeService.orderStatusChanged$
+            .pipe(takeUntilDestroyed())
+            .subscribe(notification => this.closeQrPopupOnStatusChange(notification.orderCode, notification.orderStatus));
 
         this.realtimeService.promotionStatusChanged$
             .pipe(takeUntilDestroyed())
@@ -499,6 +508,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
 
     setPaymentMethod(method: PaymentMethod): void {
         if (this.hasPayLaterItem() && method !== 'CASH') return;
+        if (method === 'WALLET' && (this.walletBalance() ?? 0) < this.totalAmount()) return;
 
         this.paymentMethod.set(method);
         this.hidePaymentHint();
@@ -661,12 +671,6 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     ngOnDestroy() {
         this.historyTour.blocked.set(false);
         this.hidePaymentHint();
-
-        if (this.paymentInterval) {
-            clearInterval(this.paymentInterval);
-            this.paymentInterval = null;
-        }
-
         this.realtimeService.disconnect();
     }
 
@@ -878,6 +882,18 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         this.paymentMethod.set(this.defaultPaymentMethod());
         this.hidePaymentHint();
         this.isConfirmOrderOpen.set(true);
+
+        if (this.isDeliveryOrder && !this.hasPayLaterItem()) {
+            this.walletService.getMyWallet().subscribe({
+                next: res => this.walletBalance.set(res.data?.balance ?? 0),
+                error: () => this.walletBalance.set(null)
+            });
+        }
+    }
+
+    goWallet(): void {
+        this.isConfirmOrderOpen.set(false);
+        this.router.navigate(['/', URL_ENDPOINT.USER, URL_ENDPOINT.USER_WALLET]);
     }
 
     private defaultPaymentMethod(): PaymentMethod | null {
@@ -1072,7 +1088,9 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
                 }
 
                 if (order.totalAmount <= 0 || order.orderStatus === OrderStatus.Paid) {
-                    this.toastService.success('Tạo đơn hàng thành công!');
+                    this.toastService.success(order.paymentMethod === 'WALLET'
+                        ? 'Tạo đơn hàng thành công! Đã thanh toán bằng ví cá nhân.'
+                        : 'Tạo đơn hàng thành công!');
                     this.ordering.set(false);
                     return;
                 }
@@ -1176,40 +1194,20 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         }, 450);
     }
 
+    /** Popup QR tự đóng khi cửa hàng xác nhận thanh toán / huỷ đơn — nhận qua SignalR (OrderStatusChanged). */
     private startPaymentPolling(orderCode: string) {
-        clearInterval(this.paymentInterval);
+        this.qrOrderCode = orderCode;
+    }
 
-        this.paymentInterval = setInterval(() => {
-            this.orderService.getPaymentStatus(orderCode).subscribe({
-                next: res => {
-                    if (res.isSuccess && res.data === 'CANCELLED') {
-                        clearInterval(this.paymentInterval);
+    private closeQrPopupOnStatusChange(orderCode: string, status: OrderStatus): void {
+        if (!this.isQrPopupOpen() || orderCode !== this.qrOrderCode || status === OrderStatus.Unpaid) return;
 
-                        this.isQrPopupOpen.set(false);
-                        this.toastService.error('Đơn hàng đã bị hủy');
-                        return;
-                    }
+        this.isQrPopupOpen.set(false);
+        this.qrOrderCode = null;
 
-                    if (res.isSuccess && res.data === 'PAID') {
-                        clearInterval(this.paymentInterval);
-
-                        this.isQrPopupOpen.set(false);
-                        this.toastService.success('Thanh toán thành công');
-
-                        this.router.navigate(['/success'], {
-                            queryParams: {
-                                orderCode,
-                                amount: this.qrData()?.amount ?? null
-                            }
-                        });
-                    }
-                },
-                error: () => {
-                    clearInterval(this.paymentInterval);
-                    this.toastService.error('Lỗi kiểm tra thanh toán');
-                }
-            });
-        }, 1500);
+        if (status === OrderStatus.Cancelled || status === OrderStatus.Refunded) {
+            this.toastService.error('Đơn hàng đã bị hủy');
+        }
     }
 
     private animateFly(foodId: number) {

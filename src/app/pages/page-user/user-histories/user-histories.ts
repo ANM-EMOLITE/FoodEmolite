@@ -23,6 +23,8 @@ import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/c
 import { AuthService } from '../../../common/services/auth.service';
 import { GuestService } from '../../../common/services/guest.service';
 import { OrderStatus } from '../../../common/enums/order.enum';
+import { RealtimeService } from '../../../common/services/realtime.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
     selector: 'app-page-user-order-history',
@@ -39,6 +41,7 @@ export class PageUserOrderHistoryComponent implements OnDestroy {
     private readonly toastService = inject(ToastService);
     private readonly authService = inject(AuthService);
     private readonly guestService = inject(GuestService);
+    private readonly realtimeService = inject(RealtimeService);
 
     cancelTarget = signal<OrderResponse | null>(null);
     cancelling = signal(false);
@@ -69,10 +72,23 @@ export class PageUserOrderHistoryComponent implements OnDestroy {
 
     ngOnDestroy(): void {
         this.observer?.disconnect();
+        this.realtimeService.disconnect();
     }
 
     constructor() {
         this.loadOrders();
+
+        this.realtimeService.connect();
+        this.realtimeService.joinCustomerGroup(this.authService.isLoggedIn() ? null : this.guestService.guestToken());
+        this.realtimeService.orderStatusChanged$
+            .pipe(takeUntilDestroyed())
+            .subscribe(({ orderId, orderStatus, totalAmount }) => {
+                const patch = (order: OrderResponse) =>
+                    order.id === orderId ? { ...order, orderStatus, totalAmount } : order;
+
+                this.orders.update(list => list.map(patch));
+                this.selectedOrder.update(order => order && patch(order));
+            });
     }
 
     loadOrders(): void {
@@ -138,11 +154,6 @@ export class PageUserOrderHistoryComponent implements OnDestroy {
     payNow(order: OrderResponse, event: Event): void {
         event.stopPropagation();
         this.openPayment(order);
-    }
-
-    onPaid(): void {
-        this.selectedOrder.set(null);
-        this.loadOrders();
     }
 
     confirmCancel(): void {
