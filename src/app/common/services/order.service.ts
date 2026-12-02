@@ -11,7 +11,6 @@ import {
     CreateOrderResponse,
     OrderResponse,
     OrderSearchRequest,
-    UpdateOrderStatusRequest,
     UpdatePayLaterPriceRequest,
     UpdatePaymentStatusRequest
 } from '../models/order.model';
@@ -105,16 +104,6 @@ export class OrderService {
             BaseSearchRequest<OrderSearchRequest>
         >(
             API_ENDPOINT.ORDER.BY_STORE,
-            request
-        );
-    }
-
-    updateStatus(
-        id: number,
-        request: UpdateOrderStatusRequest
-    ): Observable<BaseResponse<string>> {
-        return this.apiService.put<BaseResponse<string>, UpdateOrderStatusRequest>(
-            API_ENDPOINT.ORDER.STATUS(id),
             request
         );
     }

@@ -302,7 +302,7 @@ export class AgentProductRevenueComponent {
             asc: false,
             searchParams: {
                 storeRefCode: refCode,
-                paymentStatus: 'PAID',
+                status: 'PAID',
                 fromDate: this.fromDate() || null,
                 toDate: this.toDate() || null,
                 keyword: this.filter().keyword || null

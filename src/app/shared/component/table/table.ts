@@ -169,6 +169,9 @@ export class AppTableComponent {
       case 'CANCELLED':
         return 'bg-red-100 text-red-700';
 
+      case 'REFUNDED':
+        return 'bg-violet-100 text-violet-700';
+
       case 'PAID':
         return 'bg-green-100 text-green-700';
 

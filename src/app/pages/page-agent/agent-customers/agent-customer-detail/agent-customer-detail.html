@@ -135,7 +135,8 @@
             <td class="px-3 py-2.5 text-gray-400">{{ orderTypeText(order.orderType) }}</td>
             <td class="px-3 py-2.5 text-right text-white">{{ formatCurrency(order.totalAmount) }}</td>
             <td class="px-3 py-2.5 text-center font-medium" [class.text-emerald-500]="status === 'PAID'"
-              [class.text-orange-500]="status === 'UNPAID'" [class.text-red-500]="status === 'CANCELLED'">
+              [class.text-orange-500]="status === 'UNPAID'" [class.text-red-500]="status === 'CANCELLED'"
+              [class.text-violet-500]="status === 'REFUNDED'">
               {{ statusText(status) }}
             </td>
           </tr>

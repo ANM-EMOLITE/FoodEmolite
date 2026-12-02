@@ -23,7 +23,7 @@ import { getOrderDisplayStatus, ORDER_DISPLAY_STATUS_OPTIONS, ORDER_DISPLAY_STAT
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { BaseSearchRequest } from '../../../common/models/base-search.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
-import { ORDER_SOURCE_OPTIONS, ORDER_SOURCE_TEXT, OrderSource, OrderStatus, PaymentStatus } from '../../../common/enums/order.enum';
+import { ORDER_SOURCE_OPTIONS, ORDER_SOURCE_TEXT, OrderSource, OrderStatus } from '../../../common/enums/order.enum';
 import { getFullDeliveryAddress } from '../../../common/utils/delivery-address';
 import { PopUpCancelOrderComponent } from './pop-up-cancel-order/pop-up-cancel-order';
 
@@ -524,7 +524,7 @@ export class PageAgentOrdersComponent {
     /** Xác nhận thanh toán các đơn đã chọn — chạy ngay, không hỏi lại. */
     confirmPaymentSelected(): void {
         this.bulkUpdatePayment(this.selectedOrders().map(order => order.id), {
-            newStatus: PaymentStatus.Paid,
+            newStatus: OrderStatus.Paid,
             changedNote: 'Đại lý xác nhận đã thanh toán'
         });
     }
@@ -577,11 +577,11 @@ export class PageAgentOrdersComponent {
     }
 
     canConfirmPayment(order: OrderResponse): boolean {
-        return order.paymentStatus !== PaymentStatus.Paid && order.orderStatus !== OrderStatus.Cancelled;
+        return order.orderStatus === OrderStatus.Unpaid;
     }
 
     canCancel(order: OrderResponse): boolean {
-        return order.orderStatus !== OrderStatus.Cancelled && order.orderStatus !== OrderStatus.Completed;
+        return order.orderStatus === OrderStatus.Unpaid || order.orderStatus === OrderStatus.Paid;
     }
 
     private isSelected(orderId: number): boolean {

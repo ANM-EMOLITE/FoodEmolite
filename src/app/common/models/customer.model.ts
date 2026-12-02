@@ -1,4 +1,4 @@
-import { OrderSource, OrderStatus, OrderType, PaymentStatus } from '../enums/order.enum';
+import { OrderSource, OrderStatus, OrderType } from '../enums/order.enum';
 
 export interface CustomerListItem {
     refCode: string;
@@ -24,7 +24,6 @@ export interface CustomerRecentOrder {
     orderCode: string;
     totalAmount: number;
     orderStatus: OrderStatus;
-    paymentStatus: PaymentStatus;
     orderType: OrderType;
     orderSource: OrderSource;
     note: string | null;

@@ -32,14 +32,11 @@ export const ORDER_TYPE_TEXT: Record<OrderType, string> = {
     [OrderType.Delivery]: 'Giao hàng'
 };
 
+/** Trạng thái đơn — khớp enum OrderStatus ở BE (DB lưu số 1-4, API trả chữ). */
 export enum OrderStatus {
-    Pending = 'PENDING',
-    Confirmed = 'CONFIRMED',
-    Completed = 'COMPLETED',
-    Cancelled = 'CANCELLED'
-}
-
-export enum PaymentStatus {
     Unpaid = 'UNPAID',
-    Paid = 'PAID'
+    Paid = 'PAID',
+    Cancelled = 'CANCELLED',
+    /** Huỷ sau khi đã thanh toán — đại lý tự hoàn tiền cho khách. */
+    Refunded = 'REFUNDED'
 }

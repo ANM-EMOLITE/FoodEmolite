@@ -9,7 +9,7 @@ import {
     output,
     signal
 } from '@angular/core';
-import { OrderStatus, PaymentStatus } from '../../../../common/enums/order.enum';
+import { OrderStatus } from '../../../../common/enums/order.enum';
 import { OrderItemResponse, OrderResponse } from '../../../../common/models/order.model';
 import { StorePaymentInfoResponse } from '../../../../common/models/profile.model';
 import { ProfileService } from '../../../../common/services/profile.service';
@@ -48,17 +48,12 @@ export class UserOrderPaymentPopupComponent implements OnDestroy {
         });
     }
 
-    readonly PaymentStatus = PaymentStatus;
-
-    isCancelled = computed(() => this.order().orderStatus === OrderStatus.Cancelled);
+    isCancelled = computed(() => this.order().orderStatus === OrderStatus.Cancelled || this.order().orderStatus === OrderStatus.Refunded);
+    isPaid = computed(() => this.order().orderStatus === OrderStatus.Paid);
     isCash = computed(() => this.order().paymentMethod === 'CASH');
 
     /** Chỉ đơn chuyển khoản, chưa thanh toán và chưa bị hủy mới cần hiện mã QR. */
-    showQr = computed(() =>
-        !this.isCancelled()
-        && !this.isCash()
-        && this.order().paymentStatus !== PaymentStatus.Paid
-    );
+    showQr = computed(() => this.order().orderStatus === OrderStatus.Unpaid && !this.isCash());
 
     loadPaymentInfo(): void {
         this.paymentInfo.set(null);

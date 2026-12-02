@@ -8,7 +8,7 @@ import { OrderService } from '../../../../common/services/order.service';
 import { OrderResponse } from '../../../../common/models/order.model';
 import { getOrderDisplayStatus, ORDER_DISPLAY_STATUS_TEXT } from '../../../../common/utils/order-status';
 import { URL_ENDPOINT } from '../../../../common/constants/url-endpoint';
-import { ORDER_SOURCE_TEXT, OrderStatus, OrderType, PaymentStatus } from '../../../../common/enums/order.enum';
+import { ORDER_SOURCE_TEXT, OrderStatus, OrderType } from '../../../../common/enums/order.enum';
 import { getFullDeliveryAddress, getGoogleMapsUrl, getMapQuery } from '../../../../common/utils/delivery-address';
 
 @Component({
@@ -96,26 +96,23 @@ export class PageAgentOrderDetailComponent {
                 return 'bg-emerald-500/15 text-emerald-300';
             case 'CANCELLED':
                 return 'bg-red-500/15 text-red-300';
+            case 'REFUNDED':
+                return 'bg-violet-500/15 text-violet-300';
             default:
                 return 'bg-orange-500/15 text-orange-300';
         }
     });
 
-    /** Đơn chưa huỷ, chưa hoàn thành thì huỷ được (kể cả đã thanh toán — popup sẽ cảnh báo ảnh hưởng). */
+    /** Chưa thanh toán hoặc đã thanh toán thì huỷ được (đã thanh toán → "Đã hoàn", popup sẽ cảnh báo ảnh hưởng). */
     readonly canCancel = computed(() => {
-        const order = this.order();
+        const status = this.order()?.orderStatus;
 
-        return !!order && order.orderStatus !== OrderStatus.Cancelled && order.orderStatus !== OrderStatus.Completed;
+        return status === OrderStatus.Unpaid || status === OrderStatus.Paid;
     });
 
     readonly isCancelPopupOpen = signal(false);
 
-    /** Đơn chưa thanh toán và chưa huỷ mới xác nhận thanh toán được — giống rule ở trang danh sách đơn hàng. */
-    readonly canConfirmPayment = computed(() => {
-        const order = this.order();
-
-        return !!order && order.paymentStatus !== PaymentStatus.Paid && order.orderStatus !== OrderStatus.Cancelled;
-    });
+    readonly canConfirmPayment = computed(() => this.order()?.orderStatus === OrderStatus.Unpaid);
 
     readonly payLaterPrices = signal<Partial<Record<number, number>>>({});
 
@@ -224,7 +221,7 @@ export class PageAgentOrderDetailComponent {
         this.isSubmitting.set(true);
 
         this.orderService.updatePaymentStatus(order.id, {
-            newStatus: PaymentStatus.Paid,
+            newStatus: OrderStatus.Paid,
             changedNote: 'Đại lý xác nhận đã thanh toán'
         }).subscribe({
             next: response => {

@@ -1,29 +1,22 @@
-import { OrderStatus, PaymentStatus } from '../enums/order.enum';
+import { OrderStatus } from '../enums/order.enum';
 
-/**
- * Trạng thái gộp của đơn hàng (thay cho việc hiện riêng "trạng thái đơn" + "thanh toán"):
- * đơn đã huỷ luôn là CANCELLED, còn lại theo việc đã thanh toán hay chưa.
- */
-export type OrderDisplayStatus = 'UNPAID' | 'PAID' | 'CANCELLED';
+/** Trạng thái hiển thị của đơn — giờ trùng hẳn với OrderStatus (BE đã gộp thanh toán + huỷ vào 1 cột). */
+export type OrderDisplayStatus = `${OrderStatus}`;
 
 export const ORDER_DISPLAY_STATUS_TEXT: Record<OrderDisplayStatus, string> = {
     UNPAID: 'Chưa thanh toán',
     PAID: 'Đã thanh toán',
-    CANCELLED: 'Đã huỷ'
+    CANCELLED: 'Đã huỷ',
+    REFUNDED: 'Đã hoàn'
 };
 
-export const ORDER_DISPLAY_STATUS_OPTIONS = [
-    { label: ORDER_DISPLAY_STATUS_TEXT.UNPAID, value: 'UNPAID' },
-    { label: ORDER_DISPLAY_STATUS_TEXT.PAID, value: 'PAID' },
-    { label: ORDER_DISPLAY_STATUS_TEXT.CANCELLED, value: 'CANCELLED' }
-];
+export const ORDER_DISPLAY_STATUS_OPTIONS = (Object.keys(ORDER_DISPLAY_STATUS_TEXT) as OrderDisplayStatus[]).map(value => ({
+    label: ORDER_DISPLAY_STATUS_TEXT[value],
+    value
+}));
 
-export function getOrderDisplayStatus(order: { orderStatus: OrderStatus; paymentStatus: PaymentStatus }): OrderDisplayStatus {
-    if (order.orderStatus === OrderStatus.Cancelled) {
-        return 'CANCELLED';
-    }
-
-    return order.paymentStatus === PaymentStatus.Paid ? 'PAID' : 'UNPAID';
+export function getOrderDisplayStatus(order: { orderStatus: OrderStatus }): OrderDisplayStatus {
+    return order.orderStatus;
 }
 
 /** Badge sáng (nền nhạt + viền) dùng ở trang lịch sử của khách. */
@@ -33,6 +26,8 @@ export function getOrderDisplayStatusBadgeClass(status: OrderDisplayStatus): str
             return 'bg-emerald-100 text-emerald-700';
         case 'CANCELLED':
             return 'bg-red-100 text-red-700';
+        case 'REFUNDED':
+            return 'bg-violet-100 text-violet-700';
         default:
             return 'bg-orange-100 text-orange-700';
     }

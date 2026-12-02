@@ -1,4 +1,4 @@
-import { OrderSource, OrderStatus, OrderType, PaymentStatus } from '../enums/order.enum';
+import { OrderSource, OrderStatus, OrderType } from '../enums/order.enum';
 
 export type PaymentMethod = 'CASH' | 'BANK_TRANSFER';
 
@@ -51,13 +51,9 @@ export interface CreateGuestOrderRequest extends CreateOrderRequest {
   deviceId: string;
 }
 
-export interface UpdateOrderStatusRequest {
-  newStatus: OrderStatus;
-  changedNote?: string | null;
-}
-
 export interface UpdatePaymentStatusRequest {
-  newStatus: PaymentStatus;
+  /** Chỉ UNPAID hoặc PAID. */
+  newStatus: OrderStatus.Unpaid | OrderStatus.Paid;
   changedNote?: string | null;
 }
 
@@ -70,7 +66,6 @@ export interface OrderResponse {
   storeRefCode: string;
   totalAmount: number;
   orderStatus: OrderStatus;
-  paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod;
   note?: string | null;
   createdAt: string;
@@ -117,9 +112,7 @@ export interface OrderItemOptionResponse {
 export interface OrderSearchRequest {
   keyword?: string | null;
   storeRefCode?: string | null;
-  orderStatus?: string | null;
-  paymentStatus?: string | null;
-  /** Trạng thái gộp: UNPAID | PAID | CANCELLED (đơn huỷ luôn tính là CANCELLED). */
+  /** UNPAID | PAID | CANCELLED | REFUNDED. */
   status?: string | null;
   /** Loại khuyến mãi đã áp trong đơn: FIXED_PRICE | PRODUCT_DISCOUNT | BUY_X_GET_Y | NONE (không có khuyến mãi). */
   promotionType?: string | null;
@@ -137,7 +130,7 @@ export interface OrderSearchRequest {
 export interface CreateOrderResponse {
     orderId: number;
     orderCode: string;
-    paymentStatus: PaymentStatus;
+    orderStatus: OrderStatus;
     paymentMethod: PaymentMethod;
     totalAmount: number;
 }

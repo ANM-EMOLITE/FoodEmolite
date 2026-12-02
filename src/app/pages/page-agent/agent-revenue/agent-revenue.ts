@@ -52,11 +52,12 @@ const CHART_COLORS = {
     orders: '#0ea5e9',
     PAID: '#10b981',
     UNPAID: '#f59e0b',
-    CANCELLED: '#ef4444'
+    CANCELLED: '#ef4444',
+    REFUNDED: '#a855f7'
 } as const;
 
-/** Thứ tự trạng thái trên biểu đồ tròn và chú thích: đã thanh toán bên trái → chưa thanh toán → đã huỷ. */
-const STATUS_ORDER: string[] = ['PAID', 'UNPAID', 'CANCELLED'];
+/** Thứ tự trạng thái trên biểu đồ tròn và chú thích: đã thanh toán → chưa thanh toán → đã huỷ → đã hoàn. */
+const STATUS_ORDER: string[] = ['PAID', 'UNPAID', 'CANCELLED', 'REFUNDED'];
 
 export type DonutChartOptions = {
     series: ApexNonAxisChartSeries;

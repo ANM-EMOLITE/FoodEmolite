@@ -22,7 +22,7 @@ import { UserOrderPaymentPopupComponent } from './user-order-payment-popup/user-
 import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/confirm-popup';
 import { AuthService } from '../../../common/services/auth.service';
 import { GuestService } from '../../../common/services/guest.service';
-import { OrderStatus, PaymentStatus } from '../../../common/enums/order.enum';
+import { OrderStatus } from '../../../common/enums/order.enum';
 
 @Component({
     selector: 'app-page-user-order-history',
@@ -124,9 +124,7 @@ export class PageUserOrderHistoryComponent implements OnDestroy {
     }
 
     canCancel(order: OrderResponse): boolean {
-        return order.orderStatus !== OrderStatus.Cancelled
-            && order.orderStatus !== OrderStatus.Completed
-            && order.paymentStatus !== PaymentStatus.Paid;
+        return order.orderStatus === OrderStatus.Unpaid;
     }
 
     askCancel(order: OrderResponse): void {

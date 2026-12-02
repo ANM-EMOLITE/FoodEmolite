@@ -17,24 +17,24 @@
     <div class="flex items-center gap-3 rounded-xl bg-violet-500/5 p-3">
       <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
         [class.bg-red-500/10]="isCancelled()" [class.text-red-500]="isCancelled()"
-        [class.bg-emerald-500/10]="!isCancelled() && order().paymentStatus === PaymentStatus.Paid"
-        [class.text-emerald-500]="!isCancelled() && order().paymentStatus === PaymentStatus.Paid"
-        [class.bg-amber-500/10]="!isCancelled() && order().paymentStatus !== PaymentStatus.Paid"
-        [class.text-amber-500]="!isCancelled() && order().paymentStatus !== PaymentStatus.Paid">
+        [class.bg-emerald-500/10]="!isCancelled() && isPaid()"
+        [class.text-emerald-500]="!isCancelled() && isPaid()"
+        [class.bg-amber-500/10]="!isCancelled() && !isPaid()"
+        [class.text-amber-500]="!isCancelled() && !isPaid()">
         <lucide-icon [size]="20"
-          [name]="isCancelled() ? 'ban' : order().paymentStatus === PaymentStatus.Paid ? 'circle-check' : isCash() ? 'banknote' : 'clock-3'">
+          [name]="isCancelled() ? 'ban' : isPaid() ? 'circle-check' : isCash() ? 'banknote' : 'clock-3'">
         </lucide-icon>
       </span>
       <div class="min-w-0">
         <p class="text-sm font-semibold text-white">
           {{ isCancelled() ? 'Đơn hàng đã huỷ'
-          : order().paymentStatus === PaymentStatus.Paid ? 'Đã thanh toán'
+          : isPaid() ? 'Đã thanh toán'
           : isCash() ? 'Thanh toán tiền mặt khi nhận món'
           : 'Chờ chuyển khoản' }}
         </p>
         <p class="mt-0.5 text-xs text-white/50">
-          {{ isCancelled() ? 'Đơn này không còn cần thanh toán.'
-          : order().paymentStatus === PaymentStatus.Paid ? 'Cửa hàng đã ghi nhận thanh toán.'
+          {{ isCancelled() ? (order().orderStatus === 'REFUNDED' ? 'Bạn đã thanh toán đơn này, cửa hàng sẽ liên hệ hoàn tiền.' : 'Đơn này không còn cần thanh toán.')
+          : isPaid() ? 'Cửa hàng đã ghi nhận thanh toán.'
           : isCash() ? 'Vui lòng chuẩn bị ' + formatCurrency(order().totalAmount) + ' khi nhận món.'
           : 'Quét mã QR bên dưới để thanh toán.' }}
         </p>
