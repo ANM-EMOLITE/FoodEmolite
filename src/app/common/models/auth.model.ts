@@ -20,6 +20,28 @@ export interface LoginResponse {
   expiredAt: string;
 }
 
+export interface DeviceLoginRequest {
+  deviceId: string;
+  deviceSecret: string;
+}
+
+export interface GuestSyncRequest {
+  deviceId: string;
+}
+
+export interface GuestSyncPreview {
+  needsSync: boolean;
+  customerName: string | null;
+  balance: number;
+  orderCount: number;
+}
+
+export interface GuestSyncResult {
+  deviceSecret: string;
+  orderCount: number;
+  balance: number;
+}
+
 export interface ChangePasswordRequest {
   oldPassword: string;
   newPassword: string;

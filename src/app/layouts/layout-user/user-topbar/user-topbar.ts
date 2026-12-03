@@ -7,6 +7,7 @@ import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { DEFAULT_AVATAR } from '../../../common/constants/mascot';
 import { ProfileService } from '../../../common/services/profile.service';
 import { GuestService } from '../../../common/services/guest.service';
+import { GuestSyncService } from '../../../common/services/guest-sync.service';
 import { DeliveryInfoService } from '../../../common/services/delivery-info.service';
 
 @Component({
@@ -21,6 +22,7 @@ export class UserTopbarComponent {
   private readonly router = inject(Router);
   private readonly profileService = inject(ProfileService);
   private readonly guestService = inject(GuestService)
+  private readonly guestSyncService = inject(GuestSyncService);
   readonly deliveryInfoService = inject(DeliveryInfoService);
 
   profileName = signal('');
@@ -115,6 +117,7 @@ export class UserTopbarComponent {
 
   logout(): void {
     this.authService.logout();
+    this.guestSyncService.skipAutoLogin();
     this.router.navigateByUrl(URL_ENDPOINT.LOGIN);
   }
 }

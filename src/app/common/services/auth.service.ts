@@ -44,11 +44,15 @@ export class AuthService {
       .pipe(
         tap(response => {
           if (response.isSuccess && response.data) {
-            localStorage.setItem('access_token', response.data.token);
-            this.token.set(response.data.token);
+            this.setToken(response.data.token);
           }
         })
       );
+  }
+
+  setToken(token: string): void {
+    localStorage.setItem('access_token', token);
+    this.token.set(token);
   }
 
   verify(): Observable<BaseResponse<CurrentUserResponse>> {

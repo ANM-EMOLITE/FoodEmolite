@@ -1,4 +1,4 @@
-export type StoreBalanceTransactionType = 'WALLET_ORDER' | 'WALLET_REFUND' | 'SETTLEMENT';
+export type StoreBalanceTransactionType = 'WALLET_ORDER' | 'WALLET_REFUND' | 'SETTLEMENT' | 'COLLECTION';
 export type OrderDebtType = 'STORE_OWES' | 'CUSTOMER_OWES';
 export type OrderDebtStatus = 'OPEN' | 'RESOLVED' | 'VOIDED';
 export type OrderDebtResolveMethod = 'WALLET' | 'MANUAL' | 'ORDER_PAID';
@@ -8,6 +8,7 @@ export interface StoreBalanceSummary {
   totalWalletOrders: number;
   totalWalletRefunds: number;
   totalSettled: number;
+  totalCollected: number;
   lastSettledAt: string | null;
 }
 
@@ -64,7 +65,8 @@ export interface ResolveStoreDebtRequest {
 export const STORE_BALANCE_TRANSACTION_TEXT: Record<StoreBalanceTransactionType, string> = {
   WALLET_ORDER: 'Khách trả bằng ví',
   WALLET_REFUND: 'Hoàn tiền vào ví khách',
-  SETTLEMENT: 'Admin quyết toán'
+  SETTLEMENT: 'Admin quyết toán',
+  COLLECTION: 'Đã nộp cho hệ thống'
 };
 
 export const ORDER_DEBT_STATUS_TEXT: Record<OrderDebtStatus, string> = {

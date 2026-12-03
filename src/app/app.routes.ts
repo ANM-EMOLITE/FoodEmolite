@@ -19,6 +19,10 @@ export const routes: Routes = [
     path: URL_ENDPOINT.REGISTER,
     loadComponent: () => import('./pages/page-login/register/register').then(m => m.PageRegisterComponent)
   },
+  {
+    path: URL_ENDPOINT.SYNC_GUEST,
+    loadComponent: () => import('./pages/page-login/sync-guest/sync-guest').then(m => m.PageSyncGuestComponent)
+  },
 
   {
     path: URL_ENDPOINT.AGENT,

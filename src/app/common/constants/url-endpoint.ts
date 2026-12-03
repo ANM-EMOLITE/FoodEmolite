@@ -1,6 +1,8 @@
 export const URL_ENDPOINT = {
   LOGIN: 'login',
   REGISTER: 'register',
+  /** Sau đăng nhập, trước khi vào trang chủ: hỏi đồng bộ dữ liệu khách vãng lai vào tài khoản. */
+  SYNC_GUEST: 'sync-guest',
   ERROR_401: '401',
   ERROR_403: '403',
   ERROR_500: '500',

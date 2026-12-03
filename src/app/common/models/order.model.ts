@@ -152,4 +152,5 @@ export interface CancelOrderImpact {
   customerName: string | null;
   canRefundToWallet: boolean;
   refundToWalletDefault: boolean;
+  refundToWalletBlockedReason?: string | null;
 }

@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../common/services/auth.service';
+import { GuestSyncService } from '../../../common/services/guest-sync.service';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 
 @Component({
@@ -14,6 +15,7 @@ import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 })
 export class PageLoginComponent {
   private readonly authService = inject(AuthService);
+  private readonly guestSyncService = inject(GuestSyncService);
   private readonly router = inject(Router);
 
   input = signal('');
@@ -68,7 +70,11 @@ export class PageLoginComponent {
                 break;
 
               default:
-                this.router.navigateByUrl(URL_ENDPOINT.USER);
+                this.isLoading.set(true);
+                this.guestSyncService.needsSync().subscribe(needsSync => {
+                  this.isLoading.set(false);
+                  this.router.navigateByUrl(needsSync ? URL_ENDPOINT.SYNC_GUEST : URL_ENDPOINT.USER);
+                });
                 break;
             }
           },

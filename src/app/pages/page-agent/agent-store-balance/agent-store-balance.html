@@ -17,7 +17,7 @@
       </p>
       <p class="mt-1 text-xs text-gray-500">
         @if ((summary()?.balance ?? 0) < 0) {
-        Cửa hàng đang nợ hệ thống do đã hoàn tiền vào ví khách
+        Cửa hàng đang nợ hệ thống do đã hoàn tiền vào ví khách, vui lòng liên hệ admin để nộp lại
         } @else {
         Hệ thống sẽ chuyển khoản này cho cửa hàng
         }
@@ -40,6 +40,9 @@
       <p class="mt-1 text-xs text-gray-500">
         Lần gần nhất: {{ summary()?.lastSettledAt ? (summary()!.lastSettledAt | date:'dd/MM/yyyy HH:mm') : '—' }}
       </p>
+      @if ((summary()?.totalCollected ?? 0) > 0) {
+      <p class="mt-1 text-xs text-gray-500">Đã nộp cho hệ thống: {{ summary()!.totalCollected | number:'1.0-0' }}đ</p>
+      }
     </div>
   </div>
 

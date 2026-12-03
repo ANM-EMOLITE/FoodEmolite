@@ -73,6 +73,10 @@ export class PopUpCancelOrderComponent implements OnInit {
             });
         }
 
+        if (impact.refundToWalletBlockedReason) {
+            list.push({ icon: 'wallet', tone: 'text-red-400', text: impact.refundToWalletBlockedReason });
+        }
+
         if (impact.customerName) {
             list.push({
                 icon: 'user-round',

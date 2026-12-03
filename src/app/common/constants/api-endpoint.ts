@@ -4,7 +4,10 @@ export const API_ENDPOINT = {
     REGISTER: 'auth/register',
     VERIFY: 'auth/verify',
     CHECK_EMAIL: 'auth/check-email',
-    CHANGE_PASSWORD: 'auth/change-password'
+    CHANGE_PASSWORD: 'auth/change-password',
+    DEVICE_LOGIN: 'auth/device-login',
+    GUEST_SYNC: 'auth/guest-sync',
+    GUEST_SYNC_PREVIEW: 'auth/guest-sync/preview'
   },
   STORE: {
     BASE: 'stores',

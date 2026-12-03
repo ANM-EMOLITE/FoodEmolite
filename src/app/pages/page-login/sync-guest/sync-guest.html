@@ -1,0 +1,74 @@
+<div
+  class="font-dialogue relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0f0d1a] px-4 py-10">
+
+  <div class="animate-blob pointer-events-none absolute -top-32 -left-24 h-96 w-96 rounded-full bg-violet-600/15 blur-3xl"></div>
+  <div class="animate-blob pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full bg-fuchsia-600/10 blur-3xl"
+    style="animation-delay: 2.5s;"></div>
+
+  @if (preview(); as data) {
+  <div class="relative w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl shadow-[#2e1065]/40 sm:p-10">
+
+    <div class="flex items-center justify-center gap-3">
+      <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#7c3aed]">
+        <img src="ei2.webp" alt="" class="h-8 w-8 rounded-md object-cover" />
+      </div>
+      <div>
+        <p class="text-base font-bold leading-none text-[#1e1b4b]">Food</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#8b5cf6]">Emolite</p>
+      </div>
+    </div>
+
+    <h1 class="mt-8 text-center text-base font-bold text-[#1e1b4b]">
+      Đồng bộ dữ liệu khách vãng lai
+    </h1>
+
+    <p class="mt-2 text-center text-sm text-[#71717a]">
+      Thiết bị này đã từng dùng ứng dụng khi chưa đăng nhập. Bạn có muốn chuyển dữ liệu vào tài khoản
+      <span class="font-semibold text-[#1e1b4b]">{{ currentUser()?.username }}</span> không?
+    </p>
+
+    <div class="mt-6 space-y-3 rounded-xl border border-[#e4def7] bg-[#f5f3ff] p-4 text-sm text-[#1e1b4b]">
+      <div class="flex items-center justify-between gap-3">
+        <span class="flex items-center gap-2 text-[#71717a]">
+          <lucide-icon name="user-round" [size]="18"></lucide-icon> Tên khách
+        </span>
+        <span class="min-w-0 truncate font-semibold">{{ data.customerName || 'Khách vãng lai' }}</span>
+      </div>
+      <div class="flex items-center justify-between gap-3">
+        <span class="flex items-center gap-2 text-[#71717a]">
+          <lucide-icon name="receipt-text" [size]="18"></lucide-icon> Đơn hàng
+        </span>
+        <span class="font-semibold">{{ data.orderCount }}</span>
+      </div>
+      <div class="flex items-center justify-between gap-3">
+        <span class="flex items-center gap-2 text-[#71717a]">
+          <lucide-icon name="wallet" [size]="18"></lucide-icon> Số dư ví
+        </span>
+        <span class="font-semibold text-[#6d28d9]">{{ data.balance | number:'1.0-0' }}đ</span>
+      </div>
+    </div>
+
+    <ul class="mt-4 list-disc space-y-1.5 pl-5 text-sm text-[#71717a]">
+      <li>Đồng bộ: đơn hàng và ví chuyển hẳn vào tài khoản. Lần sau mở lại trên thiết bị này sẽ tự đăng nhập, không nên chọn nếu dùng máy chung.</li>
+      <li>Huỷ: tài khoản này không liên quan tới dữ liệu khách vãng lai.</li>
+    </ul>
+
+    <button type="button" (click)="sync()" [disabled]="isSubmitting()"
+      class="mt-6 flex w-full cursor-pointer items-center justify-center rounded-xl bg-[#6d28d9] py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#6d28d9]/30 transition hover:bg-[#7c3aed] disabled:cursor-not-allowed disabled:opacity-60">
+      @if (isSubmitting()) {
+      <span class="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+      Đang đồng bộ...
+      } @else {
+      Đồng bộ
+      }
+    </button>
+
+    <button type="button" (click)="cancel()" [disabled]="isSubmitting()"
+      class="mt-3 w-full cursor-pointer rounded-xl border border-[#e4def7] py-3.5 text-sm font-semibold text-[#71717a] transition hover:bg-[#f5f3ff] disabled:cursor-not-allowed disabled:opacity-60">
+      Huỷ
+    </button>
+  </div>
+  } @else {
+  <span class="h-8 w-8 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
+  }
+</div>
