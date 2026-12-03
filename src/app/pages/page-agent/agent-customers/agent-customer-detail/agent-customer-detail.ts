@@ -175,6 +175,12 @@ export class PageAgentCustomerDetailComponent {
         this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_CUSTOMERS]);
     }
 
+    createVoucher(): void {
+        this.router.navigate(['/', URL_ENDPOINT.AGENT, ...URL_ENDPOINT.AGENT_PAYMENT_VOUCHER_CREATE.split('/')], {
+            queryParams: { customer: this.refCode, guest: this.isGuest }
+        });
+    }
+
     displayStatus(order: { orderStatus: OrderStatus }): OrderDisplayStatus {
         return getOrderDisplayStatus(order);
     }

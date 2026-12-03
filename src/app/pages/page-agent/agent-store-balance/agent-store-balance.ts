@@ -42,7 +42,8 @@ export class PageAgentStoreBalanceComponent {
                 { label: STORE_BALANCE_TRANSACTION_TEXT.WALLET_ORDER, value: 'WALLET_ORDER' },
                 { label: STORE_BALANCE_TRANSACTION_TEXT.WALLET_REFUND, value: 'WALLET_REFUND' },
                 { label: STORE_BALANCE_TRANSACTION_TEXT.SETTLEMENT, value: 'SETTLEMENT' },
-                { label: STORE_BALANCE_TRANSACTION_TEXT.COLLECTION, value: 'COLLECTION' }
+                { label: STORE_BALANCE_TRANSACTION_TEXT.COLLECTION, value: 'COLLECTION' },
+                { label: STORE_BALANCE_TRANSACTION_TEXT.PAYMENT_VOUCHER, value: 'PAYMENT_VOUCHER' }
             ]
         }
     ];
@@ -67,7 +68,7 @@ export class PageAgentStoreBalanceComponent {
         return this.transactions().map(x => ({
             id: x.id,
             createdAt: x.createdAt,
-            type: { text: STORE_BALANCE_TRANSACTION_TEXT[x.type], value: x.type === 'WALLET_ORDER' ? 'PAID' : x.type === 'WALLET_REFUND' ? 'REFUNDED' : 'CONFIRMED' },
+            type: { text: STORE_BALANCE_TRANSACTION_TEXT[x.type], value: x.type === 'WALLET_ORDER' ? 'PAID' : x.type === 'WALLET_REFUND' || x.type === 'PAYMENT_VOUCHER' ?'REFUNDED' : 'CONFIRMED' },
             orderCode: x.orderCode || '—',
             amount: (x.amount > 0 ? '+' : '') + this.formatCurrency(x.amount),
             balanceAfter: this.formatCurrency(x.balanceAfter),

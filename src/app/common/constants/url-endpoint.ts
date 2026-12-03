@@ -36,6 +36,8 @@ export const URL_ENDPOINT = {
   AGENT_ACTIVITY_LOGS: 'activity-logs',
   AGENT_DEBTS: 'debts',
   AGENT_STORE_BALANCE: 'store-balance',
+  AGENT_PAYMENT_VOUCHERS: 'payment-vouchers',
+  AGENT_PAYMENT_VOUCHER_CREATE: 'payment-vouchers/new',
   AGENT_NOTIFICATIONS: 'notifications',
   AGENT_SETTINGS: 'settings',
   AGENT_SETTINGS_PASSWORD: 'password',

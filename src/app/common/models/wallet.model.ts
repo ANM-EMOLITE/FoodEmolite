@@ -1,5 +1,5 @@
 export type WalletTopupStatus = 'PENDING' | 'APPROVED' | 'CANCELLED' | 'REJECTED';
-export type WalletTransactionType = 'TOPUP' | 'REFUND' | 'PAYMENT';
+export type WalletTransactionType = 'TOPUP' | 'REFUND' | 'PAYMENT' | 'PAYMENT_VOUCHER';
 
 export interface WalletTopup {
   id: number;
@@ -47,5 +47,6 @@ export const WALLET_TOPUP_STATUS_TEXT: Record<WalletTopupStatus, string> = {
 export const WALLET_TRANSACTION_TEXT: Record<WalletTransactionType, string> = {
   TOPUP: 'Nạp ví',
   REFUND: 'Hoàn tiền đơn',
-  PAYMENT: 'Thanh toán đơn'
+  PAYMENT: 'Thanh toán đơn',
+  PAYMENT_VOUCHER: 'Phiếu chi của cửa hàng'
 };

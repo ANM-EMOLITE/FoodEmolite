@@ -5,9 +5,12 @@ import { ApiService } from '../constants/api.service';
 import { BaseResponse, BaseTableResponse } from '../models/base-response.model';
 import { BaseSearchRequest } from '../models/base-search.model';
 import {
+    CreatePaymentVoucherRequest,
     OrderDebt,
     OrderDebtSearchRequest,
     OrderDebtSummary,
+    PaymentVoucher,
+    PaymentVoucherSearchRequest,
     ResolveStoreDebtRequest,
     StoreBalanceSummary,
     StoreBalanceTransaction,
@@ -44,5 +47,20 @@ export class StoreFinanceService {
 
     resolveStoreDebt(id: number, request: ResolveStoreDebtRequest): Observable<BaseResponse<string>> {
         return this.apiService.put<BaseResponse<string>, ResolveStoreDebtRequest>(API_ENDPOINT.STORE_FINANCE.DEBT_RESOLVE(id), request);
+    }
+
+    searchPaymentVouchers(request: BaseSearchRequest<PaymentVoucherSearchRequest>): Observable<BaseTableResponse<PaymentVoucher>> {
+        return this.apiService.post<BaseTableResponse<PaymentVoucher>, BaseSearchRequest<PaymentVoucherSearchRequest>>(
+            API_ENDPOINT.PAYMENT_VOUCHER.SEARCH,
+            request
+        );
+    }
+
+    createPaymentVoucher(request: CreatePaymentVoucherRequest): Observable<BaseResponse<string>> {
+        return this.apiService.post<BaseResponse<string>, CreatePaymentVoucherRequest>(API_ENDPOINT.PAYMENT_VOUCHER.BASE, request);
+    }
+
+    cancelPaymentVoucher(id: number): Observable<BaseResponse<string>> {
+        return this.apiService.put<BaseResponse<string>, object>(API_ENDPOINT.PAYMENT_VOUCHER.CANCEL(id), {});
     }
 }

@@ -67,6 +67,7 @@ export const AGENT_NAV: AgentNavEntry[] = [
     icon: 'wallet',
     children: [
       { label: 'Ghi Nợ', path: URL_ENDPOINT.AGENT_DEBTS, icon: 'receipt-text' },
+      { label: 'Phiếu Thu Chi', path: URL_ENDPOINT.AGENT_PAYMENT_VOUCHERS, icon: 'banknote' },
       { label: 'Số Dư Quyết Toán', path: URL_ENDPOINT.AGENT_STORE_BALANCE, icon: 'coins' }
     ]
   },

@@ -53,6 +53,8 @@ const ACTION_TEXT: Record<string, string> = {
     VOID_CUSTOMER_DEBT: 'Huỷ nợ khách phải trả',
     RESOLVE_STORE_DEBT: 'Xử lý nợ phải trả khách',
     CHARGE_CUSTOMER_WALLET: 'Trừ ví đơn đặt hộ',
+    CREATE_PAYMENT_VOUCHER: 'Tạo phiếu chi',
+    CANCEL_PAYMENT_VOUCHER: 'Huỷ phiếu chi',
     SETTLE_STORE_BALANCE: 'Admin quyết toán',
     COLLECT_STORE_BALANCE: 'Admin thu tiền',
     IMPORT_STOCK: 'Nhập hàng',

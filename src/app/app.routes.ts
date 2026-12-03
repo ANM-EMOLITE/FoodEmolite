@@ -192,6 +192,20 @@ export const routes: Routes = [
         }
       },
       {
+        path: URL_ENDPOINT.AGENT_PAYMENT_VOUCHERS,
+        loadComponent: () => import('./pages/page-agent/agent-payment-vouchers/agent-payment-vouchers').then(m => m.PageAgentPaymentVouchersComponent),
+        data: {
+          title: 'Phiếu thu chi'
+        }
+      },
+      {
+        path: URL_ENDPOINT.AGENT_PAYMENT_VOUCHER_CREATE,
+        loadComponent: () => import('./pages/page-agent/agent-payment-voucher-create/agent-payment-voucher-create').then(m => m.PageAgentPaymentVoucherCreateComponent),
+        data: {
+          title: 'Tạo phiếu chi'
+        }
+      },
+      {
         path: URL_ENDPOINT.AGENT_ACTIVITY_LOGS,
         loadComponent: () => import('./pages/page-agent/agent-activity-logs/agent-activity-logs').then(m => m.PageAgentActivityLogsComponent),
         data: {

@@ -1,0 +1,35 @@
+<div class="space-y-3">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
+        Phiếu Thu Chi
+      </h1>
+      <p class="mt-2 text-md leading-4 text-gray-500">
+        Tiền cửa hàng chi vào ví khách và thu từ ví khách, không làm thay đổi doanh thu
+      </p>
+    </div>
+
+    <button type="button" (click)="create()"
+      class="flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500">
+      <lucide-icon name="plus" [size]="18"></lucide-icon>
+      Tạo Phiếu Chi
+    </button>
+  </div>
+
+  <app-filter [fields]="filterFields" [initialValues]="filter()" (filterChange)="onFilterChange($event)">
+  </app-filter>
+  <div></div>
+  <app-table [filterValue]="filter()" [columns]="columns" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
+    [totalRecords]="totalRecords()" [pageSize]="pageSize()" [loading]="loading()" emptyText="Chưa có phiếu thu chi nào"
+    [rowActions]="rowActions" (actionClick)="onRowAction($event)" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)">
+  </app-table>
+</div>
+
+@if (cancellingVoucher(); as voucher) {
+<app-confirm-popup title="Huỷ phiếu chi"
+  [message]="'Thu lại ' + formatCurrency(voucher.amount) + ' từ ví khách ' + voucher.customerName + ' và cộng lại vào số dư quyết toán của cửa hàng.'"
+  confirmText="Huỷ phiếu" cancelText="Đóng" [isSubmitting]="isSubmitting()" (confirmed)="submitCancel()"
+  (cancelled)="cancellingVoucher.set(null)">
+</app-confirm-popup>
+}

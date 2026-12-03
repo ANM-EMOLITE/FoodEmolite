@@ -125,5 +125,10 @@ export const API_ENDPOINT = {
     DEBTS_SEARCH: 'store-finance/debts/search',
     DEBTS_SUMMARY: 'store-finance/debts/summary',
     DEBT_RESOLVE: (id: number) => `store-finance/debts/${id}/resolve`
+  },
+  PAYMENT_VOUCHER: {
+    BASE: 'payment-vouchers',
+    SEARCH: 'payment-vouchers/search',
+    CANCEL: (id: number) => `payment-vouchers/${id}/cancel`
   }
 } as const;

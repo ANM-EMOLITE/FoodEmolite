@@ -1,4 +1,6 @@
-export type StoreBalanceTransactionType = 'WALLET_ORDER' | 'WALLET_REFUND' | 'SETTLEMENT' | 'COLLECTION';
+export type StoreBalanceTransactionType = 'WALLET_ORDER' | 'WALLET_REFUND' | 'SETTLEMENT' | 'COLLECTION' | 'PAYMENT_VOUCHER';
+export type PaymentVoucherType = 'PAYMENT' | 'RECEIPT';
+export type PaymentVoucherStatus = 'COMPLETED' | 'CANCELLED';
 export type OrderDebtType = 'STORE_OWES' | 'CUSTOMER_OWES';
 export type OrderDebtStatus = 'OPEN' | 'RESOLVED' | 'VOIDED';
 export type OrderDebtResolveMethod = 'WALLET' | 'MANUAL' | 'ORDER_PAID';
@@ -62,11 +64,50 @@ export interface ResolveStoreDebtRequest {
   note: string | null;
 }
 
+export interface PaymentVoucher {
+  id: number;
+  code: string;
+  type: PaymentVoucherType;
+  status: PaymentVoucherStatus;
+  customerName: string;
+  orderId: number | null;
+  orderCode: string | null;
+  amount: number;
+  reason: string;
+  createdAt: string;
+  cancelledAt: string | null;
+}
+
+export interface PaymentVoucherSearchRequest {
+  type?: PaymentVoucherType | null;
+  status?: PaymentVoucherStatus | null;
+  keyword?: string | null;
+}
+
+export interface CreatePaymentVoucherRequest {
+  customerRefCode: string;
+  isGuest: boolean;
+  amount: number;
+  reason: string;
+  orderId: number | null;
+}
+
+export const PAYMENT_VOUCHER_TYPE_TEXT: Record<PaymentVoucherType, string> = {
+  PAYMENT: 'Chi vào ví khách',
+  RECEIPT: 'Thu từ ví khách'
+};
+
+export const PAYMENT_VOUCHER_STATUS_TEXT: Record<PaymentVoucherStatus, string> = {
+  COMPLETED: 'Hoàn tất',
+  CANCELLED: 'Đã huỷ'
+};
+
 export const STORE_BALANCE_TRANSACTION_TEXT: Record<StoreBalanceTransactionType, string> = {
   WALLET_ORDER: 'Khách trả bằng ví',
   WALLET_REFUND: 'Hoàn tiền vào ví khách',
   SETTLEMENT: 'Admin quyết toán',
-  COLLECTION: 'Đã nộp cho hệ thống'
+  COLLECTION: 'Đã nộp cho hệ thống',
+  PAYMENT_VOUCHER: 'Phiếu chi vào ví khách'
 };
 
 export const ORDER_DEBT_STATUS_TEXT: Record<OrderDebtStatus, string> = {
