@@ -1,4 +1,4 @@
-import { Location } from '@angular/common';
+import { Location, formatDate } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -40,7 +40,13 @@ export class PageAgentPaymentVoucherCreateComponent {
 
     readonly customerOptions = computed<SearchSelectOption[]>(() => this.customers().map(x => ({
         value: this.keyOf(x.refCode, x.isGuest),
-        label: [x.customerName, x.phoneNumber, x.isGuest ? 'Vãng lai' : 'Thành viên'].filter(Boolean).join(' · ')
+        label: [
+            x.customerName,
+            x.phoneNumber,
+            x.isGuest ? 'Vãng lai' : 'Thành viên',
+            `${x.totalOrders} đơn`,
+            x.lastOrderAt ? `mua gần nhất ${formatDate(x.lastOrderAt, 'dd/MM/yyyy HH:mm', 'en-US')}` : null
+        ].filter(Boolean).join(' · ')
     })));
 
     readonly orderOptions = computed<SearchSelectOption[]>(() => [
