@@ -56,7 +56,8 @@ export const API_ENDPOINT = {
   },
   CUSTOMER: {
     AGENT_SEARCH: 'customers/agent/search',
-    AGENT_DETAIL: (refCode: string) => `customers/agent/${refCode}`
+    AGENT_DETAIL: (refCode: string) => `customers/agent/${refCode}`,
+    WALLET_CHARGE: (refCode: string) => `customers/agent/${refCode}/wallet-charge`
   },
   STORE_NOTIFICATION: {
     BASE: 'store-notifications',

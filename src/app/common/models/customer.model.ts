@@ -49,3 +49,20 @@ export interface CustomerDetail {
     lastOrderAt: string | null;
     recentOrders: CustomerRecentOrder[];
 }
+
+export interface WalletChargeOrder {
+    id: number;
+    orderCode: string;
+    totalAmount: number;
+    paymentMethod: string;
+    note: string | null;
+    createdAt: string;
+    items: string[];
+}
+
+export interface WalletChargeInfo {
+    walletBalance: number;
+    refundedRemaining: number;
+    maxAmount: number;
+    orders: WalletChargeOrder[];
+}

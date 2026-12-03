@@ -23,7 +23,21 @@
       </p>
       }
     </div>
+
+    @if (customer()) {
+    <button type="button" (click)="showChargeWallet.set(true)"
+      class="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-500">
+      <lucide-icon name="wallet" [size]="16"></lucide-icon>
+      Trừ ví đơn đặt hộ
+    </button>
+    }
   </div>
+
+  @if (showChargeWallet()) {
+  <app-pop-up-charge-wallet [refCode]="refCode" [isGuest]="isGuest" [customerName]="customer()!.customerName"
+    (charged)="onWalletCharged()" (closed)="showChargeWallet.set(false)">
+  </app-pop-up-charge-wallet>
+  }
 
   @if (loadingCustomer()) {
   <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-8 text-center text-sm text-gray-400">Đang tải...</div>

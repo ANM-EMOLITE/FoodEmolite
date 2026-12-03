@@ -12,12 +12,14 @@ import { DEFAULT_AVATAR } from '../../../../common/constants/mascot';
 import { ORDER_SOURCE_TEXT, ORDER_TYPE_TEXT, OrderStatus, OrderType } from '../../../../common/enums/order.enum';
 import { getOrderDisplayStatus, ORDER_DISPLAY_STATUS_TEXT, OrderDisplayStatus } from '../../../../common/utils/order-status';
 import { AppTableComponent } from '../../../../shared/component/table/table';
+import { LucideAngularModule } from 'lucide-angular';
+import { PopUpChargeWalletComponent } from './pop-up-charge-wallet/pop-up-charge-wallet';
 
 type CustomerDetailTab = 'info' | 'orders';
 
 @Component({
     selector: 'app-page-agent-customer-detail',
-    imports: [DatePipe, AppTableComponent],
+    imports: [DatePipe, AppTableComponent, LucideAngularModule, PopUpChargeWalletComponent],
     templateUrl: './agent-customer-detail.html'
 })
 export class PageAgentCustomerDetailComponent {
@@ -27,8 +29,10 @@ export class PageAgentCustomerDetailComponent {
     private readonly orderService = inject(OrderService);
     private readonly toastService = inject(ToastService);
 
-    private readonly refCode = this.route.snapshot.paramMap.get('refCode') ?? '';
-    private readonly isGuest = this.route.snapshot.queryParamMap.get('guest') === 'true';
+    readonly refCode = this.route.snapshot.paramMap.get('refCode') ?? '';
+    readonly isGuest = this.route.snapshot.queryParamMap.get('guest') === 'true';
+
+    readonly showChargeWallet = signal(false);
 
     readonly tabs: { key: CustomerDetailTab; label: string }[] = [
         { key: 'info', label: 'Thông tin' },
@@ -95,6 +99,15 @@ export class PageAgentCustomerDetailComponent {
                 this.toastService.error('Không tải được khách hàng');
             }
         });
+    }
+
+    onWalletCharged(): void {
+        this.showChargeWallet.set(false);
+        this.loadCustomer();
+
+        if (this.ordersLoaded()) {
+            this.loadOrders();
+        }
     }
 
     switchTab(tab: CustomerDetailTab): void {
