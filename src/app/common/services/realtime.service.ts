@@ -44,6 +44,10 @@ export class RealtimeService {
     /** Đơn của chính khách vừa đổi trạng thái (cửa hàng xác nhận thanh toán, huỷ, cập nhật giá). */
     readonly orderStatusChanged$ = this.orderStatusChangedSubject.asObservable();
 
+    private readonly orderPaidSubject = new Subject<OrderStatusChangedNotification>();
+    /** Đơn của cửa hàng vừa được tự xác nhận từ biến động số dư ngân hàng. */
+    readonly orderPaid$ = this.orderPaidSubject.asObservable();
+
     private customerGroupDeviceId: string | null | undefined = undefined;
 
     connect(): void {
@@ -83,6 +87,10 @@ export class RealtimeService {
 
         this.hubConnection.on('OrderStatusChanged', (payload: OrderStatusChangedNotification) => {
             this.orderStatusChangedSubject.next(payload);
+        });
+
+        this.hubConnection.on('OrderPaid', (payload: OrderStatusChangedNotification) => {
+            this.orderPaidSubject.next(payload);
         });
 
         this.hubConnection.onreconnected(() => {

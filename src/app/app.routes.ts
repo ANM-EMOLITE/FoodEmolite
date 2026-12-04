@@ -199,6 +199,13 @@ export const routes: Routes = [
         }
       },
       {
+        path: URL_ENDPOINT.AGENT_BANK_TRANSACTIONS,
+        loadComponent: () => import('./pages/page-agent/agent-bank-transactions/agent-bank-transactions').then(m => m.PageAgentBankTransactionsComponent),
+        data: {
+          title: 'Giao dịch ngân hàng'
+        }
+      },
+      {
         path: URL_ENDPOINT.AGENT_PAYMENT_VOUCHER_CREATE,
         loadComponent: () => import('./pages/page-agent/agent-payment-voucher-create/agent-payment-voucher-create').then(m => m.PageAgentPaymentVoucherCreateComponent),
         data: {
@@ -243,6 +250,11 @@ export const routes: Routes = [
             path: URL_ENDPOINT.AGENT_SETTINGS_PAYMENT,
             loadComponent: () => import('./pages/page-agent/agent-settings-payment/agent-settings-payment').then(m => m.PageAgentSettingsPaymentComponent),
             data: { title: 'Phương thức thanh toán' }
+          },
+          {
+            path: URL_ENDPOINT.AGENT_SETTINGS_SEPAY,
+            loadComponent: () => import('./pages/page-agent/agent-settings-sepay/agent-settings-sepay').then(m => m.PageAgentSettingsSePayComponent),
+            data: { title: 'Tự xác nhận chuyển khoản' }
           },
           {
             path: URL_ENDPOINT.AGENT_SETTINGS_ORDER_LINKS,

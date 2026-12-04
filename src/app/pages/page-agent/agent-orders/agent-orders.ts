@@ -245,6 +245,13 @@ export class PageAgentOrdersComponent {
                     this.loadOrders();
                 }
             });
+
+        this.realtimeService.orderPaid$
+            .pipe(takeUntilDestroyed())
+            .subscribe(notification => {
+                this.toastService.success(`Đơn ${notification.orderCode} đã nhận đủ tiền chuyển khoản`);
+                this.loadOrders();
+            });
     }
 
     rows(): TableRow[] {

@@ -84,6 +84,7 @@ export interface StorePaymentInfoResponse {
   accountNumber: string;
   accountHolderName: string;
   amount: number;
+  transferContent: string;
   vietQrUrl: string;
 }
 

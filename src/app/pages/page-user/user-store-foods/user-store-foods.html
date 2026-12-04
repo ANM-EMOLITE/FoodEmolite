@@ -1270,11 +1270,22 @@
                     </span>
                 </div>
 
+                <div class="flex items-center justify-between gap-3">
+                    <span class="flex items-center gap-1.5 text-sm text-white/40">
+                        <lucide-icon name="receipt-text" [size]="13"></lucide-icon>
+                        Nội dung
+                    </span>
+
+                    <span class="text-right font-mono text-sm font-semibold text-white">
+                        {{ qrData()?.transferContent }}
+                    </span>
+                </div>
+
             </div>
 
             <p class="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-sm text-white/70">
                 <span class="font-semibold text-amber-600">Lưu ý:</span>
-                Khi bạn đã chuyển xong, có thể đợi 2-3 phút để cửa hàng xác nhận. Không cần chờ tại đây.
+                Giữ nguyên số tiền và nội dung chuyển khoản. Chuyển xong có thể đợi 2-3 phút để xác nhận, không cần chờ tại đây.
             </p>
 
         </div>

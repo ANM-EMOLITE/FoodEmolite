@@ -27,6 +27,7 @@ export class PageAgentSettingsLayoutComponent {
             items: [
                 { label: 'Thông tin cửa hàng', path: 'store', icon: 'store' },
                 { label: 'Phương thức thanh toán', path: 'payment-methods', icon: 'wallet' },
+                { label: 'Tự xác nhận chuyển khoản', path: 'sepay', icon: 'circle-check' },
                 { label: 'Generate Link URL', path: 'order-links', icon: 'link' }
             ]
         }

@@ -1,0 +1,36 @@
+<div class="space-y-3">
+  <div>
+    <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
+      Giao Dịch Ngân Hàng
+    </h1>
+    <p class="mt-2 text-md leading-4 text-gray-500">
+      Biến động số dư từ SePay, giao dịch chưa khớp đơn cần bạn tự kiểm tra
+    </p>
+  </div>
+
+  @if (status(); as s) {
+  @if (!s.apiKey || !s.hasApiToken) {
+  <div class="flex items-center justify-between gap-3 rounded-lg bg-amber-500/10 px-4 py-3 text-sm text-amber-600">
+    <span>{{ !s.apiKey ? 'Cửa hàng chưa kết nối SePay nên chưa tự xác nhận chuyển khoản.' : 'Chưa có API Token, danh sách chỉ gồm giao dịch SePay đã báo về qua webhook.' }}</span>
+    <a [routerLink]="settingsLink" class="shrink-0 font-semibold underline">{{ !s.apiKey ? 'Kết nối SePay' : 'Thêm API Token' }}</a>
+  </div>
+  }
+  }
+
+  <app-filter [fields]="filterFields" [initialValues]="filter()" (filterChange)="onFilterChange($event)">
+  </app-filter>
+  <div></div>
+  <app-table [filterValue]="filter()" [columns]="columns" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
+    [totalRecords]="totalRecords()" [pageSize]="pageSize()" [loading]="loading()" emptyText="Chưa có giao dịch nào"
+    [rowActions]="rowActions" (actionClick)="onRowAction($event)" (pageChange)="onPageChange($event)"
+    (pageSizeChange)="onPageSizeChange($event)">
+  </app-table>
+</div>
+
+@if (handling(); as item) {
+<app-confirm-popup title="Đánh dấu đã xử lý"
+  [message]="'Giao dịch ' + formatCurrency(item.amount) + ' sẽ không còn nằm trong danh sách chưa khớp. Trạng thái đơn hàng không thay đổi.'"
+  confirmText="Đã xử lý" cancelText="Đóng" [isSubmitting]="isSubmitting()" (confirmed)="submitHandled()"
+  (cancelled)="handling.set(null)">
+</app-confirm-popup>
+}

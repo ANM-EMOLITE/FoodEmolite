@@ -1,0 +1,198 @@
+<div class="space-y-6">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Tự Xác Nhận Chuyển Khoản</h1>
+      <p class="mt-2 text-md leading-4 text-gray-500">Kết nối SePay để đơn tự chuyển sang đã thanh toán khi khách chuyển đúng nội dung và đúng số tiền</p>
+    </div>
+    @if (status()?.apiKey) {
+    <span class="flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold"
+      [class]="isConnected() ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-600'">
+      <span class="h-2 w-2 rounded-full" [class]="isConnected() ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'"></span>
+      {{ isConnected() ? 'Đã kết nối' : 'Chờ SePay gọi lần đầu' }}
+    </span>
+    }
+  </div>
+
+  @if (loading()) {
+  <p class="text-sm text-gray-500">Đang tải...</p>
+  } @else {
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+    <div class="flex flex-wrap items-center gap-4">
+      <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-500/10 text-sky-500">
+        <lucide-icon name="ticket-percent" [size]="22"></lucide-icon>
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="text-base font-semibold text-white">Gói SePay Free: 50 giao dịch mỗi tháng</p>
+        <p class="mt-0.5 text-sm text-gray-500">
+          Vượt mức khoảng 700đ mỗi giao dịch. Sau khi đăng ký, vào mục <b>Giới thiệu bạn bè</b> trên SePay để lấy link riêng:
+          mỗi người bạn giới thiệu đăng ký và liên kết ngân hàng, bạn được thêm 30 giao dịch miễn phí mỗi tháng.
+        </p>
+      </div>
+      @if (status()?.apiKey) {
+      <div class="text-right">
+        <p class="text-base font-semibold text-white">{{ status()!.monthlyTransactions }}</p>
+        <p class="text-xs text-gray-500">giao dịch báo về tháng này</p>
+      </div>
+      }
+    </div>
+  </div>
+
+  <ol class="space-y-4">
+    <li class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+      <div class="flex gap-4">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-600 text-sm font-semibold text-white">1</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-base font-semibold text-white">Đăng ký tài khoản SePay</p>
+          <p class="mt-1 text-sm text-gray-500">Chọn gói Free. Đã có tài khoản SePay thì bỏ qua bước này.</p>
+          <a [href]="referralUrl" target="_blank" rel="noopener"
+            class="mt-3 inline-flex items-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500">
+            Đăng ký SePay
+            <lucide-icon name="arrow-up-right" [size]="16"></lucide-icon>
+          </a>
+        </div>
+      </div>
+    </li>
+
+    <li class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+      <div class="flex gap-4">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-600 text-sm font-semibold text-white">2</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-base font-semibold text-white">Liên kết ngân hàng trên SePay</p>
+          <p class="mt-1 text-sm text-gray-500">
+            Liên kết đúng tài khoản đang nhận tiền ở <a [routerLink]="bankLink" class="text-violet-400 underline">Tài khoản ngân hàng</a>.
+            BIDV, OCB, MSB, KienLongBank chỉ báo giao dịch vào tài khoản ảo (VA): hãy nhập số VA vào ô số tài khoản của cửa hàng.
+            Vietcombank cá nhân chưa hỗ trợ.
+          </p>
+          <a href="https://my.sepay.vn/bankaccount" target="_blank" rel="noopener"
+            class="mt-3 inline-flex items-center gap-2 rounded-md border border-[#322a4a] px-4 py-2.5 text-sm font-medium text-gray-500 transition hover:bg-violet-500/10">
+            Mở trang ngân hàng SePay
+            <lucide-icon name="arrow-up-right" [size]="16"></lucide-icon>
+          </a>
+        </div>
+      </div>
+    </li>
+
+    <li class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+      <div class="flex gap-4">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-600 text-sm font-semibold text-white">3</span>
+        <div class="min-w-0 flex-1 space-y-3">
+          <div>
+            <p class="text-base font-semibold text-white">Thêm webhook trên SePay</p>
+            <p class="mt-1 text-sm text-gray-500">Bấm "Tạo khoá kết nối" để lấy API Key riêng của cửa hàng, rồi trên SePay vào <b>Tích hợp WebHooks → Thêm webhook</b> và điền lần lượt 3 tab như dưới.</p>
+          </div>
+
+          @if (!status()?.apiKey) {
+          <button type="button" (click)="generateKey()" [disabled]="isSubmitting()"
+            class="cursor-pointer rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
+            Tạo khoá kết nối
+          </button>
+          } @else {
+          <p class="text-sm font-semibold text-white">Tab Cơ bản</p>
+          <dl class="divide-y divide-[#322a4a] rounded-lg border border-[#322a4a] text-sm">
+            <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]"><dt class="text-gray-500">Kích hoạt webhook</dt><dd class="text-white">Bật</dd></div>
+            <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]"><dt class="text-gray-500">Tên webhook</dt><dd class="text-white">FoodEmolite</dd></div>
+            <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]">
+              <dt class="text-gray-500">URL nhận webhook</dt>
+              <dd class="flex items-center gap-2 text-white"><span class="min-w-0 break-all font-mono">{{ webhookUrl }}</span>
+                <button type="button" (click)="copy(webhookUrl, 'URL')" class="shrink-0 cursor-pointer text-violet-400 hover:text-violet-300" title="Sao chép"><lucide-icon name="copy" [size]="16"></lucide-icon></button>
+              </dd>
+            </div>
+            <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]"><dt class="text-gray-500">Loại giao dịch</dt><dd class="text-white">Tiền vào</dd></div>
+            <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]"><dt class="text-gray-500">Định dạng dữ liệu</dt><dd class="text-white">JSON</dd></div>
+            <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]"><dt class="text-gray-500">Tự động gửi lại khi lỗi</dt><dd class="text-white">Bật (giao dịch gửi lại không bị tính 2 lần)</dd></div>
+          </dl>
+          <p class="text-sm font-semibold text-white">Tab Tài khoản</p>
+          <dl class="divide-y divide-[#322a4a] rounded-lg border border-[#322a4a] text-sm">
+            <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]"><dt class="text-gray-500">Tài khoản ngân hàng</dt><dd class="text-white">Chọn tài khoản đã liên kết ở bước 2</dd></div>
+          </dl>
+          <p class="text-sm font-semibold text-white">Tab Bảo mật</p>
+          <dl class="divide-y divide-[#322a4a] rounded-lg border border-[#322a4a] text-sm">
+            <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]"><dt class="text-gray-500">Phương thức xác thực</dt><dd class="text-white">API Key (không chọn "Không xác thực")</dd></div>
+            <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]">
+              <dt class="text-gray-500">API Key</dt>
+              <dd class="flex items-center gap-2 text-white"><span class="min-w-0 break-all font-mono">{{ status()!.apiKey }}</span>
+                <button type="button" (click)="copy(status()!.apiKey!, 'API Key')" class="shrink-0 cursor-pointer text-violet-400 hover:text-violet-300" title="Sao chép"><lucide-icon name="copy" [size]="16"></lucide-icon></button>
+              </dd>
+            </div>
+          </dl>
+          <p class="text-sm text-gray-500">API Key giúp hệ thống biết giao dịch thuộc cửa hàng nào và chặn người ngoài gửi giả thông báo đã chuyển tiền. Webhook để "Không xác thực" sẽ bị từ chối.</p>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://my.sepay.vn/webhooks" target="_blank" rel="noopener"
+              class="inline-flex items-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500">
+              Mở trang Webhooks SePay
+              <lucide-icon name="arrow-up-right" [size]="16"></lucide-icon>
+            </a>
+            <button type="button" (click)="confirming.set('regenerate')" [disabled]="isSubmitting()"
+              class="cursor-pointer rounded-md border border-[#322a4a] px-4 py-2.5 text-sm font-medium text-gray-500 transition hover:bg-violet-500/10 disabled:opacity-50">Đổi khoá</button>
+            <button type="button" (click)="confirming.set('disconnect')" [disabled]="isSubmitting()"
+              class="cursor-pointer rounded-md border border-red-500/40 px-4 py-2.5 text-sm font-medium text-red-500 transition hover:bg-red-500/10 disabled:opacity-50">Ngắt kết nối</button>
+          </div>
+          }
+        </div>
+      </div>
+    </li>
+
+    <li class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+      <div class="flex gap-4">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-600 text-sm font-semibold text-white">4</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-base font-semibold text-white">Kiểm tra</p>
+          @if (isConnected()) {
+          <p class="mt-1 text-sm text-emerald-500">SePay đã gọi về lúc {{ status()!.lastReceivedAt | date: 'dd/MM/yyyy HH:mm' }}. Từ giờ đơn chuyển khoản đúng nội dung và số tiền sẽ tự xác nhận.</p>
+          } @else {
+          <p class="mt-1 text-sm text-gray-500">Chuyển thử một khoản nhỏ vào tài khoản đã liên kết rồi bấm Kiểm tra lại. Trạng thái đổi sang "Đã kết nối" khi SePay gọi về thành công.</p>
+          }
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" (click)="load()" [disabled]="!status()?.apiKey"
+              class="cursor-pointer rounded-md border border-[#322a4a] px-4 py-2.5 text-sm font-medium text-gray-500 transition hover:bg-violet-500/10 disabled:cursor-not-allowed disabled:opacity-50">Kiểm tra lại</button>
+            <a [routerLink]="transactionsLink"
+              class="rounded-md border border-[#322a4a] px-4 py-2.5 text-sm font-medium text-gray-500 transition hover:bg-violet-500/10">Xem giao dịch</a>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    @if (status()?.apiKey) {
+    <li class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+      <div class="flex gap-4">
+        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-500/30 text-sm font-semibold text-white">5</span>
+        <div class="min-w-0 flex-1">
+          <p class="text-base font-semibold text-white">Xem toàn bộ giao dịch (không bắt buộc)</p>
+          <p class="mt-1 text-sm text-gray-500">
+            Không cần bước này thì trang Giao dịch ngân hàng vẫn hiện các giao dịch SePay đã báo về qua webhook.
+            Muốn xem đủ mọi giao dịch (cả tiền ra, cả giao dịch webhook bị lỗi), trên SePay vào <b>Cấu hình công ty → API Access → Thêm API</b>,
+            chọn Hoạt động rồi dán API Token SePay cấp vào đây. API Token khác API Key ở bước 3: API Key do hệ thống tạo để SePay gửi về, API Token do SePay cấp để hệ thống đọc giao dịch.
+          </p>
+          @if (status()!.hasApiToken) {
+          <div class="mt-3 flex flex-wrap items-center gap-3">
+            <span class="text-sm text-emerald-500">Đã lưu API Token</span>
+            <button type="button" (click)="saveApiToken(true)" [disabled]="isSubmitting()"
+              class="cursor-pointer rounded-md border border-red-500/40 px-4 py-2.5 text-sm font-medium text-red-500 transition hover:bg-red-500/10 disabled:opacity-50">Gỡ token</button>
+          </div>
+          } @else {
+          <div class="mt-3 flex flex-wrap gap-2">
+            <input type="password" autocomplete="off" [ngModel]="apiToken()" (ngModelChange)="apiToken.set($event)" placeholder="API Token SePay"
+              class="h-[42px] min-w-0 flex-1 rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+            <button type="button" (click)="saveApiToken()" [disabled]="isSubmitting() || !apiToken().trim()"
+              class="cursor-pointer rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">Lưu</button>
+          </div>
+          }
+        </div>
+      </div>
+    </li>
+    }
+  </ol>
+  }
+</div>
+
+@if (confirming() === 'regenerate') {
+<app-confirm-popup title="Đổi khoá kết nối" message="Khoá cũ hết hiệu lực ngay. Bạn phải dán khoá mới vào webhook trên SePay, nếu không đơn sẽ không tự xác nhận."
+  confirmText="Đổi khoá" cancelText="Đóng" [isSubmitting]="isSubmitting()" (confirmed)="generateKey()" (cancelled)="confirming.set(null)">
+</app-confirm-popup>
+}
+
+@if (confirming() === 'disconnect') {
+<app-confirm-popup title="Ngắt kết nối SePay" message="Đơn chuyển khoản sẽ quay lại xác nhận thủ công. Nhớ xoá webhook trên SePay để không tốn lượt giao dịch."
+  confirmText="Ngắt kết nối" cancelText="Đóng" [isSubmitting]="isSubmitting()" (confirmed)="disconnect()" (cancelled)="confirming.set(null)">
+</app-confirm-popup>
+}

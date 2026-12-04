@@ -130,5 +130,12 @@ export const API_ENDPOINT = {
     BASE: 'payment-vouchers',
     SEARCH: 'payment-vouchers/search',
     CANCEL: (id: number) => `payment-vouchers/${id}/cancel`
+  },
+  SEPAY: {
+    STATUS: 'sepay/status',
+    KEY: 'sepay/key',
+    TOKEN: 'sepay/token',
+    TRANSACTIONS_SEARCH: 'sepay/transactions/search',
+    TRANSACTION_HANDLED: (id: number) => `sepay/transactions/${id}/handled`
   }
 } as const;
