@@ -5,13 +5,14 @@ import { ProfileService } from '../../../common/services/profile.service';
 import { StoreService } from '../../../common/services/store.service';
 import { ToastService } from '../../../common/services/toast.service';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
 
 @Component({
     selector: 'app-page-agent-settings-payment',
     imports: [LucideAngularModule, RouterLink],
     templateUrl: './agent-settings-payment.html'
 })
-export class PageAgentSettingsPaymentComponent {
+export class PageAgentSettingsPaymentComponent implements HasUnsavedChanges {
     private readonly profileService = inject(ProfileService);
     private readonly storeService = inject(StoreService);
     private readonly toastService = inject(ToastService);
@@ -31,7 +32,13 @@ export class PageAgentSettingsPaymentComponent {
 
     readonly isValid = computed(() => this.allowCash() || this.allowBankTransfer());
 
+    hasUnsavedChanges(): boolean {
+        return !this.loading() && this.isDirty();
+    }
+
     constructor() {
+        trackUnsavedChanges(() => this.hasUnsavedChanges());
+
         this.profileService.getMyProfile().subscribe({
             next: response => {
                 const store = response.data?.store;

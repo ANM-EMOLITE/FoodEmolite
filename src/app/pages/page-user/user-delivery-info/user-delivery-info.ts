@@ -8,6 +8,7 @@ import { DeliveryInfoService } from '../../../common/services/delivery-info.serv
 import { DeliveryAddressValue } from '../../../common/models/address.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { DEFAULT_AVATAR } from '../../../common/constants/mascot';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
 import { getFullDeliveryAddress } from '../../../common/utils/delivery-address';
 import {
     DeliveryAddressFormComponent,
@@ -32,7 +33,7 @@ interface ProfileForm {
     imports: [DeliveryAddressFormComponent, DropdownComponent, DatePickerComponent],
     templateUrl: './user-delivery-info.html'
 })
-export class PageUserDeliveryInfoComponent {
+export class PageUserDeliveryInfoComponent implements HasUnsavedChanges {
     private readonly router = inject(Router);
     private readonly authService = inject(AuthService);
     private readonly guestService = inject(GuestService);
@@ -60,7 +61,22 @@ export class PageUserDeliveryInfoComponent {
     readonly hasProfile = signal(false);
     readonly saving = signal(false);
 
+    private saved = false;
+    private snapshot = this.serializeState();
+
+    hasUnsavedChanges(): boolean {
+        return !this.saved && (
+            this.serializeState() !== this.snapshot ||
+            (this.isEditingName() && this.nameEdit().trim() !== this.guestName()));
+    }
+
+    private serializeState(): string {
+        return JSON.stringify([this.draft(), { ...this.profile(), avatarFile: !!this.profile().avatarFile }]);
+    }
+
     constructor() {
+        trackUnsavedChanges(() => this.hasUnsavedChanges());
+
         if (!this.isLoggedIn()) return;
 
         this.profileService.getMyProfile().subscribe({
@@ -84,6 +100,8 @@ export class PageUserDeliveryInfoComponent {
                 if (phone && !this.draft().phone) {
                     this.draft.update(v => ({ ...v, phone }));
                 }
+
+                this.snapshot = this.serializeState();
             }
         });
     }
@@ -147,6 +165,7 @@ export class PageUserDeliveryInfoComponent {
         if (!this.isLoggedIn()) {
             this.deliveryInfoService.save(this.draft());
             this.toastService.success('Đã lưu thông tin nhận hàng');
+            this.saved = true;
             this.back();
             return;
         }
@@ -186,6 +205,7 @@ export class PageUserDeliveryInfoComponent {
                 this.deliveryInfoService.save(draft);
                 this.profileService.profileChanged.next();
                 this.toastService.success('Đã lưu thông tin');
+                this.saved = true;
                 this.back();
             },
             error: () => {

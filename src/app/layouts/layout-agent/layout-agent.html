@@ -2,10 +2,10 @@
   <app-agent-sidebar></app-agent-sidebar>
 
   <div class="min-h-screen bg-[#0f0d1a] transition-[padding] duration-200"
-    [ngClass]="sidebarState.collapsed() ? 'pl-[72px]' : 'pl-60'">
+    [ngClass]="sidebarState.isMobile() ? '' : sidebarState.collapsed() ? 'pl-[72px]' : 'pl-60'">
     <app-agent-topbar></app-agent-topbar>
 
-    <main class="p-6">
+    <main class="p-4 md:p-6">
       <router-outlet></router-outlet>
     </main>
   </div>

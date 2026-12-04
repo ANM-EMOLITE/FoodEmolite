@@ -1,6 +1,7 @@
 export const URL_ENDPOINT = {
   LOGIN: 'login',
   REGISTER: 'register',
+  SUCCESS: 'success',
   /** Sau đăng nhập, trước khi vào trang chủ: hỏi đồng bộ dữ liệu khách vãng lai vào tài khoản. */
   SYNC_GUEST: 'sync-guest',
   ERROR_401: '401',
@@ -15,6 +16,8 @@ export const URL_ENDPOINT = {
   AGENT_DASHBOARD: 'dashboard',
   AGENT_PROFILE: 'profile',
   AGENT_FOODS: 'foods',
+  AGENT_FOOD_CREATE: 'foods/new',
+  AGENT_FOOD_EDIT: 'foods/:id/edit',
   AGENT_INVENTORY: 'inventory',
   AGENT_INVENTORY_STOCK: 'inventory-stock',
   AGENT_INVENTORY_RECEIPT_CREATE: 'inventory/receipts/new',

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -28,7 +28,7 @@ export class AgentSidebarComponent {
   readonly notificationsPath = URL_ENDPOINT.AGENT_NOTIFICATIONS;
 
   readonly sidebarState = inject(SidebarStateService);
-  readonly collapsed = this.sidebarState.collapsed;
+  readonly collapsed = computed(() => !this.sidebarState.isMobile() && this.sidebarState.collapsed());
 
   private readonly router = inject(Router);
 
@@ -46,7 +46,10 @@ export class AgentSidebarComponent {
     this.openActiveGroup();
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(() => this.openActiveGroup());
+      .subscribe(() => {
+        this.openActiveGroup();
+        this.sidebarState.mobileOpen.set(false);
+      });
   }
 
   onGroupClick(key: string): void {

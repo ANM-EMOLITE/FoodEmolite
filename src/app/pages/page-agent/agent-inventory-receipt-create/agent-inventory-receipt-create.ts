@@ -11,6 +11,7 @@ import { StoreFoodResponse } from '../../../common/models/store-food.model';
 import { SupplierResponse } from '../../../common/models/supplier.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { SearchSelectComponent, SearchSelectOption } from '../../../shared/component/search-select/search-select';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
 import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/confirm-popup';
 
 interface ReceiptLine {
@@ -24,7 +25,7 @@ interface ReceiptLine {
     imports: [FormsModule, LucideAngularModule, SearchSelectComponent, ConfirmPopupComponent],
     templateUrl: './agent-inventory-receipt-create.html'
 })
-export class PageAgentInventoryReceiptCreateComponent {
+export class PageAgentInventoryReceiptCreateComponent implements HasUnsavedChanges {
     private readonly inventoryService = inject(InventoryService);
     private readonly profileService = inject(ProfileService);
     private readonly storeFoodService = inject(StoreFoodService);
@@ -68,7 +69,15 @@ export class PageAgentInventoryReceiptCreateComponent {
 
     readonly isCostConfirmOpen = signal(false);
 
+    private saved = false;
+
+    hasUnsavedChanges(): boolean {
+        return !this.saved && (this.lines().length > 0 || !!this.supplierId() || !!this.note.trim());
+    }
+
     constructor() {
+        trackUnsavedChanges(() => this.hasUnsavedChanges());
+
         this.supplierService.search({ page: 1, pageSize: 1000, sortBy: 'supplierName', asc: true, searchParams: { isActive: true } }).subscribe({
             next: response => this.suppliers.set(response.items ?? [])
         });
@@ -176,6 +185,7 @@ export class PageAgentInventoryReceiptCreateComponent {
                 }
 
                 this.toastService.success(`Đã tạo phiếu nhập ${response.data}`);
+                this.saved = true;
                 this.back();
             },
             error: () => {

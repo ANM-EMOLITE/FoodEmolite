@@ -14,15 +14,13 @@ import {
     TableRow
 } from '../../../common/models/front-end/table/table-column.model';
 import {
-    CreateBulkStoreFoodRequest,
-    CreateStoreFoodRequest,
     StoreFoodResponse,
     UpdateStoreFoodRequest
 } from '../../../common/models/store-food.model';
 import { PromotionResponse } from '../../../common/models/promotion.model';
 import { getPromotionalPrice } from '../../../common/utils/promotion-pricing';
-import { PopUpAgentFoodAddComponent } from './pop-up-agent-food-add/pop-up-agent-food-add';
-import { PopUpAgentFoodDetailComponent } from './pop-up-agent-food-detail/pop-up-agent-food-detail';
+import { Router } from '@angular/router';
+import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { StoreFoodCategoryService } from '../../../common/services/store-food-category.service';
 import { exportStoreFoodsExcel } from '../../../common/utils/store-food-export';
 
@@ -36,9 +34,7 @@ interface StoreFoodFilter {
     selector: 'app-page-agent-foods',
     imports: [
         AppTableComponent,
-        FilterComponent,
-        PopUpAgentFoodAddComponent,
-        PopUpAgentFoodDetailComponent
+        FilterComponent
     ],
     templateUrl: './agent-foods.html'
 })
@@ -49,11 +45,11 @@ export class PageAgentFoodsComponent {
     private readonly categoryService = inject(StoreFoodCategoryService);
     private readonly realtimeService = inject(RealtimeService);
     private readonly promotionService = inject(PromotionService);
+    private readonly router = inject(Router);
 
     activePromotions = signal<PromotionResponse[]>([]);
 
     storeFoods = signal<StoreFoodResponse[]>([]);
-    selectedFood = signal<StoreFoodResponse | null>(null);
     selectedFoodIds = signal<number[]>([]);
     storeRefCode = signal<string | null>(null);
 
@@ -62,14 +58,8 @@ export class PageAgentFoodsComponent {
     totalPages = signal(1);
     totalRecords = signal(0);
     loading = signal(false);
-    isSubmitting = signal(false);
-    isDetailLoading = signal(false);
     isExporting = signal(false);
     isExportMenuOpen = signal(false);
-
-    isAddOpen = signal(false);
-    isDetailOpen = signal(false);
-    isDetailRendered = signal(false);
 
     sortBy = signal('');
     asc = signal(false);
@@ -366,58 +356,8 @@ export class PageAgentFoodsComponent {
         });
     }
 
-    openCreateModal(): void {
-        this.isAddOpen.set(true);
-    }
-
-    closeCreateModal(): void {
-        this.isAddOpen.set(false);
-    }
-
-    createFood(request: CreateStoreFoodRequest): void {
-        this.isSubmitting.set(true);
-
-        this.storeFoodService.create(request).subscribe({
-            next: response => {
-                this.isSubmitting.set(false);
-
-                if (!response.isSuccess) {
-                    this.toastService.error(response.message);
-                    return;
-                }
-
-                this.toastService.success(response.message);
-                this.closeCreateModal();
-                this.loadStoreFoods();
-            },
-            error: () => {
-                this.isSubmitting.set(false);
-                this.toastService.error('Thêm món ăn thất bại');
-            }
-        });
-    }
-
-    createBulkFoods(request: CreateBulkStoreFoodRequest): void {
-        this.isSubmitting.set(true);
-
-        this.storeFoodService.createBulk(request).subscribe({
-            next: response => {
-                this.isSubmitting.set(false);
-
-                if (!response.isSuccess) {
-                    this.toastService.error(response.message);
-                    return;
-                }
-
-                this.toastService.success(response.message);
-                this.closeCreateModal();
-                this.loadStoreFoods();
-            },
-            error: () => {
-                this.isSubmitting.set(false);
-                this.toastService.error('Thêm món ăn thất bại');
-            }
-        });
+    openCreate(): void {
+        this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_FOODS, 'new']);
     }
 
     toggleExportMenu(event: Event): void {
@@ -567,37 +507,7 @@ export class PageAgentFoodsComponent {
     }
 
     openDetail(row: TableRow): void {
-        const id = Number(row['id']);
-
-        this.isDetailLoading.set(true);
-
-        this.storeFoodService.getDetail(id).subscribe({
-            next: response => {
-                this.isDetailLoading.set(false);
-
-                if (!response.isSuccess || !response.data) {
-                    this.toastService.error(response.message);
-                    return;
-                }
-
-                this.selectedFood.set(response.data);
-                this.isDetailRendered.set(true);
-                this.isDetailOpen.set(true);
-            },
-            error: () => {
-                this.isDetailLoading.set(false);
-                this.toastService.error('Không lấy được chi tiết món ăn');
-            }
-        });
-    }
-
-    closeDetail(): void {
-        this.isDetailOpen.set(false);
-
-        setTimeout(() => {
-            this.isDetailRendered.set(false);
-            this.selectedFood.set(null);
-        }, 200);
+        this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_FOODS, Number(row['id']), 'edit']);
     }
 
     onToggleAvailable(event: { row: TableRow; value: boolean }): void {
@@ -652,56 +562,6 @@ export class PageAgentFoodsComponent {
                     list.map(f => f.id === id ? { ...f, isAvailable: previousValue } : f)
                 );
                 this.toastService.error('Cập nhật trạng thái thất bại');
-            }
-        });
-    }
-
-    updateFood(request: UpdateStoreFoodRequest): void {
-        const food = this.selectedFood();
-
-        if (!food) return;
-
-        this.isSubmitting.set(true);
-
-        this.storeFoodService.update(food.id, request).subscribe({
-            next: response => {
-                this.isSubmitting.set(false);
-
-                if (!response.isSuccess) {
-                    this.toastService.error(response.message);
-                    return;
-                }
-
-                this.toastService.success(response.message);
-                this.closeDetail();
-                this.loadStoreFoods();
-            },
-            error: () => {
-                this.isSubmitting.set(false);
-                this.toastService.error('Cập nhật món ăn thất bại');
-            }
-        });
-    }
-
-    deleteFood(id: number): void {
-        this.isSubmitting.set(true);
-
-        this.storeFoodService.delete(id).subscribe({
-            next: response => {
-                this.isSubmitting.set(false);
-
-                if (!response.isSuccess) {
-                    this.toastService.error(response.message);
-                    return;
-                }
-
-                this.toastService.success(response.message);
-                this.closeDetail();
-                this.loadStoreFoods();
-            },
-            error: () => {
-                this.isSubmitting.set(false);
-                this.toastService.error('Xóa món ăn thất bại');
             }
         });
     }

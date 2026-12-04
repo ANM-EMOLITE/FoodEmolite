@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../common/services/auth.service';
 import { ToastService } from '../../../common/services/toast.service';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
 
 type SettingsTab = 'password';
 
@@ -18,7 +19,7 @@ interface ChangePasswordForm {
     imports: [FormsModule],
     templateUrl: './agent-settings.html'
 })
-export class PageAgentSettingsComponent {
+export class PageAgentSettingsComponent implements HasUnsavedChanges {
     private readonly authService = inject(AuthService);
     private readonly toastService = inject(ToastService);
     private readonly router = inject(Router);
@@ -31,6 +32,17 @@ export class PageAgentSettingsComponent {
         newPassword: '',
         confirmNewPassword: ''
     });
+
+    private saved = false;
+
+    constructor() {
+        trackUnsavedChanges(() => this.hasUnsavedChanges());
+    }
+
+    hasUnsavedChanges(): boolean {
+        const form = this.passwordForm();
+        return !this.saved && !!(form.oldPassword || form.newPassword || form.confirmNewPassword);
+    }
 
     setTab(tab: SettingsTab): void {
         this.activeTab.set(tab);
@@ -64,6 +76,7 @@ export class PageAgentSettingsComponent {
 
                 // Mật khẩu đổi rồi nhưng token cũ (JWT không có blacklist phía BE) vẫn còn hiệu lực tới khi hết hạn —
                 // ép đăng xuất ngay để không có phiên nào còn dùng mật khẩu cũ.
+                this.saved = true;
                 this.authService.logout();
                 this.router.navigateByUrl(URL_ENDPOINT.LOGIN);
             },

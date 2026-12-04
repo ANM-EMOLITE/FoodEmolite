@@ -10,6 +10,7 @@ import { StoreFoodService } from '../../../../common/services/store-food.service
 import { DatePickerComponent } from '../../../../shared/component/date-picker/date-picker';
 import { CheckboxComponent } from '../../../../shared/component/checkbox/checkbox';
 import { URL_ENDPOINT } from '../../../../common/constants/url-endpoint';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../../common/guard/unsaved-changes.guard';
 import {
     CreatePromotionRequest,
     PromotionConditionType,
@@ -88,7 +89,7 @@ const defaultItemValue =(): ItemValue => ({
     imports: [NgTemplateOutlet, FormsModule, DatePickerComponent, CheckboxComponent],
     templateUrl: './agent-promotion-form.html'
 })
-export class PageAgentPromotionFormComponent {
+export class PageAgentPromotionFormComponent implements HasUnsavedChanges {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly toastService = inject(ToastService);
@@ -161,7 +162,20 @@ export class PageAgentPromotionFormComponent {
         return !this.allFilteredSelected() && this.filteredFoods().some(food => selected.has(food.id));
     });
 
+    private snapshot = '';
+    private saved = false;
+
+    hasUnsavedChanges(): boolean {
+        return !this.saved && !!this.snapshot && this.serializeState() !== this.snapshot;
+    }
+
+    private serializeState(): string {
+        return JSON.stringify([this.form(), this.selectedIds(), [...this.itemValues()], this.syncValues(), this.sharedValue()]);
+    }
+
     constructor() {
+        trackUnsavedChanges(() => this.hasUnsavedChanges());
+
         const idParam = this.route.snapshot.paramMap.get('id');
         const id = idParam ? Number(idParam) : null;
 
@@ -210,6 +224,7 @@ export class PageAgentPromotionFormComponent {
                             this.fillFromPromotion(promotion.data);
                         }
 
+                        this.snapshot = this.serializeState();
                         this.loading.set(false);
                     },
                     error: () => {
@@ -533,6 +548,7 @@ export class PageAgentPromotionFormComponent {
                 }
 
                 this.toastService.success(response.message);
+                this.saved = true;
                 this.goBack();
             },
             error: () => {

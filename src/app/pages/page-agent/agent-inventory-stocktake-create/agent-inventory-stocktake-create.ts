@@ -9,6 +9,7 @@ import { ToastService } from '../../../common/services/toast.service';
 import { StoreFoodResponse } from '../../../common/models/store-food.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { normalizeVnText } from '../../../common/utils/vn-text';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
 
 interface StocktakeLine {
     food: StoreFoodResponse;
@@ -21,7 +22,7 @@ interface StocktakeLine {
     imports: [FormsModule, LucideAngularModule],
     templateUrl: './agent-inventory-stocktake-create.html'
 })
-export class PageAgentInventoryStocktakeCreateComponent {
+export class PageAgentInventoryStocktakeCreateComponent implements HasUnsavedChanges {
     private readonly inventoryService = inject(InventoryService);
     private readonly profileService = inject(ProfileService);
     private readonly storeFoodService = inject(StoreFoodService);
@@ -55,7 +56,15 @@ export class PageAgentInventoryStocktakeCreateComponent {
         this.lines().length > 0 &&
         this.lines().every(line => Number.isInteger(Number(line.actualQuantity)) && Number(line.actualQuantity) >= 0));
 
+    private saved = false;
+
+    hasUnsavedChanges(): boolean {
+        return !this.saved && (this.changedLines().length > 0 || !!this.note.trim() || this.lines().some(line => !!line.note.trim()));
+    }
+
     constructor() {
+        trackUnsavedChanges(() => this.hasUnsavedChanges());
+
         this.profileService.getMyProfile().subscribe(profile => {
             const refCode = profile.data?.store?.refCode;
 
@@ -122,6 +131,7 @@ export class PageAgentInventoryStocktakeCreateComponent {
                 }
 
                 this.toastService.success(`Đã hoàn tất kiểm kho ${response.data}`);
+                this.saved = true;
                 this.back();
             },
             error: () => {

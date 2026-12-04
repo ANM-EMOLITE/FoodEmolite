@@ -27,6 +27,9 @@ import { ORDER_SOURCE_OPTIONS, ORDER_SOURCE_TEXT, OrderSource, OrderStatus } fro
 import { getFullDeliveryAddress } from '../../../common/utils/delivery-address';
 import { PopUpCancelOrderComponent } from './pop-up-cancel-order/pop-up-cancel-order';
 
+const toDateValue = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
 interface OrderFilter {
     status: string;
     orderSource: string;
@@ -87,8 +90,8 @@ export class PageAgentOrdersComponent {
         orderSource: '',
         promotionType: '',
         promotionKeyword: '',
-        fromDate: '',
-        toDate: '',
+        fromDate: toDateValue(new Date(Date.now() - 6 * 86400000)),
+        toDate: toDateValue(new Date()),
         keyword: ''
     });
 
@@ -173,15 +176,10 @@ export class PageAgentOrdersComponent {
         },
         {
             key: 'fromDate',
-            label: 'Từ ngày',
-            type: 'date',
-            placeholder: 'Từ ngày'
-        },
-        {
-            key: 'toDate',
-            label: 'Đến ngày',
-            type: 'date',
-            placeholder: 'Đến ngày'
+            toKey: 'toDate',
+            label: 'Thời gian',
+            type: 'dateRange',
+            placeholder: 'Tất cả thời gian'
         },
         {
             key: 'status',
@@ -227,7 +225,7 @@ export class PageAgentOrdersComponent {
 
         const keyword = this.route.snapshot.queryParamMap.get('keyword');
         if (keyword) {
-            this.filter.update(f => ({ ...f, keyword }));
+            this.filter.update(f => ({ ...f, keyword, fromDate: '', toDate: '' }));
         }
 
         this.loadMyStore();

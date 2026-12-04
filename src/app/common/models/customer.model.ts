@@ -10,6 +10,7 @@ export interface CustomerListItem {
     totalOrders: number;
     totalSpent: number;
     lastOrderAt: string | null;
+    walletBalance: number;
     storeRefCode: string;
     storeName: string;
 }

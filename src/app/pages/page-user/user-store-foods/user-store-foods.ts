@@ -3,13 +3,17 @@ import { LucideAngularModule } from 'lucide-angular';
 import { DecimalPipe } from '@angular/common';
 import {
     Component,
+    ElementRef,
+    HostListener,
     OnDestroy,
+    ViewChild,
     computed,
     effect,
     inject,
     signal
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { debounceTime, distinctUntilChanged, map, skip } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StoreFoodService } from '../../../common/services/store-food.service';
 import { StoreService } from '../../../common/services/store.service';
@@ -86,7 +90,18 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     private readonly guestService = inject(GuestService)
     private readonly promotionService = inject(PromotionService);
     private readonly realtimeService = inject(RealtimeService);
-    private readonly posSearchService = inject(PosSearchService);
+    readonly posSearchService = inject(PosSearchService);
+
+    @ViewChild('foodSearchInput') foodSearchInput?: ElementRef<HTMLInputElement>;
+
+    @HostListener('document:keydown', ['$event'])
+    focusFoodSearch(event: KeyboardEvent): void {
+        if (!this.foodSearchInput || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+
+        event.preventDefault();
+        this.foodSearchInput.nativeElement.focus();
+        this.foodSearchInput.nativeElement.select();
+    }
     readonly deliveryInfoService = inject(DeliveryInfoService);
     private readonly cartStateService = inject(CartStateService);
     private readonly orderLinkService = inject(OrderLinkService);
@@ -114,7 +129,6 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     categories = signal<StoreFoodCategoryResponse[]>([]);
     selectedCategoryId = signal<number | null>(null);
     isQrPopupOpen = signal(false);
-    paidOrderCode = signal<string | null>(null);
     qrData = signal<any>(null);
     storeRefCode = signal('');
     isFromDirectLink = signal(false);
@@ -123,14 +137,10 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     foods = signal<StoreFoodResponse[]>([]);
     cart = signal<CartItem[]>([]);
 
-    /** Danh sách món để hiển thị — lọc theo ô tìm kiếm của POS (nếu có), món hết hàng bị đẩy xuống cuối, không đổi thứ tự trong `foods()` gốc. */
-    sortedFoods = computed(() => {
-        const keyword = this.posSearchService.keyword().trim().toLowerCase();
-
-        return this.foods()
-            .filter(food => !keyword || food.foodName.toLowerCase().includes(keyword))
-            .sort((a, b) => (a.quantity === 0 ? 1 : 0) - (b.quantity === 0 ? 1 : 0));
-    });
+    /** Danh sách món để hiển thị — món hết hàng bị đẩy xuống cuối, không đổi thứ tự trong `foods()` gốc. */
+    sortedFoods = computed(() =>
+        [...this.foods()].sort((a, b) => (a.quantity === 0 ? 1 : 0) - (b.quantity === 0 ? 1 : 0))
+    );
 
     /** Danh sách giỏ hàng để hiển thị — món đã hết hàng bị đẩy xuống cuối, không đổi thứ tự trong `cart()` gốc. */
     sortedCart = computed(() =>
@@ -351,6 +361,10 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
 
         this.realtimeService.connect();
         this.realtimeService.joinCustomerGroup(this.isLoggedIn() ? null : this.guestService.guestToken());
+
+        toObservable(this.posSearchService.keyword)
+            .pipe(map(k => k.trim()), distinctUntilChanged(), skip(1), debounceTime(300), takeUntilDestroyed())
+            .subscribe(() => this.loadFoods());
 
         this.realtimeService.orderStatusChanged$
             .pipe(takeUntilDestroyed())
@@ -679,6 +693,10 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         this.hidePaymentHint();
         this.stopPaymentPolling();
         this.realtimeService.disconnect();
+
+        if (this.isDeliveryOrder) {
+            this.posSearchService.keyword.set('');
+        }
     }
 
     loadCategories(): void {
@@ -698,7 +716,10 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
             });
     }
 
+    private foodsRequestId = 0;
+
     loadFoods(): void {
+        const requestId = ++this.foodsRequestId;
         this.loading.set(true);
 
         this.storeFoodService
@@ -706,10 +727,15 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
                 this.storeRefCode(),
                 this.selectedCategoryId(),
                 1,
-                100
+                100,
+                null,
+                false,
+                null,
+                this.posSearchService.keyword().trim() || null
             )
             .subscribe({
                 next: response => {
+                    if (requestId !== this.foodsRequestId) return;
                     this.loading.set(false);
 
                     this.foods.set(
@@ -1203,7 +1229,6 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
 
     private startPaymentPolling(orderCode: string) {
         this.qrOrderCode = orderCode;
-        this.paidOrderCode.set(null);
         this.stopPaymentPolling();
 
         this.paymentInterval = setInterval(() => {
@@ -1233,12 +1258,15 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         this.qrOrderCode = null;
         this.stopPaymentPolling();
 
+        this.isQrPopupOpen.set(false);
+
         if (status === OrderStatus.Paid) {
-            this.paidOrderCode.set(orderCode);
+            this.toastService.success('Thanh toán thành công');
+            this.router.navigate(['/', URL_ENDPOINT.SUCCESS], {
+                queryParams: { orderCode, amount: this.qrData()?.amount ?? null }
+            });
             return;
         }
-
-        this.isQrPopupOpen.set(false);
 
         if (status === OrderStatus.Cancelled || status === OrderStatus.Refunded) {
             this.toastService.error('Đơn hàng đã bị hủy');

@@ -9,6 +9,7 @@ import { ToastService } from '../../../common/services/toast.service';
 import { CustomerListItem, CustomerRecentOrder } from '../../../common/models/customer.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { SearchSelectComponent, SearchSelectOption } from '../../../shared/component/search-select/search-select';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
 
 const MAX_AMOUNT = 50_000_000;
 
@@ -17,7 +18,7 @@ const MAX_AMOUNT = 50_000_000;
     imports: [FormsModule, LucideAngularModule, SearchSelectComponent],
     templateUrl: './agent-payment-voucher-create.html'
 })
-export class PageAgentPaymentVoucherCreateComponent {
+export class PageAgentPaymentVoucherCreateComponent implements HasUnsavedChanges {
     private readonly customerService = inject(CustomerService);
     private readonly storeFinanceService = inject(StoreFinanceService);
     private readonly toastService = inject(ToastService);
@@ -40,24 +41,39 @@ export class PageAgentPaymentVoucherCreateComponent {
 
     readonly customerOptions = computed<SearchSelectOption[]>(() => this.customers().map(x => ({
         value: this.keyOf(x.refCode, x.isGuest),
-        label: [
-            x.customerName,
-            x.phoneNumber,
-            x.isGuest ? 'Vãng lai' : 'Thành viên',
+        label: x.customerName,
+        hint: x.phoneNumber,
+        details: [x.isGuest ? 'Vãng lai' : 'Thành viên'],
+        aside: [
             `${x.totalOrders} đơn`,
-            x.lastOrderAt ? `mua gần nhất ${formatDate(x.lastOrderAt, 'dd/MM/yyyy HH:mm', 'en-US')}` : null
-        ].filter(Boolean).join(' · ')
+            ...(x.lastOrderAt ? [`Mua gần nhất ${formatDate(x.lastOrderAt, 'dd/MM/yyyy HH:mm', 'en-US')}`] : [])
+        ]
     })));
 
     readonly orderOptions = computed<SearchSelectOption[]>(() => [
         { value: '', label: 'Không chọn đơn' },
-        ...this.orders().map(x => ({ value: String(x.id), label: `${x.orderCode} · ${this.formatCurrency(x.totalAmount)}` }))
+        ...this.orders().map(x => ({ value: String(x.id), label: x.orderCode, aside: [this.formatCurrency(x.totalAmount)] }))
     ]);
+
+    private saved = false;
+    private readonly presetCustomerKey = this.route.snapshot.queryParamMap.get('customer')
+        ? this.keyOf(this.route.snapshot.queryParamMap.get('customer')!, this.route.snapshot.queryParamMap.get('guest') === 'true')
+        : null;
+
+    hasUnsavedChanges(): boolean {
+        return !this.saved && (
+            this.amount() > 0 ||
+            !!this.orderId() ||
+            this.reason() !== 'Tiền thừa của khách' ||
+            (!!this.customerKey() && this.customerKey() !== this.presetCustomerKey));
+    }
 
     readonly isValid = computed(() =>
         !!this.customer() && this.amount() > 0 && this.amount() <= MAX_AMOUNT && !!this.reason().trim());
 
     constructor() {
+        trackUnsavedChanges(() => this.hasUnsavedChanges());
+
         this.customerService.searchAgentCustomers({ page: 1, pageSize: 1000, sortBy: 'lastOrderAt', asc: false, searchParams: {} }).subscribe({
             next: response => {
                 this.loadingCustomers.set(false);
@@ -134,6 +150,7 @@ export class PageAgentPaymentVoucherCreateComponent {
                 }
 
                 this.toastService.success(response.message || 'Đã tạo phiếu chi');
+                this.saved = true;
                 this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_PAYMENT_VOUCHERS]);
             },
             error: () => {

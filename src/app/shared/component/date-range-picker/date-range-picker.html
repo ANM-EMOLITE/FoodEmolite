@@ -1,19 +1,23 @@
-<div class="relative inline-block">
+<div class="relative inline-block max-sm:block">
   <button type="button" (click)="toggle()"
-    class="flex h-[42px] cursor-pointer items-center gap-3 rounded-lg border bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60"
+    class="flex h-[42px] cursor-pointer items-center gap-3 rounded-lg border max-sm:w-full bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60"
     [ngClass]="isOpen ? 'border-violet-500' : 'border-[#322a4a]'">
+    @if (placeholder && !from && !to && !draftFrom) {
+    <span class="text-gray-500">{{ placeholder }}</span>
+    } @else {
     <span [class.text-violet-300]="isOpen && !draftTo">{{ display(isOpen && draftFrom ? draftFrom : from) }}</span>
     <lucide-icon name="arrow-right" [size]="14" class="text-gray-500"></lucide-icon>
     <span>{{ display(isOpen && draftFrom ? draftTo : to) }}</span>
-    <lucide-icon name="calendar" [size]="16" class="ml-2 text-violet-300"></lucide-icon>
+    }
+    <lucide-icon name="calendar" [size]="16" class="ml-auto pl-2 text-violet-300"></lucide-icon>
   </button>
 
   @if (isOpen) {
-  <div class="absolute left-0 top-full z-50 mt-2 flex rounded-xl border border-[#322a4a] bg-[#171322] shadow-2xl">
-    <div class="flex w-40 shrink-0 flex-col gap-0.5 border-r border-[#322a4a] p-2">
+  <div class="absolute left-0 top-full z-50 mt-2 flex rounded-xl border border-[#322a4a] bg-[#171322] shadow-2xl max-md:flex-col max-sm:fixed max-sm:inset-x-3 max-sm:top-20">
+    <div class="flex w-40 shrink-0 flex-col gap-0.5 border-r border-[#322a4a] p-2 max-md:w-auto max-md:flex-row max-md:flex-wrap max-md:border-r-0 max-md:border-b">
       @for (preset of presets; track preset.key) {
       <button type="button" (click)="selectPreset(preset)"
-        class="cursor-pointer rounded-lg px-3 py-2.5 text-left text-sm transition hover:bg-violet-500/10 hover:text-violet-300"
+        class="cursor-pointer rounded-lg px-3 py-2.5 text-left text-sm transition max-md:py-1.5 hover:bg-violet-500/10 hover:text-violet-300"
         [class.bg-violet-500/15]="isActivePreset(preset)"
         [class.text-violet-300]="isActivePreset(preset)" [class.font-semibold]="isActivePreset(preset)"
         [class.text-gray-200]="!isActivePreset(preset)">
@@ -24,7 +28,7 @@
 
     <div class="flex">
       @for (cal of [{ m: calendarMonth, y: calendarYear, first: true }, { m: secondMonth, y: secondYear, first: false }]; track $index) {
-      <div class="w-[300px] p-3" [class.hidden]="!cal.first" [class.md:block]="!cal.first">
+      <div class="w-[300px] p-3 max-sm:w-full" [class.hidden]="!cal.first" [class.md:block]="!cal.first">
         <div class="mb-2 flex h-8 items-center justify-between border-b border-[#322a4a] pb-2">
           <div class="flex w-14 gap-1">
             @if (cal.first) {

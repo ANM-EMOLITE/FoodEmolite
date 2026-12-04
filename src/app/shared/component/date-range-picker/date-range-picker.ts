@@ -33,6 +33,7 @@ export class DateRangePickerComponent {
 
     @Input() from = '';
     @Input() to = '';
+    @Input() placeholder = '';
 
     @Output() rangeChange = new EventEmitter<DateRangeValue>();
 

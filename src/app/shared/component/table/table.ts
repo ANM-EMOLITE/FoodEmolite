@@ -30,6 +30,10 @@ export class AppTableComponent {
   readonly stickyActionCellClass = 'table-sticky-action';
 
   @Input() columns: TableColumn[] = [];
+
+  get minTableWidth(): string {
+    return `${this.columns.reduce((sum, column) => sum + (parseInt(column.width ?? '', 10) || 150), 0)}px`;
+  }
   @Input() rows: TableRow[] = [];
   @Input() currentPage = 1;
   @Input() totalPages = 1;

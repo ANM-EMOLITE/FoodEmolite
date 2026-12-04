@@ -1,4 +1,4 @@
-<header class="app-header sticky top-0 z-30 bg-[#0f0d1a] backdrop-blur-xl border-b border-white/5">
+<header class="app-header sticky top-0 z-30 bg-[#0f0d1a] backdrop-blur-xl sm:border-b sm:border-white/5">
   <div class="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
     <button type="button" class="brand-mark flex shrink-0 items-center gap-3 text-left cursor-pointer">
 
@@ -10,7 +10,7 @@
       </div>
     </button>
 
-    <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+    <div class="hidden shrink-0 items-center gap-3 sm:flex">
       <!-- Avatar + tên → Thông tin nhận hàng (tên, SĐT, địa chỉ); chấm cam khi chưa nhập -->
       <button type="button" (click)="goDeliveryInfo()" title="Thông tin nhận hàng" [class.order-2]="authService.isLoggedIn()"
         class="flex h-10 cursor-pointer items-center gap-2 rounded-full border border-violet-500/20 bg-white/5 pl-1 pr-1 transition hover:border-violet-500/40 hover:bg-violet-500/10 sm:pr-4">
@@ -80,6 +80,14 @@
       </div>
       }
     </div>
+
+    <button id="user-menu-btn" type="button" (click)="menuOpen.set(true)" aria-label="Menu"
+      class="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-violet-500/30 bg-white/5 text-violet-300 transition hover:bg-violet-500/10 sm:hidden">
+      <lucide-icon name="menu" [size]="20"></lucide-icon>
+      @if (!deliveryInfoService.hasInfo()) {
+      <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-orange-500"></span>
+      }
+    </button>
   </div>
 
   <!-- <div class="border-t border-gray-100 px-4 pb-3 sm:hidden">
@@ -96,3 +104,62 @@
   </div> -->
 </header>
 
+<div class="fixed inset-0 z-50 transition-[visibility] duration-300 sm:hidden" [class.invisible]="!menuOpen()" [class.pointer-events-none]="!menuOpen()" [attr.aria-hidden]="!menuOpen()">
+  <div (click)="menuOpen.set(false)" class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300"
+    [class.opacity-0]="!menuOpen()" [class.opacity-100]="menuOpen()"></div>
+
+  <aside class="absolute right-0 top-0 flex h-full w-72 max-w-[85vw] flex-col bg-[#1a1035] transition-all duration-300 ease-out"
+    [class.translate-x-full]="!menuOpen()" [class.translate-x-0]="menuOpen()" [class.shadow-2xl]="menuOpen()">
+    <div class="flex h-16 items-center justify-between border-b border-white/5 px-4">
+      <img src="logo.webp" alt="Food Emolite" class="h-11 w-11 rounded-xl object-cover" />
+      <button type="button" (click)="menuOpen.set(false)" aria-label="Đóng menu"
+        class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-violet-500/30 bg-white/5 text-violet-300 transition hover:bg-violet-500/10">
+        <lucide-icon name="x" [size]="20"></lucide-icon>
+      </button>
+    </div>
+
+    <button type="button" (click)="goDeliveryInfo()"
+      class="mx-3 mt-4 flex cursor-pointer items-center gap-3 rounded-2xl border border-violet-500/20 bg-white/5 px-3 py-3 text-left transition hover:bg-violet-500/10">
+      <span class="relative shrink-0">
+        <img [src]="(authService.isLoggedIn() ? profileAvatar() : '') || defaultAvatar" alt="" class="h-11 w-11 rounded-full object-cover" />
+        @if (!deliveryInfoService.hasInfo()) {
+        <span class="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-orange-500"></span>
+        }
+      </span>
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-base font-semibold text-white">{{ authService.isLoggedIn() ? displayName : (guestDisplayName || 'Khách') }}</span>
+        <span class="block text-xs text-white/50">{{ deliveryInfoService.hasInfo() ? 'Thông tin nhận hàng' : 'Chưa nhập thông tin nhận hàng' }}</span>
+      </span>
+      <lucide-icon name="chevron-right" [size]="18" class="shrink-0 text-white/40"></lucide-icon>
+    </button>
+
+    <nav class="mt-4 flex-1 space-y-1 px-3">
+      <button type="button" (click)="goHistory()"
+        class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-white transition hover:bg-violet-500/10">
+        <lucide-icon name="history" [size]="20" class="text-violet-400"></lucide-icon>
+        Lịch sử đơn hàng
+      </button>
+      <button type="button" (click)="goWallet()"
+        class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-white transition hover:bg-violet-500/10">
+        <lucide-icon name="wallet" [size]="20" class="text-violet-400"></lucide-icon>
+        Ví cá nhân
+      </button>
+    </nav>
+
+    <div class="border-t border-white/5 p-3">
+      @if (authService.isLoggedIn()) {
+      <button type="button" (click)="logout()"
+        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-red-500/30 px-3 py-3 text-sm font-semibold text-red-500 transition hover:bg-red-500/10">
+        <lucide-icon name="log-out" [size]="18"></lucide-icon>
+        Đăng xuất
+      </button>
+      } @else {
+      <button type="button" (click)="goLogin()"
+        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-violet-600 px-3 py-3 text-sm font-semibold text-white transition hover:bg-violet-500">
+        <lucide-icon name="log-in" [size]="18"></lucide-icon>
+        Đăng nhập
+      </button>
+      }
+    </div>
+  </aside>
+</div>

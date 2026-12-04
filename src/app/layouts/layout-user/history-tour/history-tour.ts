@@ -9,7 +9,7 @@ interface SpotRect {
     height: number;
 }
 
-const TARGET_ID = 'user-history-btn';
+const TARGET_IDS = ['user-history-btn', 'user-menu-btn'];
 const SHOW_DELAY = 500;
 const PADDING = 6;
 const CARD_WIDTH = 300;
@@ -82,8 +82,7 @@ export class HistoryTourComponent implements OnDestroy {
     }
 
     private measure(): void {
-        const el = document.getElementById(TARGET_ID);
-        const rect = el?.getBoundingClientRect();
+        const rect = TARGET_IDS.map(id => document.getElementById(id)?.getBoundingClientRect()).find(x => x && x.width > 0);
 
         if (!rect || rect.width === 0) {
             this.spot.set(null);

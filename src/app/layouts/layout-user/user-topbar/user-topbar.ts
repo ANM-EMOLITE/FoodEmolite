@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, HostListener, inject, signal } from '@angular/core';
+import { NavigationStart, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../../common/services/auth.service';
@@ -25,6 +26,7 @@ export class UserTopbarComponent {
   private readonly guestSyncService = inject(GuestSyncService);
   readonly deliveryInfoService = inject(DeliveryInfoService);
 
+  menuOpen = signal(false);
   profileName = signal('');
   profileAvatar = signal('');
   guestName = signal('');
@@ -37,9 +39,18 @@ export class UserTopbarComponent {
       this.loadGuestProfile();
     }
 
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationStart), takeUntilDestroyed())
+      .subscribe(() => this.menuOpen.set(false));
+
     this.profileService.profileChanged
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.loadProfile());
+  }
+
+  @HostListener('document:keydown.escape')
+  closeMenu(): void {
+    this.menuOpen.set(false);
   }
 
   loadProfile(): void {
@@ -59,7 +70,7 @@ export class UserTopbarComponent {
       }
     });
   }
-  /** Ưu tiên tên trong GuestService — sửa ở trang "Thông tin nhận hàng" là topbar cập nhật theo. */
+
   get guestDisplayName(): string {
     return this.guestService.customerName() || this.guestName();
   }

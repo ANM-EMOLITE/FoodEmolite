@@ -1,3 +1,4 @@
+import { unsavedChangesGuard } from './common/guard/unsaved-changes.guard';
 import { Routes } from '@angular/router';
 import { URL_ENDPOINT } from './common/constants/url-endpoint';
 import { roleRedirectGuard } from './common/guard/role-redirect.guard';
@@ -18,6 +19,10 @@ export const routes: Routes = [
   {
     path: URL_ENDPOINT.REGISTER,
     loadComponent: () => import('./pages/page-login/register/register').then(m => m.PageRegisterComponent)
+  },
+  {
+    path: URL_ENDPOINT.SUCCESS,
+    loadComponent: () => import('./pages/page-user/order-success/order-success').then(m => m.PageOrderSuccessComponent)
   },
   {
     path: URL_ENDPOINT.SYNC_GUEST,
@@ -57,8 +62,25 @@ export const routes: Routes = [
         }
       },
       {
+        path: URL_ENDPOINT.AGENT_FOOD_CREATE,
+        loadComponent: () => import('./pages/page-agent/agent-foods/agent-food-create/agent-food-create').then(m => m.PageAgentFoodCreateComponent),
+        canDeactivate: [unsavedChangesGuard],
+        data: {
+          title: 'Thêm món ăn'
+        }
+      },
+      {
+        path: URL_ENDPOINT.AGENT_FOOD_EDIT,
+        loadComponent: () => import('./pages/page-agent/agent-foods/agent-food-edit/agent-food-edit').then(m => m.PageAgentFoodEditComponent),
+        canDeactivate: [unsavedChangesGuard],
+        data: {
+          title: 'Chỉnh sửa món ăn'
+        }
+      },
+      {
         path: URL_ENDPOINT.AGENT_INVENTORY_RECEIPT_CREATE,
         loadComponent: () => import('./pages/page-agent/agent-inventory-receipt-create/agent-inventory-receipt-create').then(m => m.PageAgentInventoryReceiptCreateComponent),
+        canDeactivate: [unsavedChangesGuard],
         data: {
           title: 'Tạo phiếu nhập kho'
         }
@@ -66,6 +88,7 @@ export const routes: Routes = [
       {
         path: URL_ENDPOINT.AGENT_INVENTORY_STOCKTAKE_CREATE,
         loadComponent: () => import('./pages/page-agent/agent-inventory-stocktake-create/agent-inventory-stocktake-create').then(m => m.PageAgentInventoryStocktakeCreateComponent),
+        canDeactivate: [unsavedChangesGuard],
         data: {
           title: 'Tạo phiếu kiểm kho'
         }
@@ -138,6 +161,7 @@ export const routes: Routes = [
       {
         path: URL_ENDPOINT.AGENT_PROMOTION_CREATE,
         loadComponent: () => import('./pages/page-agent/agent-promotions/agent-promotion-form/agent-promotion-form').then(m => m.PageAgentPromotionFormComponent),
+        canDeactivate: [unsavedChangesGuard],
         data: {
           title: 'Tạo khuyến mãi'
         }
@@ -145,6 +169,7 @@ export const routes: Routes = [
       {
         path: URL_ENDPOINT.AGENT_PROMOTION_EDIT,
         loadComponent: () => import('./pages/page-agent/agent-promotions/agent-promotion-form/agent-promotion-form').then(m => m.PageAgentPromotionFormComponent),
+        canDeactivate: [unsavedChangesGuard],
         data: {
           title: 'Chỉnh sửa khuyến mãi'
         }
@@ -208,6 +233,7 @@ export const routes: Routes = [
       {
         path: URL_ENDPOINT.AGENT_PAYMENT_VOUCHER_CREATE,
         loadComponent: () => import('./pages/page-agent/agent-payment-voucher-create/agent-payment-voucher-create').then(m => m.PageAgentPaymentVoucherCreateComponent),
+        canDeactivate: [unsavedChangesGuard],
         data: {
           title: 'Tạo phiếu chi'
         }
@@ -234,11 +260,13 @@ export const routes: Routes = [
           {
             path: URL_ENDPOINT.AGENT_PROFILE,
             loadComponent: () => import('./pages/page-agent/agent-info/agent-info').then(m => m.PageAgentInfoComponent),
+            canDeactivate: [unsavedChangesGuard],
             data: { title: 'Thông tin tài khoản' }
           },
           {
             path: URL_ENDPOINT.AGENT_SETTINGS_BANK,
             loadComponent: () => import('./pages/page-agent/agent-info/agent-info').then(m => m.PageAgentInfoComponent),
+            canDeactivate: [unsavedChangesGuard],
             data: { title: 'Tài khoản ngân hàng', section: 'bank' }
           },
           {
@@ -249,6 +277,7 @@ export const routes: Routes = [
           {
             path: URL_ENDPOINT.AGENT_SETTINGS_PAYMENT,
             loadComponent: () => import('./pages/page-agent/agent-settings-payment/agent-settings-payment').then(m => m.PageAgentSettingsPaymentComponent),
+            canDeactivate: [unsavedChangesGuard],
             data: { title: 'Phương thức thanh toán' }
           },
           {
@@ -259,11 +288,13 @@ export const routes: Routes = [
           {
             path: URL_ENDPOINT.AGENT_SETTINGS_ORDER_LINKS,
             loadComponent: () => import('./pages/page-agent/agent-settings-order-links/agent-settings-order-links').then(m => m.PageAgentSettingsOrderLinksComponent),
+            canDeactivate: [unsavedChangesGuard],
             data: { title: 'Link đặt món' }
           },
           {
             path: URL_ENDPOINT.AGENT_SETTINGS_PASSWORD,
             loadComponent: () => import('./pages/page-agent/agent-settings/agent-settings').then(m => m.PageAgentSettingsComponent),
+            canDeactivate: [unsavedChangesGuard],
             data: { title: 'Đổi mật khẩu' }
           }
         ]
@@ -319,6 +350,7 @@ export const routes: Routes = [
       {
         path: URL_ENDPOINT.USER_DELIVERY_INFO,
         loadComponent: () => import('./pages/page-user/user-delivery-info/user-delivery-info').then(m => m.PageUserDeliveryInfoComponent),
+        canDeactivate: [unsavedChangesGuard],
         data: {
           title: 'Thông tin nhận hàng'
         }

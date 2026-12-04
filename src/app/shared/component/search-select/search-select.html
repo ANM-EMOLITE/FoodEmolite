@@ -4,6 +4,9 @@
         [class.border-violet-500/40]="isOpen()">
         <span class="truncate" [class.text-white]="selectedLabel()" [class.text-white/40]="!selectedLabel()">
             {{ loading() ? 'Đang tải...' : (selectedLabel() ?? placeholder()) }}
+            @if (!loading() && selectedOption()?.hint) {
+            <span class="ml-2 text-white/40">{{ selectedOption()?.hint }}</span>
+            }
         </span>
 
         <svg class="h-4 w-4 shrink-0 text-white/40 transition-transform duration-200" [class.rotate-180]="isOpen()"
@@ -20,14 +23,39 @@
                 class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30 focus:border-violet-500/40" />
         </div>
 
-        <ul class="custom-scroll max-h-52 overflow-y-auto py-1">
+        <ul class="custom-scroll max-h-80 space-y-1 overflow-y-auto p-1.5">
             @for (option of filteredOptions(); track option.value) {
             <li (click)="choose(option)"
-                class="flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm transition hover:bg-violet-500/10"
+                class="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm transition hover:bg-violet-500/10"
                 [class.bg-violet-500/10]="option.value === value()"
                 [class.text-violet-300]="option.value === value()"
                 [class.text-white/80]="option.value !== value()">
-                <span>{{ option.label }}</span>
+                <div class="min-w-0 flex-1">
+                    <p class="truncate">
+                        <span class="font-medium">{{ option.label }}</span>
+                        @if (option.hint) {
+                        <span class="ml-3 text-white/50">{{ option.hint }}</span>
+                        }
+                    </p>
+                    @if (option.details?.length) {
+                    <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-white/40">
+                        @for (detail of option.details; track $index) {
+                        @if ($index > 0) {
+                        <span class="h-1 w-1 rounded-full bg-white/20"></span>
+                        }
+                        <span>{{ detail }}</span>
+                        }
+                    </p>
+                    }
+                </div>
+
+                @if (option.aside?.length) {
+                <div class="shrink-0 text-right font-medium">
+                    @for (line of option.aside; track $index) {
+                    <p [class.mt-1]="$index > 0">{{ line }}</p>
+                    }
+                </div>
+                }
 
                 @if (option.value === value()) {
                 <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

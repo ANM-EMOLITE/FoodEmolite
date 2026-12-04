@@ -1,9 +1,9 @@
-<div class="rounded-xl border border-[#322a4a] bg-[#171322] p-4 shadow-lg">
+<div class="rounded-xl border border-[#322a4a] bg-[#171322] p-3 shadow-lg sm:p-4">
     <form [formGroup]="form" class="flex flex-wrap items-end gap-3">
 
         @for(field of basicFields; track field.key) {
 
-        <div [class.w-[300px]]="field.type === 'date'" [class.w-[160px]]="field.type === 'select'"
+        <div class="max-sm:w-full" [class.w-[300px]]="field.type === 'date'" [class.w-[160px]]="field.type === 'select'"
             [class.w-[240px]]="field.type === 'text'">
 
             <label class="mb-2 block text-sm font-medium text-violet-200">
@@ -30,6 +30,13 @@
             <app-dropdown [options]="field.options || []" [placeholder]="field.placeholder || 'Chọn'"
                 [value]="form.get(field.key)?.value" (changed)="onDropdownChange(field.key, $event?.value)">
             </app-dropdown>
+
+            }
+
+            @case ('dateRange') {
+
+            <app-date-range-picker [from]="form.get(field.key)?.value" [to]="form.get(field.toKey!)?.value"
+                [placeholder]="field.placeholder || ''" (rangeChange)="onRangeChange(field, $event)"></app-date-range-picker>
 
             }
 

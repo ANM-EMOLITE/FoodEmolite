@@ -1,5 +1,13 @@
-<nav class="fixed left-0 top-0 z-30 flex h-screen shrink-0 flex-col border-r border-white/5 bg-[#130f21] transition-[width] duration-200"
-  [ngClass]="collapsed() ? 'w-[72px]' : 'w-60'">
+@if (sidebarState.isMobile()) {
+<div class="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm transition-opacity duration-300 ease-out"
+  [ngClass]="sidebarState.mobileOpen() ? 'opacity-100' : 'pointer-events-none opacity-0'"
+  (click)="sidebarState.mobileOpen.set(false)"></div>
+}
+
+<nav class="fixed left-0 top-0 z-40 flex h-screen shrink-0 flex-col border-r border-white/5 bg-[#130f21] transition-[width,translate,box-shadow] duration-300 ease-out"
+  [ngClass]="collapsed() ? 'w-[72px]' : 'w-60'"
+  [class.-translate-x-full]="sidebarState.isMobile() && !sidebarState.mobileOpen()"
+  [class.shadow-2xl]="sidebarState.isMobile() && sidebarState.mobileOpen()">
   <div class="relative flex h-16 items-center gap-3" [ngClass]="collapsed() ? 'justify-center px-2' : 'px-5'">
     <button type="button" class="flex shrink-0 items-center gap-3 text-left cursor-pointer">
       <img src="logo.webp" alt="Food Emolite" class="h-12 w-12 rounded-xl object-cover" />
@@ -12,11 +20,18 @@
       }
     </button>
 
+    @if (sidebarState.isMobile()) {
+    <button type="button" (click)="sidebarState.mobileOpen.set(false)" title="Đóng"
+      class="ml-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition hover:bg-white/5">
+      <lucide-icon name="x" [size]="18"></lucide-icon>
+    </button>
+    } @else {
     <button type="button" (click)="sidebarState.toggle()"
       [appTooltip]="collapsed() ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'"
       class="absolute -right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#322a4a] bg-[#171322] text-gray-500 shadow-sm transition hover:text-violet-500">
       <lucide-icon [name]="collapsed() ? 'chevrons-right' : 'chevrons-left'" [size]="14"></lucide-icon>
     </button>
+    }
   </div>
 
   <div class="custom-scroll flex flex-1 flex-col gap-1 overflow-y-auto py-4" [ngClass]="collapsed() ? 'px-2' : 'px-3'">

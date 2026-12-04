@@ -4,6 +4,9 @@ import { normalizeVnText } from '../../../common/utils/vn-text';
 export interface SearchSelectOption {
     value: string;
     label: string;
+    hint?: string | null;
+    details?: string[];
+    aside?: string[];
 }
 
 /**
@@ -31,12 +34,13 @@ export class SearchSelectComponent {
     readonly isOpen = signal(false);
     readonly query = signal('');
 
-    readonly selectedLabel = computed(() => this.options().find(o => o.value === this.value())?.label ?? null);
+    readonly selectedOption = computed(() => this.options().find(o => o.value === this.value()) ?? null);
+    readonly selectedLabel = computed(() => this.selectedOption()?.label ?? null);
 
     readonly filteredOptions = computed(() => {
         const q = normalizeVnText(this.query());
 
-        return q ? this.options().filter(o => normalizeVnText(o.label).includes(q)) : this.options();
+        return q ? this.options().filter(o => normalizeVnText([o.label, o.hint, ...(o.details ?? []), ...(o.aside ?? [])].filter(Boolean).join(' ')).includes(q)) : this.options();
     });
 
     @HostListener('document:click', ['$event'])

@@ -1,18 +1,37 @@
 <div class="space-y-3">
-  <div>
-    <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
-      Giao Dịch Ngân Hàng
-    </h1>
-    <p class="mt-2 text-md leading-4 text-gray-500">
-      Biến động số dư từ SePay, giao dịch chưa khớp đơn cần bạn tự kiểm tra
-    </p>
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
+        Giao Dịch Ngân Hàng
+      </h1>
+      <p class="mt-2 text-md leading-4 text-gray-500">
+        Biến động số dư từ SePay, giao dịch chưa khớp đơn cần bạn tự kiểm tra
+      </p>
+    </div>
+
+    @if (status()?.hasApiToken) {
+    <button type="button" (click)="sync()" [disabled]="syncing()"
+      title="Lưu các giao dịch tiền vào trong khoảng thời gian đang lọc mà hệ thống chưa có"
+      class="flex cursor-pointer items-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
+      <lucide-icon name="rotate-cw" [size]="16" [class.animate-spin]="syncing()"></lucide-icon>
+      {{ syncing() ? 'Đang đồng bộ...' : 'Đồng bộ từ SePay' }}
+    </button>
+    }
   </div>
 
   @if (status(); as s) {
-  @if (!s.apiKey || !s.hasApiToken) {
+  @if (!s.apiKey || (!s.hasApiToken && !tokenHintDismissed())) {
   <div class="flex items-center justify-between gap-3 rounded-lg bg-amber-500/10 px-4 py-3 text-sm text-amber-600">
     <span>{{ !s.apiKey ? 'Cửa hàng chưa kết nối SePay nên chưa tự xác nhận chuyển khoản.' : 'Chưa có API Token, danh sách chỉ gồm giao dịch SePay đã báo về qua webhook.' }}</span>
-    <a [routerLink]="settingsLink" class="shrink-0 font-semibold underline">{{ !s.apiKey ? 'Kết nối SePay' : 'Thêm API Token' }}</a>
+    <div class="flex shrink-0 items-center gap-3">
+      <a [routerLink]="settingsLink" class="font-semibold underline">{{ !s.apiKey ? 'Kết nối SePay' : 'Thêm API Token' }}</a>
+      @if (s.apiKey) {
+      <button type="button" (click)="dismissTokenHint()" title="Ẩn"
+        class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition hover:bg-amber-500/15">
+        <lucide-icon name="x" [size]="14"></lucide-icon>
+      </button>
+      }
+    </div>
   </div>
   }
   }

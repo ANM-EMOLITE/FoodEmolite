@@ -1,26 +1,73 @@
-import { Component, EventEmitter, Input, OnChanges, Output, signal, SimpleChanges } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
+import { Observable } from 'rxjs';
 import {
   StoreFoodResponse,
   UpdateStoreFoodRequest
 } from '../../../../common/models/store-food.model';
+import { BaseResponse } from '../../../../common/models/base-response.model';
+import { StoreFoodService } from '../../../../common/services/store-food.service';
+import { StoreFoodCategoryService } from '../../../../common/services/store-food-category.service';
+import { ToastService } from '../../../../common/services/toast.service';
+import { URL_ENDPOINT } from '../../../../common/constants/url-endpoint';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../../common/guard/unsaved-changes.guard';
 import { DropdownComponent, DropdownOption } from '../../../../shared/component/dropdown/dropdown';
 import { CheckboxComponent } from '../../../../shared/component/checkbox/checkbox';
+import { ConfirmPopupComponent } from '../../../../shared/component/confirm-popup/confirm-popup';
 
 @Component({
-  selector: 'app-pop-up-agent-food-detail',
-  imports: [FormsModule, DropdownComponent, CheckboxComponent],
-  templateUrl: './pop-up-agent-food-detail.html'
+  selector: 'app-page-agent-food-edit',
+  imports: [FormsModule, DropdownComponent, CheckboxComponent, LucideAngularModule, ConfirmPopupComponent],
+  templateUrl: './agent-food-edit.html'
 })
-export class PopUpAgentFoodDetailComponent implements OnChanges {
-  @Input() food!: StoreFoodResponse;
-  @Input() isOpen = false;
-  @Input() isSubmitting = false;
-  @Input() categoryOptions: DropdownOption[] = [];
+export class PageAgentFoodEditComponent implements HasUnsavedChanges {
+  private readonly storeFoodService = inject(StoreFoodService);
+  private readonly categoryService = inject(StoreFoodCategoryService);
+  private readonly toastService = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
-  @Output() closed = new EventEmitter<void>();
-  @Output() submitted = new EventEmitter<UpdateStoreFoodRequest>();
-  @Output() deleted = new EventEmitter<number>();
+  readonly food = signal<StoreFoodResponse | null>(null);
+  readonly categoryOptions = signal<DropdownOption[]>([]);
+  readonly isSubmitting = signal(false);
+  readonly isDeleteOpen = signal(false);
+  private saved = false;
+  private initialState = '';
+
+  constructor() {
+    trackUnsavedChanges(() => this.hasUnsavedChanges());
+
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+
+    this.storeFoodService.getDetail(id).subscribe({
+      next: response => {
+        if (!response.isSuccess || !response.data) {
+          this.toastService.error(response.message || 'Không tìm thấy món ăn');
+          this.close();
+          return;
+        }
+
+        this.fillForm(response.data);
+        this.categoryService.getByStoreRefCode(response.data.storeRefCode).subscribe(categories => {
+          this.categoryOptions.set((categories.data ?? []).map(x => ({ label: x.categoryName, value: x.id })));
+        });
+      },
+      error: () => {
+        this.toastService.error('Không lấy được chi tiết món ăn');
+        this.close();
+      }
+    });
+  }
+
+  hasUnsavedChanges(): boolean {
+    return !this.saved && !!this.initialState && this.serializeState() !== this.initialState;
+  }
+
+  private serializeState(): string {
+    return JSON.stringify({ ...this.form(), thumbnailFile: !!this.form().thumbnailFile });
+  }
 
   thumbnailPreview = signal<string | null>(null);
 
@@ -37,40 +84,40 @@ export class PopUpAgentFoodDetailComponent implements OnChanges {
     optionGroups: []
   });
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['food'] && this.food) {
-      this.form.set({
-        foodName: this.food.foodName,
-        productCode: this.food.productCode,
-        thumbnailFile: null,
-        thumbnailUrl: this.food.thumbnailUrl,
-        description: this.food.description,
-        price: this.food.price,
-        costPrice: this.food.costPrice ?? 0,
-        isAvailable: this.food.isAvailable,
-        isPayLater: this.food.isPayLater ?? false,
-        storeFoodCategoryId: this.food.storeFoodCategoryId ?? null,
-        optionGroups: (this.food.optionGroups ?? []).map(group => ({
-          id: group.id,
-          groupName: group.groupName,
-          isRequired: group.isRequired,
-          minSelect: group.isRequired ? 1 : 0,
-          maxSelect: 1,
-          sortOrder: group.sortOrder,
-          isDeleted: false,
-          options: (group.options ?? []).map(option => ({
-            id: option.id,
-            optionName: option.optionName,
-            additionalPrice: option.additionalPrice,
-            isAvailable: option.isAvailable,
-            sortOrder: option.sortOrder,
-            isDeleted: false
-          }))
+  private fillForm(food: StoreFoodResponse): void {
+    this.food.set(food);
+    this.form.set({
+      foodName: food.foodName,
+      productCode: food.productCode,
+      thumbnailFile: null,
+      thumbnailUrl: food.thumbnailUrl,
+      description: food.description,
+      price: food.price,
+      costPrice: food.costPrice ?? 0,
+      isAvailable: food.isAvailable,
+      isPayLater: food.isPayLater ?? false,
+      storeFoodCategoryId: food.storeFoodCategoryId ?? null,
+      optionGroups: (food.optionGroups ?? []).map(group => ({
+        id: group.id,
+        groupName: group.groupName,
+        isRequired: group.isRequired,
+        minSelect: group.isRequired ? 1 : 0,
+        maxSelect: 1,
+        sortOrder: group.sortOrder,
+        isDeleted: false,
+        options: (group.options ?? []).map(option => ({
+          id: option.id,
+          optionName: option.optionName,
+          additionalPrice: option.additionalPrice,
+          isAvailable: option.isAvailable,
+          sortOrder: option.sortOrder,
+          isDeleted: false
         }))
-      });
+      }))
+    });
 
-      this.thumbnailPreview.set(this.food.thumbnailUrl);
-    }
+    this.thumbnailPreview.set(food.thumbnailUrl);
+    this.initialState = this.serializeState();
   }
 
   onThumbnailChange(event: Event): void {
@@ -236,7 +283,7 @@ export class PopUpAgentFoodDetailComponent implements OnChanges {
 
     const request = this.form();
 
-    this.submitted.emit({
+    this.save(this.storeFoodService.update(this.food()!.id, {
       ...request,
       optionGroups: request.optionGroups.filter(group =>
         group.id !== null ||
@@ -248,14 +295,39 @@ export class PopUpAgentFoodDetailComponent implements OnChanges {
           option.optionName.trim()
         )
       )
-    });
+    }), 'Cập nhật món ăn thất bại');
   }
 
   delete(): void {
-    this.deleted.emit(this.food.id);
+    this.isDeleteOpen.set(false);
+    this.save(this.storeFoodService.delete(this.food()!.id), 'Xóa món ăn thất bại');
+  }
+
+  private save(request$: Observable<BaseResponse<unknown>>, errorMessage: string): void {
+    if (this.isSubmitting()) return;
+
+    this.isSubmitting.set(true);
+    request$.subscribe({
+      next: response => {
+        this.isSubmitting.set(false);
+
+        if (!response.isSuccess) {
+          this.toastService.error(response.message);
+          return;
+        }
+
+        this.toastService.success(response.message);
+        this.saved = true;
+        this.close();
+      },
+      error: () => {
+        this.isSubmitting.set(false);
+        this.toastService.error(errorMessage);
+      }
+    });
   }
 
   close(): void {
-    this.closed.emit();
+    this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_FOODS]);
   }
 }

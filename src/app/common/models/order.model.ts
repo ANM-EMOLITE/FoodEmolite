@@ -2,6 +2,13 @@ import { OrderSource, OrderStatus, OrderType } from '../enums/order.enum';
 
 export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'WALLET';
 
+export interface CustomerOrderSummary {
+    totalOrders: number;
+    paidOrders: number;
+    cancelledOrders: number;
+    totalSpent: number;
+}
+
 export interface CreateOrderRequest {
   storeRefCode: string;
   orderLinkCode?: string | null;

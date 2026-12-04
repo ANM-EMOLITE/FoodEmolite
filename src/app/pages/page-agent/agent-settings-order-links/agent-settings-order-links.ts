@@ -7,6 +7,7 @@ import { OrderLinkService } from '../../../common/services/order-link.service';
 import { RealtimeService } from '../../../common/services/realtime.service';
 import { ToastService } from '../../../common/services/toast.service';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
 import { OrderLinkLog, OrderLinkResponse, OrderLinkStatus } from '../../../common/models/order-link.model';
 import { BaseResponse } from '../../../common/models/base-response.model';
 import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/confirm-popup';
@@ -38,7 +39,7 @@ const LOG_TEXT: Record<string, string> = {
     imports: [LucideAngularModule, FormsModule, DatePipe, ConfirmPopupComponent, PaginationComponent, DropdownComponent],
     templateUrl: './agent-settings-order-links.html'
 })
-export class PageAgentSettingsOrderLinksComponent {
+export class PageAgentSettingsOrderLinksComponent implements HasUnsavedChanges {
     private readonly orderLinkService = inject(OrderLinkService);
     private readonly realtimeService = inject(RealtimeService);
     private readonly toastService = inject(ToastService);
@@ -109,7 +110,12 @@ export class PageAgentSettingsOrderLinksComponent {
 
     readonly now = signal(Date.now());
 
+    hasUnsavedChanges(): boolean {
+        return !this.isCreating() && !!this.name().trim();
+    }
+
     constructor() {
+        trackUnsavedChanges(() => this.hasUnsavedChanges());
         const timer = setInterval(() => this.now.set(Date.now()), 1000);
         inject(DestroyRef).onDestroy(() => clearInterval(timer));
 

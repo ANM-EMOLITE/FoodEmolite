@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 import { SePayService } from '../../../common/services/sepay.service';
 import { ToastService } from '../../../common/services/toast.service';
 import { AppTableComponent } from '../../../shared/component/table/table';
@@ -17,11 +18,14 @@ interface TransactionFilter {
     toDate: string;
 }
 
+const toDateValue = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
 const STATUS_BADGE: Record<BankTransactionStatus, string> = { UNMATCHED: 'PENDING', MATCHED: 'ACTIVE', HANDLED: 'ENDED' };
 
 @Component({
     selector: 'app-page-agent-bank-transactions',
-    imports: [AppTableComponent, FilterComponent, ConfirmPopupComponent, RouterLink],
+    imports: [AppTableComponent, FilterComponent, ConfirmPopupComponent, RouterLink, LucideAngularModule],
     templateUrl: './agent-bank-transactions.html'
 })
 export class PageAgentBankTransactionsComponent {
@@ -32,6 +36,12 @@ export class PageAgentBankTransactionsComponent {
     readonly settingsLink = ['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_SETTINGS, URL_ENDPOINT.AGENT_SETTINGS_SEPAY];
 
     status = signal<SePayStatus | null>(null);
+    tokenHintDismissed = signal(localStorage.getItem('bank-tx-token-hint-dismissed') === '1');
+
+    dismissTokenHint(): void {
+        localStorage.setItem('bank-tx-token-hint-dismissed', '1');
+        this.tokenHintDismissed.set(true);
+    }
     transactions = signal<BankTransaction[]>([]);
 
     loading = signal(false);
@@ -39,10 +49,16 @@ export class PageAgentBankTransactionsComponent {
     pageSize = signal(20);
     totalPages = signal(1);
     totalRecords = signal(0);
-    filter = signal<TransactionFilter>({ keyword: '', status: '', fromDate: '', toDate: '' });
+    filter = signal<TransactionFilter>({
+        keyword: '',
+        status: '',
+        fromDate: toDateValue(new Date(Date.now() - 29 * 86400000)),
+        toDate: toDateValue(new Date())
+    });
 
     handling = signal<BankTransaction | null>(null);
     isSubmitting = signal(false);
+    syncing = signal(false);
 
     readonly filterFields: FilterField[] = [
         { key: 'keyword', label: 'Tìm kiếm', type: 'text', placeholder: 'Nội dung, mã đơn, mã tham chiếu' },
@@ -50,8 +66,7 @@ export class PageAgentBankTransactionsComponent {
             key: 'status', label: 'Trạng thái', type: 'select', placeholder: 'Tất cả',
             options: (Object.keys(BANK_TRANSACTION_STATUS_TEXT) as BankTransactionStatus[]).map(value => ({ label: BANK_TRANSACTION_STATUS_TEXT[value], value }))
         },
-        { key: 'fromDate', label: 'Từ ngày', type: 'date', placeholder: '30 ngày gần nhất' },
-        { key: 'toDate', label: 'Đến ngày', type: 'date', placeholder: 'Hôm nay' }
+        { key: 'fromDate', toKey: 'toDate', label: 'Thời gian', type: 'dateRange' }
     ];
 
     readonly columns: TableColumn[] = [
@@ -204,6 +219,29 @@ export class PageAgentBankTransactionsComponent {
             error: () => {
                 this.isSubmitting.set(false);
                 this.toastService.error('Không cập nhật được giao dịch');
+            }
+        });
+    }
+
+    sync(): void {
+        const filter = this.filter();
+
+        this.syncing.set(true);
+        this.sePayService.syncTransactions(filter.fromDate || null, filter.toDate || null).subscribe({
+            next: response => {
+                this.syncing.set(false);
+
+                if (!response.isSuccess) {
+                    this.toastService.error(response.message || 'Không đồng bộ được giao dịch');
+                    return;
+                }
+
+                this.toastService.success(response.message);
+                this.load();
+            },
+            error: () => {
+                this.syncing.set(false);
+                this.toastService.error('Không đồng bộ được giao dịch');
             }
         });
     }

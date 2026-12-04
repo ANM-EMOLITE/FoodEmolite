@@ -6,13 +6,16 @@ import { AuthService } from './common/services/auth.service';
 import { GuestSyncService } from './common/services/guest-sync.service';
 
 import { ToastComponent } from './shared/component/toast/toast';
+import { ConfirmPopupComponent } from './shared/component/confirm-popup/confirm-popup';
+import { UnsavedChangesService } from './common/guard/unsaved-changes.guard';
 import { GuestService } from './common/services/guest.service';
 
 @Component({
   selector: 'app-root',
   imports: [
     RouterOutlet,
-    ToastComponent
+    ToastComponent,
+    ConfirmPopupComponent
   ],
   templateUrl: './app.html',
   styleUrl: './app.css'
@@ -24,6 +27,7 @@ export class App implements OnInit {
   private readonly guestService = inject(GuestService);
   private readonly guestSyncService = inject(GuestSyncService);
   private readonly router = inject(Router);
+  protected readonly unsavedChanges = inject(UnsavedChangesService);
 
   ngOnInit(): void {
     this.authService.verifyOnRefresh().subscribe();

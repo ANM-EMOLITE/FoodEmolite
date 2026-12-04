@@ -11,6 +11,8 @@ import {
   UpdateBankAccountRequest
 } from '../../../common/models/profile.model';
 import { VietQrService } from '../../../common/services/vietqr.service';
+import { SEPAY_BANK_NAMES, SEPAY_BANKS } from '../../../common/constants/sepay-banks';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
 import { DropdownComponent, DropdownOption } from '../../../shared/component/dropdown/dropdown';
 import { DatePickerComponent } from "../../../shared/component/date-picker/date-picker";
 
@@ -25,7 +27,7 @@ type ProfileTab = 'personal' | 'bank';
   ],
   templateUrl: './agent-info.html'
 })
-export class PageAgentInfoComponent implements OnInit {
+export class PageAgentInfoComponent implements OnInit, HasUnsavedChanges {
   private readonly profileService = inject(ProfileService);
   private readonly route = inject(ActivatedRoute);
   private readonly vietQrService = inject(VietQrService);
@@ -68,9 +70,26 @@ export class PageAgentInfoComponent implements OnInit {
     this.personalAvatarChanged()
   );
 
+  sePayBankWarning = computed(() => {
+    const code = this.bankForm().bankCode;
+    if (!code) return null;
+    const bank = SEPAY_BANKS[code];
+    if (!bank) return { unsupported: true, text: `SePay chưa hỗ trợ ngân hàng này. Nếu vẫn chọn, đơn chuyển khoản sẽ không được tự xác nhận và bạn phải xác nhận tay. Ngân hàng SePay hỗ trợ: ${SEPAY_BANK_NAMES}.` };
+    return bank.note ? { unsupported: false, text: bank.note } : null;
+  });
+
   isBankChanged = computed(() =>
     this.bankOriginal() !== JSON.stringify(this.bankForm())
   );
+
+  constructor() {
+    trackUnsavedChanges(() => this.hasUnsavedChanges());
+  }
+
+  hasUnsavedChanges(): boolean {
+    return (!!this.personalOriginal() && (this.personalOriginal() !== this.serializePersonalForm() || this.personalAvatarChanged())) ||
+      (!!this.bankOriginal() && this.bankOriginal() !== JSON.stringify(this.bankForm()));
+  }
 
   ngOnInit(): void {
     this.loadProfile();

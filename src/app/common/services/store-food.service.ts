@@ -40,7 +40,8 @@ export class StoreFoodService {
     pageSize: number,
     sortBy: string | null = null,
     asc: boolean = false,
-    isAvailable: boolean | null = null
+    isAvailable: boolean | null = null,
+    keyword: string | null = null
   ): Observable<BaseTableResponse<StoreFoodResponse>> {
     const request: BaseSearchRequest<GetStoreFoodsRequest> = {
       page,
@@ -50,7 +51,8 @@ export class StoreFoodService {
       searchParams: {
         storeRefCode,
         storeFoodCategoryId: storeFoodCategoryId ?? undefined,
-        isAvailable: isAvailable ?? undefined
+        isAvailable: isAvailable ?? undefined,
+        keyword: keyword || undefined
       }
     };
 

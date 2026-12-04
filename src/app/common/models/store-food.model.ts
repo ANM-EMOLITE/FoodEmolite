@@ -60,6 +60,7 @@ export interface GetStoreFoodsRequest {
   storeRefCode: string;
   storeFoodCategoryId?: number | null;
   isAvailable?: boolean | null;
+  keyword?: string | null;
 }
 
 export interface CreateStoreFoodRequest {

@@ -1,24 +1,62 @@
-import { Component, computed, EventEmitter, inject, Input, Output, signal } from '@angular/core';
-import { StoreFoodService } from '../../../../common/services/store-food.service';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CreateBulkStoreFoodRequest, CreateStoreFoodRequest } from '../../../../common/models/store-food.model';
+import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
+import { Observable } from 'rxjs';
+import { StoreFoodService } from '../../../../common/services/store-food.service';
+import { StoreFoodCategoryService } from '../../../../common/services/store-food-category.service';
+import { ProfileService } from '../../../../common/services/profile.service';
+import { ToastService } from '../../../../common/services/toast.service';
+import { URL_ENDPOINT } from '../../../../common/constants/url-endpoint';
+import { BaseResponse } from '../../../../common/models/base-response.model';
+import { CreateStoreFoodRequest } from '../../../../common/models/store-food.model';
 import { DropdownComponent, DropdownOption } from '../../../../shared/component/dropdown/dropdown';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../../common/guard/unsaved-changes.guard';
 
 @Component({
-  selector: 'app-pop-up-agent-food-add',
-  imports: [FormsModule, DropdownComponent],
-  templateUrl: './pop-up-agent-food-add.html'
+  selector: 'app-page-agent-food-create',
+  imports: [FormsModule, DropdownComponent, LucideAngularModule],
+  templateUrl: './agent-food-create.html'
 })
-export class PopUpAgentFoodAddComponent {
-  @Input() storeRefCode = '';
-  @Input() isSubmitting = false;
-  @Input() categoryOptions: DropdownOption[] = [];
-  
-  @Output() closed = new EventEmitter<void>();
-  @Output() submitted = new EventEmitter<CreateStoreFoodRequest>();
-  @Output() bulkSubmitted = new EventEmitter<CreateBulkStoreFoodRequest>();
-
+export class PageAgentFoodCreateComponent implements HasUnsavedChanges {
   private readonly storeFoodService = inject(StoreFoodService);
+  private readonly categoryService = inject(StoreFoodCategoryService);
+  private readonly profileService = inject(ProfileService);
+  private readonly toastService = inject(ToastService);
+  private readonly router = inject(Router);
+
+  readonly storeRefCode = signal('');
+  readonly categoryOptions = signal<DropdownOption[]>([]);
+  readonly isSubmitting = signal(false);
+  private saved = false;
+  private readonly initialState: string;
+
+  constructor() {
+    this.initialState = this.serializeState();
+    trackUnsavedChanges(() => this.hasUnsavedChanges());
+
+    this.profileService.getMyProfile().subscribe(profile => {
+      const refCode = profile.data?.store?.refCode;
+
+      if (!refCode) {
+        this.toastService.error('Không tìm thấy cửa hàng của đại lý');
+        return;
+      }
+
+      this.storeRefCode.set(refCode);
+      this.categoryService.getByStoreRefCode(refCode).subscribe(response => {
+        this.categoryOptions.set((response.data ?? []).map(x => ({ label: x.categoryName, value: x.id })));
+      });
+    });
+  }
+
+  hasUnsavedChanges(): boolean {
+    return !this.saved && this.serializeState() !== this.initialState;
+  }
+
+  private serializeState(): string {
+    return JSON.stringify([{ ...this.form(), thumbnailFile: !!this.form().thumbnailFile }, this.bulkText(), this.bulkCategoryId()]);
+  }
 
   thumbnailPreview = signal<string | null>(null);
 
@@ -89,9 +127,33 @@ export class PopUpAgentFoodAddComponent {
   }
 
   submitBulk(): void {
-    this.bulkSubmitted.emit({
+    this.save(this.storeFoodService.createBulk({
       storeFoodCategoryId: this.bulkCategoryId(),
       foodNames: this.bulkNames()
+    }));
+  }
+
+  private save(request$: Observable<BaseResponse<unknown>>): void {
+    if (this.isSubmitting()) return;
+
+    this.isSubmitting.set(true);
+    request$.subscribe({
+      next: response => {
+        this.isSubmitting.set(false);
+
+        if (!response.isSuccess) {
+          this.toastService.error(response.message);
+          return;
+        }
+
+        this.toastService.success(response.message);
+        this.saved = true;
+        this.close();
+      },
+      error: () => {
+        this.isSubmitting.set(false);
+        this.toastService.error('Thêm món ăn thất bại');
+      }
     });
   }
 
@@ -256,14 +318,14 @@ export class PopUpAgentFoodAddComponent {
     this.checkProductCode(() => {
       this.normalizeOptionGroups();
 
-      this.submitted.emit({
+      this.save(this.storeFoodService.create({
         ...this.form(),
-        storeRefCode: this.storeRefCode
-      });
+        storeRefCode: this.storeRefCode()
+      }));
     });
   }
 
   close(): void {
-    this.closed.emit();
+    this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_FOODS]);
   }
 }

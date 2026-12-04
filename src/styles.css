@@ -211,7 +211,7 @@
    (hover/focus/accent có chủ đích), không áp cho border-white/* dùng làm viền thường. */
 .user-theme-scope .border-white\/5 { border-color: rgb(0 0 0 / 8%); }
 .user-theme-scope .border-white\/10 { border-color: rgb(0 0 0 / 12%); }
-.user-theme-scope .divide-white\/5 > :not([hidden]) ~ :not([hidden]) { border-color: rgb(0 0 0 / 8%); }
+.user-theme-scope .divide-white\/5 > * { border-color: rgb(0 0 0 / 8%); }
 
 /* Header (topbar): nền trắng (khác sắc nhẹ với nền xám của trang), tách lớp bằng shadow thay vì
    màu — chữ/nút bên trong dùng lại mapping chung bình thường (không cần đảo màu tương phản nữa). */
@@ -319,6 +319,7 @@
 .agent-theme-scope .bg-\[\#1a1628\] { background-color: #f5f3ff; }
 .agent-theme-scope .bg-\[\#3b3352\] { background-color: #ddd6fe; }
 .agent-theme-scope .border-\[\#322a4a\] { border-color: #e4def7; }
+.agent-theme-scope .divide-\[\#322a4a\] > * { border-color: #ede9fe; }
 .agent-theme-scope .border-\[\#2b243d\] { border-color: #ede9fe; }
 .agent-theme-scope .border-\[\#4b3d72\] { border-color: #c4b5fd; }
 

@@ -1,16 +1,40 @@
 <div class="min-h-full bg-[#0f0d1a]">
   <div class="space-y-5 px-4 py-6 sm:px-6">
-    <div class="flex items-center justify-between gap-4">
-      <div>
+    <div class="flex items-center gap-3">
+      <button type="button" (click)="back()" title="Quay lại" aria-label="Quay lại"
+        class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-violet-500/20 text-white/80 transition hover:bg-violet-500/10">
+        <lucide-icon name="arrow-left" [size]="20"></lucide-icon>
+      </button>
+
+      <div class="min-w-0">
         <h1 class="text-2xl font-bold text-white">Lịch sử đơn hàng</h1>
         <p class="mt-1 text-sm text-white/50">Xem lại, thanh toán tiếp hoặc huỷ các đơn bạn đã đặt</p>
       </div>
+    </div>
 
-      <button type="button" (click)="back()"
-        class="flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-violet-500/20 px-4 py-2 text-sm font-medium text-white/80 transition hover:bg-violet-500/10">
-        <lucide-icon name="arrow-left" [size]="16"></lucide-icon>
-        Quay lại
-      </button>
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      @for (card of [
+        { label: 'Tổng số đơn', icon: 'receipt-text', value: summary()?.totalOrders, tone: 'bg-violet-500/10 text-violet-400', money: false },
+        { label: 'Đã đặt', icon: 'circle-check', value: summary()?.paidOrders, tone: 'bg-green-500/10 text-green-500', money: false },
+        { label: 'Đã huỷ', icon: 'circle-x', value: summary()?.cancelledOrders, tone: 'bg-red-500/10 text-red-500', money: false },
+        { label: 'Tổng tiền', icon: 'wallet', value: summary()?.totalSpent, tone: 'bg-amber-500/10 text-amber-500', money: true }
+      ]; track card.label) {
+      <div class="flex min-w-0 flex-col gap-2 rounded-2xl bg-[#130f21] p-3 shadow-sm sm:flex-row sm:items-center sm:gap-3 sm:p-4">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11" [class]="card.tone">
+          <lucide-icon [name]="card.icon" [size]="20"></lucide-icon>
+        </span>
+        <div class="w-full min-w-0">
+          <p class="truncate text-sm text-white/50">{{ card.label }}</p>
+          <p class="mt-0.5 truncate text-xl font-bold leading-tight text-white sm:text-2xl">
+            @if (summary()) {
+            {{ card.money ? formatCurrency(card.value ?? 0) : (card.value ?? 0) }}
+            } @else {
+            <span class="inline-block h-6 w-16 animate-pulse rounded bg-white/10 align-middle"></span>
+            }
+          </p>
+        </div>
+      </div>
+      }
     </div>
 
     <div class="flex flex-col gap-5 lg:flex-row lg:items-start">

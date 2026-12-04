@@ -107,6 +107,13 @@ export class PageAgentCustomersComponent {
             sortable: true
         },
         {
+            key: 'walletBalance',
+            label: 'Ví',
+            width: '140px',
+            align: 'right',
+            sortable: true
+        },
+        {
             key: 'lastOrderAt',
             label: 'Mua gần nhất',
             width: '180px',
@@ -134,6 +141,7 @@ export class PageAgentCustomersComponent {
             email: customer.email ?? '—',
             totalOrders: customer.totalOrders,
             totalSpent: this.formatCurrency(customer.totalSpent),
+            walletBalance: this.formatCurrency(customer.walletBalance ?? 0),
             lastOrderAt: customer.lastOrderAt
         }));
     }

@@ -51,6 +51,8 @@ export const API_ENDPOINT = {
     PAYMENT_STATUS: (orderCode: string) => `orders/${orderCode}/payment-status`,
     PENDING_ORDER: 'orders/pending-order',
     GUEST_MY: 'orders/guest/my',
+    MY_SUMMARY: 'orders/my/summary',
+    GUEST_MY_SUMMARY: 'orders/guest/my/summary',
     CUSTOMER_CANCEL: (id: number) => `orders/${id}/customer-cancel`,
     GUEST_CANCEL: (id: number, deviceId: string) => `orders/${id}/guest-cancel?deviceId=${encodeURIComponent(deviceId)}`
   },
@@ -136,6 +138,7 @@ export const API_ENDPOINT = {
     KEY: 'sepay/key',
     TOKEN: 'sepay/token',
     TRANSACTIONS_SEARCH: 'sepay/transactions/search',
+    TRANSACTIONS_SYNC: 'sepay/transactions/sync',
     TRANSACTION_HANDLED: (id: number) => `sepay/transactions/${id}/handled`
   }
 } as const;

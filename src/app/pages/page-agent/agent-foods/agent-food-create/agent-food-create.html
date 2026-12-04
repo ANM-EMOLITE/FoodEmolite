@@ -1,15 +1,16 @@
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-  <div class="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-md bg-[#171322] border border-[#322a4a] shadow-xl">
-    <div class="flex items-center justify-between border-b border-[#322a4a] px-5 py-4">
-      <div>
-        <h2 class="text-base font-semibold text-violet-200">Thêm món ăn</h2>
-        <p class="mt-1 text-sm text-gray-400">Tạo món ăn mới cho cửa hàng</p>
-      </div>
-
-      <button type="button" (click)="close()" class="text-gray-400 transition hover:text-violet-300">
-        ✕
-      </button>
+<div class="space-y-4">
+  <div class="flex items-center gap-3">
+    <button type="button" (click)="close()" title="Quay lại"
+      class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#322a4a] bg-[#171322] text-gray-400 transition hover:text-violet-400">
+      <lucide-icon name="arrow-left" [size]="18"></lucide-icon>
+    </button>
+    <div>
+      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Thêm món ăn</h1>
+      <p class="mt-1 text-md text-gray-500">Tạo món ăn mới cho cửa hàng</p>
     </div>
+  </div>
+
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
 
     <div class="flex gap-2 border-b border-[#322a4a] px-5 py-3">
       <button type="button" (click)="mode.set('single')"
@@ -26,12 +27,12 @@
       </button>
     </div>
 
-    <div class="overflow-y-auto p-5">
+    <div class="p-5">
       @if (mode() === 'bulk') {
       <div class="grid gap-4">
         <div>
           <label class="mb-1 block text-sm font-medium text-gray-300">Danh mục</label>
-          <app-dropdown [options]="categoryOptions" [ngModel]="bulkCategoryId()" (ngModelChange)="bulkCategoryId.set($event)"
+          <app-dropdown [options]="categoryOptions()" [ngModel]="bulkCategoryId()" (ngModelChange)="bulkCategoryId.set($event)"
             placeholder="Chọn danh mục">
           </app-dropdown>
         </div>
@@ -113,7 +114,7 @@
 
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-300">Danh mục</label>
-            <app-dropdown [options]="categoryOptions" [(ngModel)]="form().storeFoodCategoryId"
+            <app-dropdown [options]="categoryOptions()" [(ngModel)]="form().storeFoodCategoryId"
               placeholder="Chọn danh mục">
             </app-dropdown>
           </div>
@@ -211,7 +212,7 @@
       </button>
 
       <button type="button" (click)="mode() === 'bulk' ? submitBulk() : submit()"
-        [disabled]="isSubmitting || isCheckingCode() || (mode() === 'single' && !!productCodeError()) || (mode() === 'bulk' && (bulkNames().length === 0 || !bulkCategoryId()))"
+        [disabled]="isSubmitting() || isCheckingCode() || (mode() === 'single' && !!productCodeError()) || (mode() === 'bulk' && (bulkNames().length === 0 || !bulkCategoryId()))"
         class="rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
         Lưu
       </button>

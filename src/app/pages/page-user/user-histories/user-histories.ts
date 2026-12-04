@@ -11,7 +11,7 @@ import {
 import { Router } from '@angular/router';
 import { OrderService } from '../../../common/services/order.service';
 import { ToastService } from '../../../common/services/toast.service';
-import { OrderResponse } from '../../../common/models/order.model';
+import { CustomerOrderSummary, OrderResponse } from '../../../common/models/order.model';
 import {
     getOrderDisplayStatus,
     getOrderDisplayStatusBadgeClass,
@@ -47,6 +47,7 @@ export class PageUserOrderHistoryComponent implements OnDestroy {
     cancelling = signal(false);
 
     orders = signal<OrderResponse[]>([]);
+    summary = signal<CustomerOrderSummary | null>(null);
     selectedOrder = signal<OrderResponse | null>(null);
 
     loading = signal(false);
@@ -88,10 +89,12 @@ export class PageUserOrderHistoryComponent implements OnDestroy {
 
                 this.orders.update(list => list.map(patch));
                 this.selectedOrder.update(order => order && patch(order));
+                this.loadSummary();
             });
     }
 
     loadOrders(): void {
+        this.loadSummary();
         this.page.set(1);
         this.loading.set(true);
 
@@ -105,6 +108,16 @@ export class PageUserOrderHistoryComponent implements OnDestroy {
                 this.loading.set(false);
                 this.toastService.error('Không tải được lịch sử đơn hàng');
             }
+        });
+    }
+
+    loadSummary(): void {
+        const request = this.authService.isLoggedIn()
+            ? this.orderService.getMyOrderSummary()
+            : this.orderService.getGuestOrderSummary(this.guestService.getGuestToken());
+
+        request.subscribe({
+            next: response => this.summary.set(response.data ?? null)
         });
     }
 

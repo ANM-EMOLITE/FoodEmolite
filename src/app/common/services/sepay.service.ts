@@ -35,6 +35,10 @@ export class SePayService {
         );
     }
 
+    syncTransactions(fromDate: string | null, toDate: string | null): Observable<BaseResponse<number>> {
+        return this.apiService.post<BaseResponse<number>, object>(API_ENDPOINT.SEPAY.TRANSACTIONS_SYNC, { fromDate, toDate });
+    }
+
     markHandled(id: number): Observable<BaseResponse<string>> {
         return this.apiService.put<BaseResponse<string>, object>(API_ENDPOINT.SEPAY.TRANSACTION_HANDLED(id), {});
     }

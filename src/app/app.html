@@ -1,2 +1,9 @@
 <router-outlet />
 <app-toast />
+@if (unsavedChanges.isOpen()) {
+<div class="user-theme-scope font-dialogue">
+  <app-confirm-popup title="Xác nhận rời trang" message="Mọi thao tác của bạn hiện chưa được lưu. Rời trang sẽ mất các thay đổi này."
+    cancelText="Hoàn tác" confirmText="Xác nhận" (cancelled)="unsavedChanges.answer(false)" (confirmed)="unsavedChanges.answer(true)">
+  </app-confirm-popup>
+</div>
+}

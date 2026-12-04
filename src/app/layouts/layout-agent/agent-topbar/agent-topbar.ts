@@ -14,6 +14,7 @@ import { PosSearchService } from '../../../common/services/pos-search.service';
 import { StoreNotificationService } from '../../../common/services/store-notification.service';
 import { StoreNotificationGroup, StoreNotificationResponse } from '../../../common/models/store-notification.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
+import { SidebarStateService } from '../../../common/services/sidebar-state.service';
 
 const NOTIFICATION_PAGE_SIZE = 20;
 
@@ -32,6 +33,7 @@ export class AgentTopbarComponent {
   private readonly storeNotificationService = inject(StoreNotificationService);
 
   readonly authService = inject(AuthService);
+  readonly sidebarState = inject(SidebarStateService);
 
   title = signal('');
   profile = signal<MyProfileResponse | null>(null);

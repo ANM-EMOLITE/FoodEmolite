@@ -9,6 +9,7 @@ import {
     CreateGuestOrderRequest,
     CreateOrderRequest,
     CreateOrderResponse,
+    CustomerOrderSummary,
     OrderResponse,
     OrderSearchRequest,
     UpdatePayLaterPriceRequest,
@@ -54,6 +55,14 @@ export class OrderService {
 
     getGuestOrders(deviceId: string, page: number = 1, pageSize: number = 10): Observable<BaseTableResponse<OrderResponse>> {
         return this.apiService.get<BaseTableResponse<OrderResponse>>(API_ENDPOINT.ORDER.GUEST_MY, { deviceId, page, pageSize });
+    }
+
+    getMyOrderSummary(): Observable<BaseResponse<CustomerOrderSummary>> {
+        return this.apiService.get<BaseResponse<CustomerOrderSummary>>(API_ENDPOINT.ORDER.MY_SUMMARY);
+    }
+
+    getGuestOrderSummary(deviceId: string): Observable<BaseResponse<CustomerOrderSummary>> {
+        return this.apiService.get<BaseResponse<CustomerOrderSummary>>(API_ENDPOINT.ORDER.GUEST_MY_SUMMARY, { deviceId });
     }
 
     cancelByCustomer(id: number): Observable<BaseResponse<string>> {

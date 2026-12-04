@@ -1,17 +1,19 @@
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-  <div class="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-md bg-[#171322] border border-[#322a4a] shadow-xl">
-    <div class="flex items-center justify-between border-b border-[#322a4a] px-5 py-4">
-      <div>
-        <h2 class="text-base font-semibold text-violet-200">Chi tiết món ăn</h2>
-        <p class="mt-1 text-sm text-gray-400">Cập nhật thông tin món ăn</p>
-      </div>
-
-      <button type="button" (click)="close()" class="text-gray-400 transition hover:text-violet-300">
-        ✕
-      </button>
+<div class="space-y-4">
+  <div class="flex items-center gap-3">
+    <button type="button" (click)="close()" title="Quay lại"
+      class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#322a4a] bg-[#171322] text-gray-400 transition hover:text-violet-400">
+      <lucide-icon name="arrow-left" [size]="18"></lucide-icon>
+    </button>
+    <div>
+      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Chỉnh sửa món ăn</h1>
+      <p class="mt-1 text-md text-gray-500">{{ food()?.foodName || 'Đang tải...' }}</p>
     </div>
+  </div>
 
-    <div class="overflow-y-auto p-5">
+  @if (food(); as food) {
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
+
+    <div class="p-5">
       <div class="grid gap-5 md:grid-cols-[160px_1fr]">
         <label
           class="group relative flex h-36 w-36 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-[#322a4a] bg-[#1a1628]">
@@ -63,7 +65,7 @@
 
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-300">Danh mục</label>
-            <app-dropdown [options]="categoryOptions" [(ngModel)]="form().storeFoodCategoryId"
+            <app-dropdown [options]="categoryOptions()" [(ngModel)]="form().storeFoodCategoryId"
               placeholder="Chọn danh mục">
             </app-dropdown>
           </div>
@@ -163,7 +165,7 @@
     </div>
 
     <div class="flex justify-between gap-2 border-t border-[#322a4a] px-5 py-4">
-      <button type="button" (click)="delete()" [disabled]="isSubmitting"
+      <button type="button" (click)="isDeleteOpen.set(true)" [disabled]="isSubmitting()"
         class="rounded-md border border-red-500/30 px-4 py-2.5 text-sm font-medium text-red-400 transition hover:bg-red-500/10 disabled:opacity-50">
         Xóa
       </button>
@@ -174,11 +176,18 @@
           Hủy
         </button>
 
-        <button type="button" (click)="submit()" [disabled]="isSubmitting"
+        <button type="button" (click)="submit()" [disabled]="isSubmitting()"
           class="rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
           Lưu
         </button>
       </div>
     </div>
   </div>
+  }
 </div>
+
+@if (isDeleteOpen()) {
+<app-confirm-popup title="Xoá món ăn" [message]="'Xoá món ' + (food()?.foodName ?? '') + '? Thao tác này không thể hoàn tác.'"
+  confirmText="Xoá" [isSubmitting]="isSubmitting()" (cancelled)="isDeleteOpen.set(false)" (confirmed)="delete()">
+</app-confirm-popup>
+}

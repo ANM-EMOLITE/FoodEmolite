@@ -1,4 +1,4 @@
-export type FilterFieldType = 'text' | 'select' | 'date';
+export type FilterFieldType = 'text' | 'select' | 'date' | 'dateRange';
 
 export type FilterValue = string | number | boolean | null;
 
@@ -13,6 +13,8 @@ export interface FilterField {
   type: FilterFieldType;
   placeholder?: string;
   options?: FilterOption[];
+  /** Với type dateRange: key chứa ngày kết thúc (key chính là ngày bắt đầu). */
+  toKey?: string;
   /** Ẩn vào nhóm "Bộ lọc nâng cao" (bấm nút mới hiện). */
   advanced?: boolean;
 }

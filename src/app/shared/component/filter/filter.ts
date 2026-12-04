@@ -23,6 +23,7 @@ import { debounceTime } from 'rxjs';
 
 import { DropdownComponent } from '../dropdown/dropdown';
 import { DatePickerComponent } from '../date-picker/date-picker';
+import { DateRangePickerComponent, DateRangeValue } from '../date-range-picker/date-range-picker';
 
 import { FilterField } from '../../../common/models/front-end/filter/filter-field.model';
 
@@ -34,7 +35,8 @@ import { FilterField } from '../../../common/models/front-end/filter/filter-fiel
         CommonModule,
         ReactiveFormsModule,
         DropdownComponent,
-        DatePickerComponent
+        DatePickerComponent,
+        DateRangePickerComponent
     ],
 
     templateUrl: './filter.html',
@@ -70,7 +72,7 @@ export class FilterComponent implements OnInit, OnChanges {
 
     /** Có bộ lọc nào khác giá trị mặc định không — không có thì disable nút "Đặt lại". */
     get hasActiveFilter(): boolean {
-        return this.fields.some(field => !this.isDefault(field.key, this.form?.get(field.key)?.value));
+        return this.fieldKeys().some(key => !this.isDefault(key, this.form?.get(key)?.value));
     }
 
     /** Nút "Đặt lại" trong popover: bật khi đang áp dụng hoặc đang nhập dở bộ lọc nâng cao. */
@@ -100,13 +102,9 @@ export class FilterComponent implements OnInit, OnChanges {
 
         const controls: any = {};
 
-        this.fields.forEach(field => {
-
-            this.defaultValues[field.key] = this.initialValues?.[field.key] ?? '';
-
-            controls[field.key] = [
-                this.defaultValues[field.key]
-            ];
+        this.fieldKeys().forEach(key => {
+            this.defaultValues[key] = this.initialValues?.[key] ?? '';
+            controls[key] = [this.defaultValues[key]];
         });
 
         this.form = this.fb.group(controls);
@@ -132,14 +130,22 @@ export class FilterComponent implements OnInit, OnChanges {
             return;
         }
 
-        this.fields.forEach(field => {
-            if (!this.form.contains(field.key)) {
-                this.defaultValues[field.key] = this.initialValues?.[field.key] ?? '';
-                this.form.addControl(field.key, this.fb.control(this.defaultValues[field.key]), { emitEvent: false });
+        this.fieldKeys().forEach(key => {
+            if (!this.form.contains(key)) {
+                this.defaultValues[key] = this.initialValues?.[key] ?? '';
+                this.form.addControl(key, this.fb.control(this.defaultValues[key]), { emitEvent: false });
             }
         });
 
         this.splitFields();
+    }
+
+    private fieldKeys(): string[] {
+        return this.fields.flatMap(field => field.toKey ? [field.key, field.toKey] : [field.key]);
+    }
+
+    onRangeChange(field: FilterField, range: DateRangeValue): void {
+        this.form.patchValue({ [field.key]: range.from, [field.toKey!]: range.to });
     }
 
     private splitFields(): void {
@@ -207,8 +213,8 @@ export class FilterComponent implements OnInit, OnChanges {
 
         const resetValues: any = {};
 
-        this.fields.forEach(field => {
-            resetValues[field.key] = this.defaultValues[field.key] ?? '';
+        this.fieldKeys().forEach(key => {
+            resetValues[key] = this.defaultValues[key] ?? '';
         });
 
         this.form.reset(resetValues);
