@@ -91,6 +91,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     private readonly cartStateService = inject(CartStateService);
     private readonly orderLinkService = inject(OrderLinkService);
     private qrOrderCode: string | null = null;
+    private paymentInterval?: ReturnType<typeof setInterval>;
     private nextCartItemId = 1;
     private restoredCartFor: string | null = null;
 
@@ -676,6 +677,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     ngOnDestroy() {
         this.historyTour.blocked.set(false);
         this.hidePaymentHint();
+        this.stopPaymentPolling();
         this.realtimeService.disconnect();
     }
 
@@ -1199,16 +1201,37 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         }, 450);
     }
 
-    /** Popup QR tự đóng khi cửa hàng xác nhận thanh toán / huỷ đơn — nhận qua SignalR (OrderStatusChanged). */
     private startPaymentPolling(orderCode: string) {
         this.qrOrderCode = orderCode;
         this.paidOrderCode.set(null);
+        this.stopPaymentPolling();
+
+        this.paymentInterval = setInterval(() => {
+            if (!this.isQrPopupOpen() || this.qrOrderCode !== orderCode) {
+                this.stopPaymentPolling();
+                return;
+            }
+
+            this.orderService.getPaymentStatus(orderCode).subscribe(res => {
+                const status = res.isSuccess ? res.data as OrderStatus : undefined;
+
+                if (status) {
+                    this.closeQrPopupOnStatusChange(orderCode, status);
+                }
+            });
+        }, 3000);
+    }
+
+    private stopPaymentPolling(): void {
+        clearInterval(this.paymentInterval);
+        this.paymentInterval = undefined;
     }
 
     private closeQrPopupOnStatusChange(orderCode: string, status: OrderStatus): void {
         if (!this.isQrPopupOpen() || orderCode !== this.qrOrderCode || status === OrderStatus.Unpaid) return;
 
         this.qrOrderCode = null;
+        this.stopPaymentPolling();
 
         if (status === OrderStatus.Paid) {
             this.paidOrderCode.set(orderCode);
