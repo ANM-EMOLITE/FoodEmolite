@@ -113,6 +113,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     categories = signal<StoreFoodCategoryResponse[]>([]);
     selectedCategoryId = signal<number | null>(null);
     isQrPopupOpen = signal(false);
+    paidOrderCode = signal<string | null>(null);
     qrData = signal<any>(null);
     storeRefCode = signal('');
     isFromDirectLink = signal(false);
@@ -353,6 +354,10 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         this.realtimeService.orderStatusChanged$
             .pipe(takeUntilDestroyed())
             .subscribe(notification => this.closeQrPopupOnStatusChange(notification.orderCode, notification.orderStatus));
+
+        this.realtimeService.orderPaid$
+            .pipe(takeUntilDestroyed())
+            .subscribe(notification => this.closeQrPopupOnStatusChange(notification.orderCode, OrderStatus.Paid));
 
         this.realtimeService.promotionStatusChanged$
             .pipe(takeUntilDestroyed())
@@ -1197,13 +1202,20 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     /** Popup QR tự đóng khi cửa hàng xác nhận thanh toán / huỷ đơn — nhận qua SignalR (OrderStatusChanged). */
     private startPaymentPolling(orderCode: string) {
         this.qrOrderCode = orderCode;
+        this.paidOrderCode.set(null);
     }
 
     private closeQrPopupOnStatusChange(orderCode: string, status: OrderStatus): void {
         if (!this.isQrPopupOpen() || orderCode !== this.qrOrderCode || status === OrderStatus.Unpaid) return;
 
-        this.isQrPopupOpen.set(false);
         this.qrOrderCode = null;
+
+        if (status === OrderStatus.Paid) {
+            this.paidOrderCode.set(orderCode);
+            return;
+        }
+
+        this.isQrPopupOpen.set(false);
 
         if (status === OrderStatus.Cancelled || status === OrderStatus.Refunded) {
             this.toastService.error('Đơn hàng đã bị hủy');
