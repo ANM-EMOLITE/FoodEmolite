@@ -24,6 +24,10 @@ import {
 } from 'ng-apexcharts';
 
 import { RevenueService } from '../../../common/services/revenue.service';
+import { ProfileService } from '../../../common/services/profile.service';
+import { ToastService } from '../../../common/services/toast.service';
+import { exportRevenueReportExcel } from '../../../common/utils/revenue-report-export';
+import { LucideAngularModule } from 'lucide-angular';
 import {
     AgentRevenueResponse,
     RevenueGroupBy
@@ -32,6 +36,7 @@ import {
 import { DropdownComponent, DropdownOption } from '../../../shared/component/dropdown/dropdown';
 import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 import { ORDER_DISPLAY_STATUS_TEXT, OrderDisplayStatus } from '../../../common/utils/order-status';
+import { placeTooltip } from '../../../common/utils/tooltip-position';
 
 export type LineChartOptions = {
     series: ApexAxisChartSeries;
@@ -79,12 +84,25 @@ export type DonutChartOptions = {
         FormsModule,
         NgApexchartsModule,
         DropdownComponent,
-        TooltipDirective
+        TooltipDirective,
+        LucideAngularModule
     ],
     templateUrl: './agent-revenue.html'
 })
 export class AgentRevenueComponent {
     private readonly revenueService = inject(RevenueService);
+    private readonly profileService = inject(ProfileService);
+    private readonly toastService = inject(ToastService);
+
+    readonly exporting = signal(false);
+    readonly peakHours = computed(() => {
+        const hours = this.data()?.peakHours ?? [];
+        const max = Math.max(1, ...hours.map(x => x.orders));
+        const top = [...hours].filter(x => x.orders > 0).sort((a, b) => b.orders - a.orders).slice(0, 3).map(x => x.hour);
+        return hours.map(x => ({ ...x, percent: Math.round(x.orders / max * 100), isTop: top.includes(x.hour) }));
+    });
+    readonly topHoursText = computed(() => this.peakHours().filter(x => x.isTop).sort((a, b) => b.orders - a.orders)
+        .map(x => `${String(x.hour).padStart(2, '0')}h`).join(', '));
 
     readonly loading = signal(false);
 
@@ -175,6 +193,36 @@ export class AgentRevenueComponent {
             });
     }
 
+    exportExcel(): void {
+        const data = this.data();
+        if (!data || this.exporting()) return;
+
+        this.exporting.set(true);
+        const query = { fromDate: this.fromDate() || null, toDate: this.toDate() || null, groupBy: this.groupBy() };
+
+        this.profileService.getMyProfile().subscribe(profile =>
+            this.revenueService.getAgentTopProducts(query, 50).subscribe({
+                next: top => exportRevenueReportExcel({
+                    storeName: profile.data?.store?.storeName ?? '',
+                    fromDate: this.fromDate(),
+                    toDate: this.toDate(),
+                    groupBy: this.groupBy(),
+                    data,
+                    topProducts: top.data ?? []
+                })
+                    .catch(() => this.toastService.error('Xuất Excel thất bại'))
+                    .finally(() => this.exporting.set(false)),
+                error: () => {
+                    this.exporting.set(false);
+                    this.toastService.error('Xuất Excel thất bại');
+                }
+            }));
+    }
+
+    exportPdf(): void {
+        window.print();
+    }
+
     resetFilter(): void {
         this.fromDate.set('');
         this.toDate.set('');
@@ -247,19 +295,7 @@ export class AgentRevenueComponent {
             return;
         }
 
-        const rect = tooltip.getBoundingClientRect();
-
-        let top = event.clientY - rect.height - 12;
-        let left = event.clientX - rect.width / 2;
-
-        if (top < 4) {
-            top = event.clientY + 16;
-        }
-
-        left = Math.min(Math.max(left, 4), window.innerWidth - rect.width - 4);
-
-        tooltip.style.top = `${top}px`;
-        tooltip.style.left = `${left}px`;
+        placeTooltip(tooltip, event.clientX, event.clientY - 4, event.clientY + 8);
     }
 
     private hideDonutTooltip(): void {

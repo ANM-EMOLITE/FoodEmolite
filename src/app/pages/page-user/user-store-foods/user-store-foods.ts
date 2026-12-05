@@ -1,6 +1,9 @@
 import { HistoryTourService } from '../../../common/services/history-tour.service';
 import { LucideAngularModule } from 'lucide-angular';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
+import { LoyaltyService } from '../../../common/services/loyalty.service';
+import { computeLoyaltyDiscount, CustomerLoyalty, describeLoyaltyReward } from '../../../common/models/loyalty.model';
+import { UserLoyaltyPopupComponent } from './user-loyalty-popup/user-loyalty-popup';
 import {
     Component,
     ElementRef,
@@ -73,7 +76,7 @@ interface CartItem {
 
 @Component({
     selector: 'app-page-user-store-foods',
-    imports: [PopUpUserFoodOptionsComponent, TooltipDirective, LucideAngularModule, DecimalPipe],
+    imports: [PopUpUserFoodOptionsComponent, TooltipDirective, LucideAngularModule, DecimalPipe, NgTemplateOutlet, UserLoyaltyPopupComponent],
     templateUrl: './user-store-foods.html',
     styleUrl: './user-store-foods.css'
 })
@@ -232,7 +235,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         const result: StoreFoodResponse[] = [];
 
         for (const item of this.cart()) {
-            if (!seen.has(item.food.id)) {
+            if (!seen.has(item.food.id) && item.food.price > 0) {
                 seen.add(item.food.id);
                 result.push(item.food);
             }
@@ -267,6 +270,27 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     totalAmount = computed(() =>
         this.cart().reduce((total, item) => total + this.getLineTotal(item), 0)
     );
+
+    private readonly loyaltyService = inject(LoyaltyService);
+    readonly describeReward = describeLoyaltyReward;
+    loyalty = signal<CustomerLoyalty | null>(null);
+    loyaltyOpen = signal(false);
+    loyaltyDeviceId = computed(() => this.isLoggedIn() ? null : this.guestService.guestToken());
+    selectedVoucherId = signal<number | null>(null);
+
+    voucherOptions = computed(() => {
+        const lines = this.cart().map(item => ({ storeFoodId: item.food.id, quantity: item.quantity, lineTotal: this.getLineTotal(item) }));
+        return (this.loyalty()?.vouchers ?? []).map(voucher => ({
+            voucher,
+            discount: computeLoyaltyDiscount(voucher, lines, this.totalAmount())
+        }));
+    });
+
+    loyaltyDiscount = computed(() =>
+        this.voucherOptions().find(x => x.voucher.id === this.selectedVoucherId())?.discount ?? 0
+    );
+
+    payableAmount = computed(() => Math.max(0, this.totalAmount() - this.loyaltyDiscount()));
 
     /** Tổng số tiền được giảm nhờ khuyến mãi (chênh lệch giá gốc - giá đã giảm), hiện phía trên Tổng tiền. */
     totalDiscountAmount = computed(() =>
@@ -460,12 +484,31 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         this.loadCategories();
         this.loadFoods();
         this.loadActivePromotions();
+        this.loadLoyalty();
         this.realtimeService.joinPublicStoreGroup(storeRefCode);
         this.storeService.getByRefCode(storeRefCode).subscribe(response => {
             if (response.isSuccess && response.data) {
                 this.selectedStoreService.setStore(response.data);
             }
         });
+    }
+
+    loadLoyalty(): void {
+        const refCode = this.storeRefCode();
+        if (!refCode || !this.isDeliveryOrder) return;
+
+        this.loyaltyService.getCustomerLoyalty(refCode, this.loyaltyDeviceId()).subscribe({
+            next: response => {
+                const data = response.data ?? null;
+                this.loyalty.set(data);
+                if (!data?.vouchers.some(x => x.id === this.selectedVoucherId())) this.selectedVoucherId.set(null);
+            }
+        });
+    }
+
+    toggleVoucher(id: number): void {
+        this.selectedVoucherId.update(current => current === id ? null : id);
+        if (this.paymentMethod() === 'WALLET' && (this.walletBalance() ?? 0) < this.payableAmount()) this.paymentMethod.set(null);
     }
 
     loadActivePromotions(): void {
@@ -528,7 +571,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
 
     setPaymentMethod(method: PaymentMethod): void {
         if (this.hasPayLaterItem() && method !== 'CASH') return;
-        if (method === 'WALLET' && (this.walletBalance() ?? 0) < this.totalAmount()) return;
+        if (method === 'WALLET' && (this.walletBalance() ?? 0) < this.payableAmount()) return;
 
         this.paymentMethod.set(method);
         this.hidePaymentHint();
@@ -577,7 +620,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
 
         const promo = this.storeWideDiscountPromotions()[0];
 
-        if (promo && this.showStoreWideDiscountPreview()) {
+        if (promo && this.showStoreWideDiscountPreview() && food.price > 0) {
             return {
                 hasPromotion: true,
                 originalPrice: food.price,
@@ -692,7 +735,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         this.historyTour.blocked.set(false);
         this.hidePaymentHint();
         this.stopPaymentPolling();
-        this.realtimeService.disconnect();
+        this.realtimeService.leavePublicStoreGroup();
 
         if (this.isDeliveryOrder) {
             this.posSearchService.keyword.set('');
@@ -1076,6 +1119,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
             selectedGifts: this.selectedGifts(),
             selectedStoreWideDiscounts: this.selectedStoreWideDiscounts(),
             promoCode: this.appliedPromoCode(),
+            loyaltyVoucherId: this.loyaltyDiscount() > 0 ? this.selectedVoucherId() : null,
             paymentMethod,
             // Thông tin nhận hàng (nếu khách đã nhập ở trang "Thông tin nhận hàng") — không bắt buộc
             ...(this.isDeliveryOrder ? this.deliveryInfoService.toOrderRequest() : {})
@@ -1109,6 +1153,8 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
                 this.selectedStoreWideDiscounts.set([]);
                 this.appliedPromoCode.set(null);
                 this.promoCodeInput.set('');
+                this.selectedVoucherId.set(null);
+                this.loadLoyalty();
 
                 const currentRefCode = this.storeRefCode();
                 if (currentRefCode) {

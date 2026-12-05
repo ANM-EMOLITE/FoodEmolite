@@ -1,10 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { UserTopbarComponent } from "./user-topbar/user-topbar";
 import { UserFooterComponent } from "./user-footer/user-footer";
 import { HistoryTourComponent } from './history-tour/history-tour';
 import { URL_ENDPOINT } from '../../common/constants/url-endpoint';
+import { UserNotificationService } from '../../common/services/user-notification.service';
 
 @Component({
   selector: 'app-layout-user',
@@ -23,6 +24,8 @@ export class LayoutUserComponent {
   showFooter = signal(this.isWelcomeUrl(this.router.url));
 
   constructor() {
+    inject(UserNotificationService).start(inject(DestroyRef));
+
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(event => {

@@ -30,7 +30,7 @@ export class PageAgentSettingsPaymentComponent implements HasUnsavedChanges {
     readonly isDirty = computed(() =>
         this.allowCash() !== this.saved.allowCash || this.allowBankTransfer() !== this.saved.allowBankTransfer);
 
-    readonly isValid = computed(() => this.allowCash() || this.allowBankTransfer());
+    readonly isValid = computed(() => (this.allowCash() || this.allowBankTransfer()) && (!this.allowBankTransfer() || this.hasBankAccount()));
 
     hasUnsavedChanges(): boolean {
         return !this.loading() && this.isDirty();
@@ -57,6 +57,7 @@ export class PageAgentSettingsPaymentComponent implements HasUnsavedChanges {
     }
 
     toggleBankTransfer(): void {
+        if (!this.allowBankTransfer() && !this.hasBankAccount()) return;
         this.allowBankTransfer.update(v => !v);
     }
 
@@ -83,11 +84,7 @@ export class PageAgentSettingsPaymentComponent implements HasUnsavedChanges {
 
                 this.saved = { allowCash: this.allowCash(), allowBankTransfer: this.allowBankTransfer() };
 
-                if (response.data === 'NO_BANK_ACCOUNT') {
-                    this.toastService.error(response.message);
-                } else {
-                    this.toastService.success(response.message || 'Đã lưu phương thức thanh toán');
-                }
+                this.toastService.success(response.message || 'Đã lưu phương thức thanh toán');
             },
             error: () => {
                 this.isSubmitting.set(false);

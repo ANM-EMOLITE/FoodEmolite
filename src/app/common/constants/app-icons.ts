@@ -7,6 +7,7 @@ import {
     Bell,
     Boxes,
     Calendar,
+    Camera,
     CalendarArrowDown,
     CalendarArrowUp,
     ChartColumn,
@@ -28,6 +29,11 @@ import {
     Clock3,
     Coins,
     Copy,
+    CalendarPlus,
+    Printer,
+    Download,
+    Eye,
+    EyeOff,
     FileChartColumn,
     Handshake,
     History,
@@ -52,6 +58,8 @@ import {
     ReceiptText,
     Search,
     RotateCw,
+    ZoomIn,
+    ZoomOut,
     Send,
     Settings,
     ShoppingBag,
@@ -70,7 +78,12 @@ import {
     UtensilsCrossed,
     Wallet,
     Warehouse,
-    X
+    X,
+    Star,
+    ImagePlus,
+    MessageSquareText,
+    Info,
+    Gift
 } from 'lucide-angular';
 
 export const APP_ICONS = {
@@ -82,6 +95,7 @@ export const APP_ICONS = {
     Bell,
     Boxes,
     Calendar,
+    Camera,
     CalendarArrowDown,
     CalendarArrowUp,
     ChartColumn,
@@ -127,6 +141,13 @@ export const APP_ICONS = {
     ReceiptText,
     Search,
     RotateCw,
+    Eye,
+    EyeOff,
+    Download,
+    Printer,
+    CalendarPlus,
+    ZoomIn,
+    ZoomOut,
     Send,
     Settings,
     ShoppingBag,
@@ -145,5 +166,10 @@ export const APP_ICONS = {
     UtensilsCrossed,
     Wallet,
     Warehouse,
-    X
+    X,
+    Star,
+    ImagePlus,
+    MessageSquareText,
+    Info,
+    Gift
 };

@@ -30,7 +30,8 @@ export const AGENT_NAV: AgentNavEntry[] = [
     children: [
       { label: 'Đơn Hàng', path: URL_ENDPOINT.AGENT_ORDERS, icon: 'receipt-text' },
       { label: 'POS Bán Hàng', path: `/${URL_ENDPOINT.POS}`, icon: 'monitor-smartphone', isPos: true },
-      { label: 'Khuyến Mãi', path: URL_ENDPOINT.AGENT_PROMOTIONS, icon: 'ticket-percent' }
+      { label: 'Khuyến Mãi', path: URL_ENDPOINT.AGENT_PROMOTIONS, icon: 'ticket-percent' },
+      { label: 'Đánh Giá', path: URL_ENDPOINT.AGENT_REVIEWS, icon: 'star' }
     ]
   },
   {

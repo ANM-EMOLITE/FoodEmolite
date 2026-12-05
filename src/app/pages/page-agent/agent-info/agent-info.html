@@ -30,15 +30,11 @@
         <div>
           <label
             class="group relative flex h-36 w-36 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-white/5 bg-violet-50">
-            @if (avatarPreview()) {
-            <img [src]="avatarPreview()" class="h-full w-full object-cover" />
-            } @else {
-            <span class="text-sm text-blue-400">Avatar</span>
-            }
+            <img [src]="avatarPreview() || defaultAvatar" alt="" class="h-full w-full object-cover" />
 
             <div
-              class="absolute inset-0 flex items-center justify-center bg-white/5 text-sm font-medium text-white opacity-0 transition group-hover:opacity-100">
-              Chọn ảnh
+              class="absolute inset-0 flex items-center justify-center bg-black/50 text-[#ffffff] opacity-0 transition group-hover:opacity-100">
+              <lucide-icon name="camera" [size]="28"></lucide-icon>
             </div>
 
             <input type="file" accept="image/*" (change)="onAvatarChange($event)" class="hidden" />
@@ -47,70 +43,112 @@
 
         <div class="grid gap-4 md:grid-cols-2">
           <div>
-            <label class="mb-1 block text-sm font-medium text-gray-700">Họ tên</label>
-            <input type="text" [(ngModel)]="personalForm().fullName" class="h-[42px] w-full rounded-lg border border-[#322a4a]
-                       bg-[#1a1628]
-                       px-3 text-sm text-white
-                       placeholder:text-gray-500
-                       outline-none transition
-                       hover:border-violet-500/60
-                       focus:border-violet-500
-                       focus:ring-2 focus:ring-violet-500/20" />
+            <label class="mb-1 block text-sm font-medium text-gray-700">Họ tên <span class="text-red-500">*</span></label>
+            <input type="text" maxlength="100" [ngModel]="personalForm().fullName" (ngModelChange)="patchPersonal({ fullName: $event })"
+              placeholder="Nhập họ tên" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" [ngClass]="showError('fullName') ? 'border-red-500' : 'border-[#322a4a]'" />
+            @if (showError('fullName'); as message) {
+            <p class="mt-1 text-xs text-red-500">{{ message }}</p>
+            }
           </div>
 
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-700">Số điện thoại</label>
-            <input type="text" [(ngModel)]="personalForm().phoneNumber" class="h-[42px] w-full rounded-lg border border-[#322a4a]
-                       bg-[#1a1628]
-                       px-3 text-sm text-white
-                       placeholder:text-gray-500
-                       outline-none transition
-                       hover:border-violet-500/60
-                       focus:border-violet-500
-                       focus:ring-2 focus:ring-violet-500/20" />
+            <input type="tel" inputmode="tel" maxlength="15" [ngModel]="personalForm().phoneNumber" (ngModelChange)="patchPersonal({ phoneNumber: $event })"
+              placeholder="VD: 0901234567" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" [ngClass]="showError('phoneNumber') ? 'border-red-500' : 'border-[#322a4a]'" />
+            @if (showError('phoneNumber'); as message) {
+            <p class="mt-1 text-xs text-red-500">{{ message }}</p>
+            }
           </div>
 
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-700">Giới tính</label>
-            <input type="text" [(ngModel)]="personalForm().gender" class="h-[42px] w-full rounded-lg border border-[#322a4a]
-                       bg-[#1a1628]
-                       px-3 text-sm text-white
-                       placeholder:text-gray-500
-                       outline-none transition
-                       hover:border-violet-500/60
-                       focus:border-violet-500
-                       focus:ring-2 focus:ring-violet-500/20" />
+            <app-dropdown [options]="genderOptions" [value]="personalForm().gender || null" placeholder="Chọn giới tính"
+              (changed)="patchPersonal({ gender: $event?.value?.toString() || '' })"></app-dropdown>
           </div>
 
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-700">Ngày sinh</label>
-            <app-date-picker [value]="personalForm().dateOfBirth" placeholder="Chọn ngày sinh"
-              (valueChange)="onDateOfBirthChange($event)"></app-date-picker>
+            <app-date-picker [value]="personalForm().dateOfBirth" placeholder="Chọn ngày sinh" [min]="minBirthDate" [max]="today"
+              startView="years" (valueChange)="patchPersonal({ dateOfBirth: $event })"></app-date-picker>
+            @if (showError('dateOfBirth'); as message) {
+            <p class="mt-1 text-xs text-red-500">{{ message }}</p>
+            }
           </div>
 
           <div class="md:col-span-2">
             <label class="mb-1 block text-sm font-medium text-gray-700">Địa chỉ</label>
-            <textarea rows="3" [(ngModel)]="personalForm().address" class="h-[42px] w-full rounded-lg border border-[#322a4a]
-                       bg-[#1a1628]
-                       px-3 text-sm text-white
-                       placeholder:text-gray-500
-                       outline-none transition
-                       hover:border-violet-500/60
-                       focus:border-violet-500
-                       focus:ring-2 focus:ring-violet-500/20"></textarea>
+            <textarea rows="3" maxlength="255" [ngModel]="personalForm().address" (ngModelChange)="patchPersonal({ address: $event })"
+              placeholder="Nhập địa chỉ" class="min-h-[84px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
+            @if (showError('address'); as message) {
+            <p class="mt-1 text-xs text-red-500">{{ message }}</p>
+            }
           </div>
 
-          <div class="md:col-span-2 flex justify-end">
+          <div class="md:col-span-2 flex items-center justify-end">
             <button type="button" (click)="savePersonalInfo()" [disabled]="!isPersonalChanged() || isSubmitting()"
-              class="flex items-center justify-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
+              class="flex items-center justify-center gap-2 rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
               Lưu
             </button>
           </div>
         </div>
       </div>
+      @if (cropFile(); as file) {
+      <app-image-cropper [file]="file" [round]="true" title="Chỉnh ảnh đại diện" (cropped)="onAvatarCropped($event)"
+        (cancelled)="cropFile.set(null)"></app-image-cropper>
+      }
       }
 
       @if (activeTab() === 'bank') {
+      @if (bankAccounts().length) {
+      <div class="mb-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-base font-semibold text-white">Tài khoản đã lưu ({{ bankAccounts().length }}/5)</p>
+          @if (bankFormMode() === 'closed' && bankAccounts().length < 5) {
+          <button type="button" (click)="openBankForm(null)"
+            class="flex cursor-pointer items-center gap-1.5 rounded-md bg-violet-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-violet-500">
+            <lucide-icon name="plus" [size]="15"></lucide-icon> Thêm tài khoản
+          </button>
+          }
+        </div>
+        @for (bank of bankAccounts(); track bank.id) {
+        <div class="flex flex-wrap items-center gap-3 rounded-lg border p-4"
+          [ngClass]="bank.isDefault ? 'border-violet-500/60 bg-violet-500/5' : 'border-[#322a4a] bg-[#1a1628]'">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sky-500/10 text-sky-500">
+            <lucide-icon name="landmark" [size]="18"></lucide-icon>
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="text-sm font-semibold text-white">{{ bank.bankName }} · {{ bank.accountNumber }}</p>
+              @if (bank.isDefault) {
+              <span class="rounded-full bg-violet-500/15 px-2 py-0.5 text-xs font-medium text-violet-300">Nhận tiền</span>
+              }
+            </div>
+            <p class="mt-0.5 text-sm text-gray-500">{{ bank.accountHolderName }}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            @if (!bank.isDefault) {
+            <button type="button" (click)="setDefaultBank(bank)" [disabled]="isSubmitting()"
+              class="cursor-pointer whitespace-nowrap rounded-md border border-violet-500/40 px-3 py-1.5 text-xs text-violet-300 transition hover:bg-violet-500/10 disabled:opacity-50 sm:text-sm">
+              Dùng để nhận tiền
+            </button>
+            }
+            <button type="button" (click)="openBankForm(bank)" [disabled]="isSubmitting()"
+              class="cursor-pointer rounded-md border border-[#322a4a] px-3 py-1.5 text-xs text-gray-400 transition hover:bg-white/5 disabled:opacity-50 sm:text-sm">
+              Sửa
+            </button>
+            <button type="button" (click)="deleteBankTarget.set(bank)" [disabled]="isSubmitting()"
+              class="cursor-pointer rounded-md border border-red-500/40 px-3 py-1.5 text-xs text-red-500 transition hover:bg-red-500/10 disabled:opacity-50 sm:text-sm">
+              Xoá
+            </button>
+          </div>
+        </div>
+        }
+        <p class="text-xs text-gray-500">Khách chuyển khoản sẽ quét mã QR của tài khoản "Nhận tiền".</p>
+      </div>
+      }
+
+      @if (bankFormMode() !== 'closed') {
+      <p class="mb-3 text-base font-semibold text-white">{{ bankFormMode() === 'new' ? 'Thêm tài khoản ngân hàng' : 'Sửa tài khoản ngân hàng' }}</p>
       <div class="grid gap-6 lg:grid-cols-[1fr_260px]">
         <div class="grid gap-4 md:grid-cols-2">
           <div class="md:col-span-2">
@@ -132,37 +170,40 @@
 
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-700">Số tài khoản</label>
-            <input type="text" [(ngModel)]="bankForm().accountNumber" (ngModelChange)="updateQr()" class="h-[42px] w-full rounded-lg border border-[#322a4a]
-                       bg-[#1a1628]
-                       px-3 text-sm text-white
-                       placeholder:text-gray-500
-                       outline-none transition
-                       hover:border-violet-500/60
-                       focus:border-violet-500
-                       focus:ring-2 focus:ring-violet-500/20" />
+            <input #accountNumberInput type="text" inputmode="numeric" maxlength="19" [ngModel]="bankForm().accountNumber" (ngModelChange)="patchBank({ accountNumber: $event }, accountNumberInput)"
+              placeholder="VD: 0123456789" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+              [ngClass]="bankError('accountNumber') ? 'border-red-500' : 'border-[#322a4a]'" />
+            @if (bankError('accountNumber'); as message) {
+            <p class="mt-1 text-xs text-red-500">{{ message }}</p>
+            }
           </div>
 
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-700">Tên chủ tài khoản</label>
-            <input type="text" [(ngModel)]="bankForm().accountHolderName" (ngModelChange)="updateQr()" class="h-[42px] w-full rounded-lg border border-[#322a4a]
-                       bg-[#1a1628]
-                       px-3 text-sm text-white
-                       placeholder:text-gray-500
-                       outline-none transition
-                       hover:border-violet-500/60
-                       focus:border-violet-500
-                       focus:ring-2 focus:ring-violet-500/20" />
+            <input #holderNameInput type="text" maxlength="100" autocapitalize="characters" [ngModel]="bankForm().accountHolderName" (ngModelChange)="patchBank({ accountHolderName: $event }, holderNameInput)"
+              placeholder="VD: NGUYEN VAN A" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+              [ngClass]="bankError('accountHolderName') ? 'border-red-500' : 'border-[#322a4a]'" />
+            @if (bankError('accountHolderName'); as message) {
+            <p class="mt-1 text-xs text-red-500">{{ message }}</p>
+            }
           </div>
 
+          @if (bankAccounts().length && !editingDefaultBank()) {
           <label class="flex items-center gap-2 text-sm text-gray-700">
-            <input type="checkbox" [(ngModel)]="bankForm().isDefault"
-              class="h-4 w-4 rounded border-blue-200 text-blue-600" />
-            Đặt làm tài khoản mặc định
+            <app-checkbox [checked]="bankForm().isDefault" (changed)="setBankDefault($event)" />
+            Dùng tài khoản này để nhận tiền
           </label>
+          }
 
-          <div class="md:col-span-2 flex justify-end">
-            <button type="button" (click)="saveBankAccount()" [disabled]="!isBankChanged() || isSubmitting()"
-              class="flex items-center justify-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
+          <div class="md:col-span-2 flex items-center justify-end gap-2">
+            @if (bankAccounts().length) {
+            <button type="button" (click)="closeBankForm()" [disabled]="isSubmitting()"
+              class="cursor-pointer rounded-md border border-[#322a4a] px-4 py-2 text-sm text-gray-400 transition hover:bg-white/5 disabled:opacity-50">
+              Huỷ
+            </button>
+            }
+            <button type="button" (click)="saveBankAccount()" [disabled]="!isBankChanged() || isSubmitting() || hasBankErrors()"
+              class="flex items-center justify-center gap-2 rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
               Lưu
             </button>
           </div>
@@ -184,6 +225,13 @@
         </div>
       </div>
       }
+      }
     </div>
   </div>
 </div>
+
+@if (deleteBankTarget(); as bank) {
+<app-confirm-popup title="Xoá tài khoản ngân hàng" confirmText="Xoá"
+  [message]="'Xoá tài khoản ' + bank.bankName + ' - ' + bank.accountNumber + '?' + (bank.isDefault ? ' Đây là tài khoản nhận tiền, hệ thống sẽ chuyển sang tài khoản khác.' : '')"
+  [isSubmitting]="isSubmitting()" (confirmed)="confirmDeleteBank()" (cancelled)="deleteBankTarget.set(null)" />
+}

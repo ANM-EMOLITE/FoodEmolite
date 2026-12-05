@@ -64,9 +64,9 @@ export function getPromotionalPrice(
     subtotal: number,
     totalQuantity: number
 ): PromotionalPriceInfo {
-    for (const promo of activePromotions) {
+    for (const promo of originalPrice > 0 ? activePromotions : []) {
         if (promo.promotionType === 'FIXED_PRICE') {
-            const item = promo.fixedPriceItems.find(i => i.storeFoodId === storeFoodId);
+            const item = promo.fixedPriceItems.find(i => i.storeFoodId === storeFoodId && i.fixedPrice < originalPrice);
 
             if (item) {
                 if (!isConditionMet(promo, subtotal, totalQuantity)) {

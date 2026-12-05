@@ -1,9 +1,10 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, throwError } from 'rxjs';
+import { catchError, tap, throwError } from 'rxjs';
 import { environment } from '../../../environment/environment';
 import { AuthService } from '../services/auth.service';
+import { ProfileService } from '../services/profile.service';
 import { ToastService } from '../services/toast.service';
 import { URL_ENDPOINT } from '../constants/url-endpoint';
 import { AGENT_STORE_FREE_PATHS, AGENT_VALIDATION_CODE } from './agent.guard';
@@ -21,6 +22,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const toastService = inject(ToastService);
   const router = inject(Router);
+  const profileService = inject(ProfileService);
 
   const request = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
   const isAuthApi = req.url.startsWith(`${environment.apiUrl}/auth/`);
@@ -30,6 +32,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const showErrorPage = (page: string) => router.navigate([`/${page}`], { skipLocationChange: true });
 
   return next(request).pipe(
+    tap(event => {
+      if (req.method !== 'GET' && event instanceof HttpResponse) profileService.clearMyProfileCache();
+    }),
     catchError((error: HttpErrorResponse) => {
       const code = error.error?.data;
       const message = error.error?.message;

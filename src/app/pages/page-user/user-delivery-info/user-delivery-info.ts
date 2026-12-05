@@ -1,3 +1,4 @@
+import { LucideAngularModule } from 'lucide-angular';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../common/services/auth.service';
@@ -28,9 +29,11 @@ interface ProfileForm {
  * Trang "Thông tin nhận hàng" (mở khi bấm avatar trên topbar user): tên khách vãng lai, SĐT, địa chỉ, ghim bản đồ.
  * User đã đăng nhập thì gộp luôn hồ sơ cá nhân (ảnh, họ tên, giới tính, ngày sinh) — SĐT/địa chỉ dùng chung.
  */
+import { ImageCropperComponent } from '../../../shared/component/image-cropper/image-cropper';
+
 @Component({
     selector: 'app-page-user-delivery-info',
-    imports: [DeliveryAddressFormComponent, DropdownComponent, DatePickerComponent],
+    imports: [DeliveryAddressFormComponent, DropdownComponent, DatePickerComponent, ImageCropperComponent, LucideAngularModule],
     templateUrl: './user-delivery-info.html'
 })
 export class PageUserDeliveryInfoComponent implements HasUnsavedChanges {
@@ -58,6 +61,7 @@ export class PageUserDeliveryInfoComponent implements HasUnsavedChanges {
     ];
     readonly profile = signal<ProfileForm>({ fullName: '', gender: '', dateOfBirth: '', avatarFile: null });
     readonly avatarPreview = signal('');
+    cropFile = signal<File | null>(null);
     readonly hasProfile = signal(false);
     readonly saving = signal(false);
 
@@ -111,10 +115,15 @@ export class PageUserDeliveryInfoComponent implements HasUnsavedChanges {
     }
 
     onAvatarChange(event: Event): void {
-        const file = (event.target as HTMLInputElement).files?.[0];
+        const input = event.target as HTMLInputElement;
+        const file = input.files?.[0];
+        input.value = '';
 
-        if (!file) return;
+        if (file) this.cropFile.set(file);
+    }
 
+    onAvatarCropped(file: File): void {
+        this.cropFile.set(null);
         this.patchProfile({ avatarFile: file });
         this.avatarPreview.set(URL.createObjectURL(file));
     }

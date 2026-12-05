@@ -16,10 +16,12 @@ import { HasUnsavedChanges, trackUnsavedChanges } from '../../../../common/guard
 import { DropdownComponent, DropdownOption } from '../../../../shared/component/dropdown/dropdown';
 import { CheckboxComponent } from '../../../../shared/component/checkbox/checkbox';
 import { ConfirmPopupComponent } from '../../../../shared/component/confirm-popup/confirm-popup';
+import { ImageCropperComponent } from '../../../../shared/component/image-cropper/image-cropper';
+import { MoneyInputComponent } from '../../../../shared/component/money-input/money-input';
 
 @Component({
   selector: 'app-page-agent-food-edit',
-  imports: [FormsModule, DropdownComponent, CheckboxComponent, LucideAngularModule, ConfirmPopupComponent],
+  imports: [FormsModule, DropdownComponent, CheckboxComponent, LucideAngularModule, ConfirmPopupComponent, ImageCropperComponent, MoneyInputComponent],
   templateUrl: './agent-food-edit.html'
 })
 export class PageAgentFoodEditComponent implements HasUnsavedChanges {
@@ -70,6 +72,8 @@ export class PageAgentFoodEditComponent implements HasUnsavedChanges {
   }
 
   thumbnailPreview = signal<string | null>(null);
+
+  cropFile = signal<File | null>(null);
 
   form = signal<UpdateStoreFoodRequest>({
     foodName: '',
@@ -123,9 +127,13 @@ export class PageAgentFoodEditComponent implements HasUnsavedChanges {
   onThumbnailChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
+    input.value = '';
 
-    if (!file) return;
+    if (file) this.cropFile.set(file);
+  }
 
+  onThumbnailCropped(file: File): void {
+    this.cropFile.set(null);
     this.form.update(value => ({
       ...value,
       thumbnailFile: file

@@ -34,6 +34,8 @@ export interface GuestSyncPreview {
   customerName: string | null;
   balance: number;
   orderCount: number;
+  accountBalance: number;
+  accountOrderCount: number;
 }
 
 export interface GuestSyncResult {

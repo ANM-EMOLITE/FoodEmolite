@@ -35,6 +35,7 @@ export const URL_ENDPOINT = {
   AGENT_REVENUE: 'revenue',
   AGENT_PRODUCT_REVENUE: 'product-revenue',
   AGENT_CUSTOMERS: 'customers',
+  AGENT_REVIEWS: 'reviews',
   AGENT_CUSTOMER_DETAIL: 'customers/:refCode',
   AGENT_ACTIVITY_LOGS: 'activity-logs',
   AGENT_DEBTS: 'debts',
@@ -49,6 +50,7 @@ export const URL_ENDPOINT = {
   AGENT_SETTINGS_PAYMENT: 'payment-methods',
   AGENT_SETTINGS_SEPAY: 'sepay',
   AGENT_SETTINGS_ORDER_LINKS: 'order-links',
+  AGENT_SETTINGS_LOYALTY: 'loyalty',
   AGENT_STORE: 'store',
 
   USER: 'user',

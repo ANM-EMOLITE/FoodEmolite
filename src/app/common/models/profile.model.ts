@@ -67,6 +67,7 @@ export interface CreateBankAccountRequest {
 }
 
 export interface UpdateBankAccountRequest {
+  id: number;
   bankName: string;
   bankCode?: string | null;
   accountNumber: string;

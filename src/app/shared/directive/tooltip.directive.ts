@@ -1,4 +1,5 @@
 import { Directive, ElementRef, HostListener, Input, OnDestroy, Renderer2, inject } from '@angular/core';
+import { placeTooltip } from '../../common/utils/tooltip-position';
 
 @Directive({
     selector: '[appTooltip]',
@@ -37,19 +38,7 @@ export class TooltipDirective implements OnDestroy {
         this.renderer.appendChild(document.body, tooltip);
 
         const hostRect = this.el.nativeElement.getBoundingClientRect();
-        const tooltipRect = tooltip.getBoundingClientRect();
-
-        let top = hostRect.top - tooltipRect.height - 8;
-        let left = hostRect.left + hostRect.width / 2 - tooltipRect.width / 2;
-
-        if (top < 4) {
-            top = hostRect.bottom + 8;
-        }
-
-        left = Math.min(Math.max(left, 4), window.innerWidth - tooltipRect.width - 4);
-
-        this.renderer.setStyle(tooltip, 'top', `${top}px`);
-        this.renderer.setStyle(tooltip, 'left', `${left}px`);
+        placeTooltip(tooltip, hostRect.left + hostRect.width / 2, hostRect.top, hostRect.bottom);
 
         this.tooltipEl = tooltip;
     }

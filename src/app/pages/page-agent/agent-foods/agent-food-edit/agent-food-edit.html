@@ -24,8 +24,8 @@
           }
 
           <div
-            class="absolute inset-0 flex items-center justify-center bg-black/60 text-sm font-medium text-white opacity-0 transition group-hover:opacity-100">
-            Chọn ảnh
+            class="absolute inset-0 flex items-center justify-center bg-black/50 text-[#ffffff] opacity-0 transition group-hover:opacity-100">
+            <lucide-icon name="camera" [size]="28"></lucide-icon>
           </div>
 
           <input type="file" accept="image/*" (change)="onThumbnailChange($event)" class="hidden" />
@@ -46,14 +46,12 @@
 
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-300">Giá</label>
-            <input type="number" [(ngModel)]="form().price"
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+            <app-money-input [(ngModel)]="form().price" placeholder="0"></app-money-input>
           </div>
 
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-300">Giá vốn</label>
-            <input type="number" min="0" [(ngModel)]="form().costPrice"
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+            <app-money-input [(ngModel)]="form().costPrice" placeholder="0"></app-money-input>
           </div>
 
           <div>
@@ -123,8 +121,7 @@
 
           <div class="mb-3 grid gap-3 md:grid-cols-[160px_1fr_1fr]">
             <label class="flex items-center gap-2 text-sm text-gray-300">
-              <input type="checkbox" [(ngModel)]="group.isRequired"
-                class="h-4 w-4 rounded border-[#322a4a] bg-[#1a1628] text-violet-600" />
+              <app-checkbox [checked]="group.isRequired" (changed)="group.isRequired = $event" />
               Bắt buộc
             </label>
           </div>
@@ -136,12 +133,10 @@
               <input type="text" [(ngModel)]="option.optionName" placeholder="Tên option"
                 class="h-[42px] rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
 
-              <input type="number" [(ngModel)]="option.additionalPrice" placeholder="Giá thêm"
-                class="h-[42px] rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              <app-money-input [(ngModel)]="option.additionalPrice" placeholder="Giá thêm"></app-money-input>
 
               <label class="flex items-center gap-2 text-sm text-gray-300">
-                <input type="checkbox" [(ngModel)]="option.isAvailable"
-                  class="h-4 w-4 rounded border-[#322a4a] bg-[#1a1628] text-violet-600" />
+                <app-checkbox [checked]="option.isAvailable" (changed)="option.isAvailable = $event" />
                 Bán
               </label>
 
@@ -190,4 +185,9 @@
 <app-confirm-popup title="Xoá món ăn" [message]="'Xoá món ' + (food()?.foodName ?? '') + '? Thao tác này không thể hoàn tác.'"
   confirmText="Xoá" [isSubmitting]="isSubmitting()" (cancelled)="isDeleteOpen.set(false)" (confirmed)="delete()">
 </app-confirm-popup>
+}
+
+@if (cropFile(); as file) {
+<app-image-cropper [file]="file" title="Chỉnh ảnh món" (cropped)="onThumbnailCropped($event)"
+  (cancelled)="cropFile.set(null)"></app-image-cropper>
 }

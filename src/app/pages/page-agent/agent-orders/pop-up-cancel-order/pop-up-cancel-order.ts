@@ -4,10 +4,14 @@ import { OrderService } from '../../../../common/services/order.service';
 import { ToastService } from '../../../../common/services/toast.service';
 import { CancelOrderImpact } from '../../../../common/models/order.model';
 import { CheckboxComponent } from '../../../../shared/component/checkbox/checkbox';
+import { DropdownComponent, DropdownOption } from '../../../../shared/component/dropdown/dropdown';
+import { FormsModule } from '@angular/forms';
+
+const OTHER_REASON = 'OTHER';
 
 @Component({
     selector: 'app-pop-up-cancel-order',
-    imports: [LucideAngularModule, CheckboxComponent],
+    imports: [LucideAngularModule, CheckboxComponent, DropdownComponent, FormsModule],
     templateUrl: './pop-up-cancel-order.html'
 })
 export class PopUpCancelOrderComponent implements OnInit {
@@ -25,6 +29,20 @@ export class PopUpCancelOrderComponent implements OnInit {
     readonly acknowledged = signal(false);
     readonly step = signal<'impact' | 'refund'>('impact');
     readonly refundToWallet = signal(true);
+    readonly otherReason = OTHER_REASON;
+    readonly reasonOptions: DropdownOption[] = [
+        { label: 'Hết món / hết nguyên liệu', value: 'Hết món / hết nguyên liệu' },
+        { label: 'Khách yêu cầu huỷ', value: 'Khách yêu cầu huỷ' },
+        { label: 'Không liên hệ được khách', value: 'Không liên hệ được khách' },
+        { label: 'Đơn trùng / đặt nhầm', value: 'Đơn trùng / đặt nhầm' },
+        { label: 'Cửa hàng quá tải, không kịp làm', value: 'Cửa hàng quá tải, không kịp làm' },
+        { label: 'Ngoài khu vực giao hàng', value: 'Ngoài khu vực giao hàng' },
+        { label: 'Lý do khác', value: OTHER_REASON }
+    ];
+    readonly reasonChoice = signal<string | null>(null);
+    readonly reasonText = signal('');
+    readonly reason = computed(() =>
+        this.reasonChoice() === OTHER_REASON ? this.reasonText().trim() : (this.reasonChoice() ?? ''));
 
     readonly warnings = computed(() => {
         const impact = this.impact();
@@ -127,7 +145,7 @@ export class PopUpCancelOrderComponent implements OnInit {
     confirm(): void {
         const impact = this.impact();
 
-        if (!impact || this.isSubmitting() || (impact.isPaid && !this.acknowledged())) {
+        if (!impact || this.isSubmitting() || !this.reason() || (impact.isPaid && !this.acknowledged())) {
             return;
         }
 
@@ -138,7 +156,7 @@ export class PopUpCancelOrderComponent implements OnInit {
 
         this.isSubmitting.set(true);
 
-        this.orderService.cancelOrder(this.orderId(), impact.canRefundToWallet && this.refundToWallet()).subscribe({
+        this.orderService.cancelOrder(this.orderId(), impact.canRefundToWallet && this.refundToWallet(), this.reason()).subscribe({
             next: response => {
                 this.isSubmitting.set(false);
 

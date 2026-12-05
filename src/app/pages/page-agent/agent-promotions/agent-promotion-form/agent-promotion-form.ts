@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -26,6 +26,7 @@ interface FoodItem {
     id: number;
     name: string;
     price: number;
+    isPayLater: boolean;
 }
 
 /** Giá trị khuyến mãi của 1 món — dùng chung cho cả 3 loại, mỗi loại chỉ đọc field của mình. */
@@ -52,6 +53,7 @@ interface PromotionFormState {
     conditionType: PromotionConditionType;
     conditionMinAmount: number | null;
     conditionMinQuantity: number | null;
+    maxUsageCount: number | null;
     // Chỉ dùng khi promotionType = PRODUCT_DISCOUNT: giảm giá toàn bộ sản phẩm, khách tự chọn 1 món lúc thanh toán
     applyToAllProducts: boolean;
 }
@@ -86,7 +88,7 @@ const defaultItemValue =(): ItemValue => ({
 
 @Component({
     selector: 'app-page-agent-promotion-form',
-    imports: [NgTemplateOutlet, FormsModule, DatePickerComponent, CheckboxComponent],
+    imports: [NgTemplateOutlet, NgClass, FormsModule, DatePickerComponent, CheckboxComponent],
     templateUrl: './agent-promotion-form.html'
 })
 export class PageAgentPromotionFormComponent implements HasUnsavedChanges {
@@ -120,6 +122,7 @@ export class PageAgentPromotionFormComponent implements HasUnsavedChanges {
         conditionType: 'NONE',
         conditionMinAmount: null,
         conditionMinQuantity: null,
+        maxUsageCount: null,
         applyToAllProducts: false
     });
 
@@ -143,7 +146,10 @@ export class PageAgentPromotionFormComponent implements HasUnsavedChanges {
         const keyword = this.foodKeyword().trim().toLowerCase();
         const selected = this.selectedIdSet();
 
+        const needsPrice = this.form().promotionType !== 'BUY_X_GET_Y';
+
         return this.foods().filter(food =>
+            (!needsPrice || (food.price > 0 && !food.isPayLater) || selected.has(food.id)) &&
             (!keyword || food.name.toLowerCase().includes(keyword)) &&
             (!this.showSelectedOnly() || selected.has(food.id))
         );
@@ -205,7 +211,8 @@ export class PageAgentPromotionFormComponent implements HasUnsavedChanges {
                         this.foods.set(foods.items.map(food => ({
                             id: food.id,
                             name: food.foodName,
-                            price: food.price
+                            price: food.price,
+                            isPayLater: !!food.isPayLater
                         })));
 
                         if (promotion) {
@@ -256,6 +263,7 @@ export class PageAgentPromotionFormComponent implements HasUnsavedChanges {
             conditionType: promo.conditionType,
             conditionMinAmount: promo.conditionMinAmount,
             conditionMinQuantity: promo.conditionMinQuantity,
+            maxUsageCount: promo.maxUsageCount,
             applyToAllProducts: promo.applyToAllProducts
         });
 
@@ -399,6 +407,11 @@ export class PageAgentPromotionFormComponent implements HasUnsavedChanges {
     }
 
     /** Giá trị thực tế sẽ lưu cho món: chế độ đồng bộ thì lấy mức chung. */
+    isFixedPriceTooHigh(id: number, fixedPrice: number | null): boolean {
+        const food = this.foods().find(x => x.id === id);
+        return !!food && !!fixedPrice && fixedPrice >= food.price;
+    }
+
     effectiveValue(id: number): ItemValue {
         return this.syncValues() ? this.sharedValue() : this.valueOf(id);
     }
@@ -598,6 +611,10 @@ export class PageAgentPromotionFormComponent implements HasUnsavedChanges {
             return this.fail('Vui lòng nhập số lượng tối thiểu');
         }
 
+        if (value.maxUsageCount != null && !(value.maxUsageCount > 0 && Number.isInteger(value.maxUsageCount))) {
+            return this.fail('Số lượt dùng tối đa phải là số nguyên lớn hơn 0');
+        }
+
         if (value.promotionType === 'BUY_X_GET_Y' && value.conditionType === 'NONE') {
             return this.fail('Chương trình Mua X tặng Y cần điều kiện mua tối thiểu (mua X)');
         }
@@ -607,6 +624,13 @@ export class PageAgentPromotionFormComponent implements HasUnsavedChanges {
 
         if (!isStoreWide && !selectedIds.length) {
             return this.fail('Vui lòng chọn ít nhất 1 món áp dụng');
+        }
+
+        const noPriceFood = value.promotionType === 'BUY_X_GET_Y' ? null
+            : this.foods().find(food => selectedIds.includes(food.id) && (food.isPayLater || food.price <= 0));
+
+        if (noPriceFood) {
+            return this.fail(`Món "${noPriceFood.name}" là món trả tiền sau hoặc chưa có giá, không áp dụng giảm giá được`);
         }
 
         let fixedPriceItems: PromotionFixedPriceItemRequest[] = [];
@@ -621,6 +645,14 @@ export class PageAgentPromotionFormComponent implements HasUnsavedChanges {
 
             if (fixedPriceItems.some(item => item.fixedPrice <= 0)) {
                 return this.fail('Giá đồng giá phải lớn hơn 0');
+            }
+
+            const overPriced = fixedPriceItems
+                .map(item => ({ item, food: this.foods().find(food => food.id === item.storeFoodId) }))
+                .find(x => x.food && x.item.fixedPrice >= x.food.price);
+
+            if (overPriced?.food) {
+                return this.fail(`Giá đồng giá của "${overPriced.food.name}" phải nhỏ hơn giá gốc ${this.formatCurrency(overPriced.food.price)}`);
             }
         } else if (value.promotionType === 'PRODUCT_DISCOUNT' && !isStoreWide) {
             discountItems = selectedIds.map(id => {
@@ -676,6 +708,7 @@ export class PageAgentPromotionFormComponent implements HasUnsavedChanges {
             conditionMinAmount: value.conditionType === 'MIN_ORDER_AMOUNT' ? value.conditionMinAmount : null,
             conditionMinQuantity: value.conditionType === 'MIN_QUANTITY' ? value.conditionMinQuantity : null,
             applyToAllProducts: isStoreWide,
+            maxUsageCount: value.maxUsageCount || null,
             discountType: isStoreWide ? shared.discountType : null,
             discountValue: isStoreWide ? shared.discountValue : null,
             maxDiscountAmount: isStoreWide && shared.discountType === 'PERCENT' ? (shared.maxDiscountAmount || null) : null,

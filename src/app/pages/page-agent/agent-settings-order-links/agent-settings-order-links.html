@@ -5,7 +5,7 @@
   </div>
 
   <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-  <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg xl:sticky xl:top-20">
+  <div class="min-w-0 rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg xl:sticky xl:top-20">
     <div class="flex items-center gap-3 border-b border-[#322a4a] px-5 py-4">
       <span class="flex h-9 w-9 items-center justify-center rounded-full bg-violet-500/10 text-violet-400">
         <lucide-icon name="link" [size]="18"></lucide-icon>
@@ -63,7 +63,7 @@
     </div>
   </div>
 
-  <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg xl:col-span-2">
+  <div class="min-w-0 rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg xl:col-span-2">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#322a4a] px-5 py-4">
       <p class="text-base font-semibold text-white">Danh sách link</p>
       <div class="flex flex-wrap gap-1">
@@ -100,7 +100,7 @@
               }
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex min-w-0 items-center gap-2">
               <code class="min-w-0 truncate rounded bg-[#0f0d1a] px-2 py-1 text-xs text-violet-300"
                 [class.line-through]="!isOpen(link)" [class.opacity-50]="!isOpen(link)">{{ buildUrl(link) }}</code>
               @if (isOpen(link)) {
@@ -122,7 +122,7 @@
             </div>
           </div>
 
-          <div class="flex shrink-0 items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             @if (link.status === 'ACTIVE') {
             <button type="button" (click)="pause(link)" [disabled]="busyId() === link.id"
               class="flex cursor-pointer items-center gap-1.5 rounded-md border border-amber-500/40 px-3 py-1.5 text-sm text-amber-500 transition hover:bg-amber-500/10 disabled:opacity-50">
@@ -135,6 +135,18 @@
               class="flex cursor-pointer items-center gap-1.5 rounded-md border border-emerald-500/40 px-3 py-1.5 text-sm text-emerald-500 transition hover:bg-emerald-500/10 disabled:opacity-50">
               <lucide-icon name="circle-play" [size]="15"></lucide-icon>
               Tiếp tục
+            </button>
+            }
+            @if (isOpen(link)) {
+            <button type="button" (click)="openQr(link)"
+              class="flex cursor-pointer items-center gap-1.5 rounded-md border border-violet-500/40 px-3 py-1.5 text-sm text-violet-300 transition hover:bg-violet-500/10">
+              <lucide-icon name="qr-code" [size]="15"></lucide-icon>
+              Mã QR
+            </button>
+            <button type="button" (click)="openExtend(link)" [disabled]="busyId() === link.id"
+              class="flex cursor-pointer items-center gap-1.5 rounded-md border border-sky-500/40 px-3 py-1.5 text-sm text-sky-400 transition hover:bg-sky-500/10 disabled:opacity-50">
+              <lucide-icon name="calendar-plus" [size]="15"></lucide-icon>
+              Gia hạn
             </button>
             }
             @if (isOpen(link)) {
@@ -197,4 +209,63 @@
 <app-confirm-popup title="Kết thúc link" confirmText="Kết thúc"
   [message]="'Link &quot;' + (target.name || target.code) + '&quot; sẽ ngừng hoạt động ngay và không thể bật lại. Khách đang mở link sẽ không đặt món được nữa.'"
   [isSubmitting]="busyId() === target.id" (confirmed)="confirmEnd()" (cancelled)="endTarget.set(null)" />
+}
+
+@if (qrTarget(); as target) {
+<div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm" (click)="qrTarget.set(null)">
+  <div class="w-full max-w-sm rounded-2xl border border-white/10 bg-[#1a1035] shadow-2xl" (click)="$event.stopPropagation()">
+    <div class="px-6 py-5 text-center">
+      <p class="text-base font-semibold text-white">{{ target.name || 'Link ' + target.code }}</p>
+      <p class="mt-1 text-xs text-gray-500">Khách quét mã để mở thực đơn và đặt món</p>
+      <div class="mx-auto mt-4 flex h-64 w-64 items-center justify-center rounded-xl bg-[#ffffff] p-2">
+        @if (qrDataUrl()) {
+        <img [src]="qrDataUrl()" alt="Mã QR" class="h-full w-full" />
+        } @else {
+        <span class="text-sm text-gray-500">Đang tạo mã...</span>
+        }
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-end gap-2 border-t border-white/10 px-6 py-4">
+      <button type="button" (click)="qrTarget.set(null)"
+        class="cursor-pointer rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/70 transition hover:bg-white/10">Đóng</button>
+      <button type="button" (click)="downloadQr()" [disabled]="!qrDataUrl()"
+        class="flex cursor-pointer items-center gap-1.5 rounded-md border border-violet-500/40 px-4 py-2 text-sm text-violet-300 transition hover:bg-violet-500/10 disabled:opacity-50">
+        <lucide-icon name="download" [size]="15"></lucide-icon> Tải ảnh
+      </button>
+      <button type="button" (click)="printQr()" [disabled]="!qrDataUrl()"
+        class="flex cursor-pointer items-center gap-1.5 rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-500 disabled:opacity-50">
+        <lucide-icon name="printer" [size]="15"></lucide-icon> In
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+@if (extendTarget(); as target) {
+<div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
+  <div class="w-full max-w-md rounded-2xl border border-white/10 bg-[#1a1035] shadow-2xl">
+    <div class="px-6 py-5">
+      <p class="text-base font-semibold text-white">Gia hạn link</p>
+      <p class="mt-1 text-sm text-gray-500">{{ target.name || target.code }} · hết hạn lúc {{ target.expiresAt | date: 'HH:mm dd/MM/yyyy' }}</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        @for (preset of presets; track preset.minutes) {
+        <button type="button" (click)="extendMinutes.set(preset.minutes)"
+          class="cursor-pointer rounded-full border px-4 py-1.5 text-sm transition"
+          [class]="extendMinutes() === preset.minutes ? 'border-violet-500 bg-violet-500/15 text-violet-300' : 'border-[#322a4a] text-gray-400 hover:bg-white/5'">
+          +{{ preset.label }}
+        </button>
+        }
+      </div>
+      <p class="mt-3 text-xs text-gray-500">Thời hạn còn lại sau khi gia hạn không được quá 30 ngày.</p>
+    </div>
+    <div class="flex items-center justify-end gap-2 border-t border-white/10 px-6 py-4">
+      <button type="button" (click)="extendTarget.set(null)" [disabled]="busyId() === target.id"
+        class="cursor-pointer rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm text-white/70 transition hover:bg-white/10 disabled:opacity-60">Huỷ</button>
+      <button type="button" (click)="confirmExtend()" [disabled]="busyId() === target.id"
+        class="cursor-pointer rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-500 disabled:opacity-60">
+        {{ busyId() === target.id ? 'Đang xử lý...' : 'Gia hạn' }}
+      </button>
+    </div>
+  </div>
+</div>
 }

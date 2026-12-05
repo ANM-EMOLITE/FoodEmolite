@@ -1,0 +1,118 @@
+<div class="space-y-3">
+  <div>
+    <h1 class="font-semibold uppercase tracking-widest text-violet-400 md:text-base">Đánh Giá Đơn Hàng</h1>
+    <p class="mt-2 text-sm text-gray-500">Khách hàng đánh giá sau khi đơn đã thanh toán</p>
+  </div>
+
+  <div class="grid gap-3 md:grid-cols-[220px_1fr]">
+    <div class="flex flex-col items-center justify-center rounded-2xl border border-[#322a4a] bg-[#1a1628] p-5">
+      <p class="text-base font-bold text-white">
+        <span class="text-amber-400">{{ summary()?.averageRating ?? 0 }}</span>/5
+      </p>
+      <div class="mt-2 flex gap-0.5">
+        @for (star of stars; track star) {
+        <lucide-icon name="star" [size]="18"
+          [class]="star <= (summary()?.averageRating ?? 0) + 0.5 ? 'icon-fill text-amber-400' : 'text-gray-500'"></lucide-icon>
+        }
+      </div>
+      <p class="mt-2 text-sm text-gray-500">{{ summary()?.totalReviews ?? 0 }} lượt đánh giá</p>
+    </div>
+
+    <div class="space-y-1.5 rounded-2xl border border-[#322a4a] bg-[#1a1628] p-4">
+      @for (bar of ratingBars(); track bar.star) {
+      <button type="button" (click)="filterRating(bar.star)"
+        class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2 py-1 text-sm transition hover:bg-violet-500/10"
+        [class.bg-violet-500/10]="rating() === bar.star">
+        <span class="flex w-10 shrink-0 items-center gap-1 text-white">
+          {{ bar.star }}<lucide-icon name="star" [size]="14" class="icon-fill text-amber-400"></lucide-icon>
+        </span>
+        <span class="h-2 flex-1 overflow-hidden rounded-full bg-[#322a4a]">
+          <span class="block h-full rounded-full bg-amber-400" [style.width.%]="bar.percent"></span>
+        </span>
+        <span class="w-16 shrink-0 text-right text-gray-500">{{ bar.count }} ({{ bar.percent }}%)</span>
+      </button>
+      }
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" (click)="filterRating(null)"
+      class="cursor-pointer rounded-full border px-3 py-1 text-sm transition"
+      [class]="rating() === null ? 'border-violet-500 bg-violet-500/15 text-violet-400' : 'border-[#322a4a] text-gray-500 hover:bg-violet-500/10'">
+      Tất cả
+    </button>
+    @for (star of [5, 4, 3, 2, 1]; track star) {
+    <button type="button" (click)="filterRating(star)"
+      class="flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-sm transition"
+      [class]="rating() === star ? 'border-violet-500 bg-violet-500/15 text-violet-400' : 'border-[#322a4a] text-gray-500 hover:bg-violet-500/10'">
+      {{ star }} <lucide-icon name="star" [size]="14" class="icon-fill text-amber-400"></lucide-icon>
+    </button>
+    }
+  </div>
+
+  <div class="rounded-2xl border border-[#322a4a] bg-[#1a1628]">
+    @if (loading()) {
+    <div class="flex justify-center py-16">
+      <div class="h-8 w-8 animate-spin rounded-full border-4 border-violet-500/20 border-t-violet-500"></div>
+    </div>
+    } @else if (reviews().length === 0) {
+    <div class="flex flex-col items-center py-16 text-center">
+      <lucide-icon name="message-square-text" [size]="28" class="text-gray-500"></lucide-icon>
+      <p class="mt-3 text-sm text-gray-500">Chưa có đánh giá nào</p>
+    </div>
+    } @else {
+    <ul class="divide-y divide-[#322a4a]">
+      @for (review of reviews(); track review.id) {
+      <li class="space-y-2 px-4 py-4 sm:px-5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold text-white">{{ review.customerName }}</p>
+            <div class="mt-1 flex items-center gap-2">
+              <span class="flex gap-0.5">
+                @for (star of stars; track star) {
+                <lucide-icon name="star" [size]="14" [class]="star <= review.rating ? 'icon-fill text-amber-400' : 'text-gray-500'"></lucide-icon>
+                }
+              </span>
+              <span class="text-xs font-medium text-amber-400">{{ ratingLabels[review.rating] }}</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <a [routerLink]="[...ordersPath, review.orderId]" class="text-sm font-medium text-violet-400 hover:underline">#{{ review.orderCode }}</a>
+            <p class="text-xs text-gray-500">{{ review.createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+          </div>
+        </div>
+
+        @if (review.reasons.length) {
+        <div class="flex flex-wrap gap-1.5">
+          @for (reason of review.reasons; track reason) {
+          <span class="rounded-full bg-violet-500/10 px-2.5 py-0.5 text-xs text-violet-400">{{ reason }}</span>
+          }
+        </div>
+        }
+
+        @if (review.comment) {
+        <p class="whitespace-pre-line break-words text-sm text-white">{{ review.comment }}</p>
+        }
+
+        @if (review.imageUrls.length) {
+        <div class="flex gap-2">
+          @for (url of review.imageUrls; track url) {
+          <a [href]="url" target="_blank" rel="noopener" class="h-20 w-20 overflow-hidden rounded-lg bg-[#322a4a]">
+            <img [src]="url" alt="Ảnh đánh giá" class="h-full w-full object-cover" />
+          </a>
+          }
+        </div>
+        }
+      </li>
+      }
+    </ul>
+
+    @if (totalRecords() > pageSize()) {
+    <div class="border-t border-[#322a4a] px-5 py-3">
+      <app-pagination variant="admin" [currentPage]="page()" [totalPages]="totalPages()" [totalRecords]="totalRecords()"
+        [pageSize]="pageSize()" (pageChange)="changePage($event)" (pageSizeChange)="changePageSize($event)" />
+    </div>
+    }
+    }
+  </div>
+</div>

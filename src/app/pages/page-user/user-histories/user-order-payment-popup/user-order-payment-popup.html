@@ -94,6 +94,13 @@
         }
       </div>
 
+      @if (order().loyaltyDiscount) {
+      <div class="mt-2 flex items-center justify-between border-t border-violet-500/10 pt-3">
+        <span class="text-sm text-amber-500">Voucher điểm</span>
+        <span class="text-sm font-semibold text-amber-500">-{{ formatCurrency(order().loyaltyDiscount!) }}</span>
+      </div>
+      }
+
       <div class="mt-2 flex items-center justify-between border-t border-violet-500/10 pt-3">
         <span class="text-sm text-white/50">Tổng cộng</span>
         <span class="text-lg font-bold text-violet-400">{{ formatCurrency(order().totalAmount) }}</span>

@@ -196,6 +196,13 @@ export const routes: Routes = [
         }
       },
       {
+        path: URL_ENDPOINT.AGENT_REVIEWS,
+        loadComponent: () => import('./pages/page-agent/agent-reviews/agent-reviews').then(m => m.PageAgentReviewsComponent),
+        data: {
+          title: 'Đánh giá đơn hàng'
+        }
+      },
+      {
         path: URL_ENDPOINT.AGENT_CUSTOMER_DETAIL,
         loadComponent: () => import('./pages/page-agent/agent-customers/agent-customer-detail/agent-customer-detail').then(m => m.PageAgentCustomerDetailComponent),
         data: {
@@ -290,6 +297,12 @@ export const routes: Routes = [
             loadComponent: () => import('./pages/page-agent/agent-settings-order-links/agent-settings-order-links').then(m => m.PageAgentSettingsOrderLinksComponent),
             canDeactivate: [unsavedChangesGuard],
             data: { title: 'Link đặt món' }
+          },
+          {
+            path: URL_ENDPOINT.AGENT_SETTINGS_LOYALTY,
+            loadComponent: () => import('./pages/page-agent/agent-settings-loyalty/agent-settings-loyalty').then(m => m.PageAgentSettingsLoyaltyComponent),
+            canDeactivate: [unsavedChangesGuard],
+            data: { title: 'Tích điểm' }
           },
           {
             path: URL_ENDPOINT.AGENT_SETTINGS_PASSWORD,

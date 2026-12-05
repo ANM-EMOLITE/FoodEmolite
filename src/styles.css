@@ -15,7 +15,7 @@
 .app-tooltip {
   position: fixed;
   z-index: 9999;
-  max-width: 220px;
+  max-width: 280px;
   padding: 6px 10px;
   border-radius: 8px;
   background: #111827;
@@ -25,9 +25,27 @@
   line-height: 1.35;
   text-align: center;
   white-space: normal;
+  overflow-wrap: anywhere;
   pointer-events: none;
   box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
   animation: tooltipFadeIn .12s ease-out;
+}
+
+.app-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: var(--arrow-x, 50%);
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: #111827;
+}
+
+.app-tooltip--below::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: #111827;
 }
 
 @keyframes tooltipFadeIn {
@@ -510,3 +528,13 @@ tr:hover > .table-sticky-action {
 .user-theme-scope .bg-\[\#1a1628\],
 .user-theme-scope .bg-\[\#171322\] { background-color: #ffffff; }
 .user-theme-scope .border-\[\#322a4a\] { border-color: #e5e7eb; }
+
+@media print {
+  @page { margin: 12mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app-tooltip { display: none !important; }
+}
+
+.icon-fill svg {
+  fill: currentColor;
+}

@@ -1,0 +1,53 @@
+<div class="relative">
+  <button id="user-notification-bell" type="button" (click)="toggle()" title="Thông báo" aria-label="Thông báo"
+    class="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-violet-500/30 bg-white/5 text-violet-300 transition hover:bg-violet-500/10"
+    [class.bg-violet-500/10]="isOpen()">
+    <lucide-icon name="bell" [size]="18"></lucide-icon>
+    @if (notificationService.unreadCount() > 0) {
+    <span class="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-xs font-bold leading-none text-white">
+      {{ notificationService.unreadCount() > 99 ? '99+' : notificationService.unreadCount() }}
+    </span>
+    }
+  </button>
+
+  @if (isOpen()) {
+  <div class="absolute right-0 top-12 z-50 w-80 overflow-hidden rounded-2xl border border-white/10 bg-[#1a1035] shadow-2xl max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:w-auto">
+    <div class="flex items-center justify-between border-b border-white/5 px-4 py-3">
+      <p class="text-base font-semibold text-white">Thông báo</p>
+    </div>
+
+    <div class="custom-scroll max-h-96 overflow-y-auto">
+      @for (item of notificationService.items(); track item.id) {
+      <button type="button" (click)="openHistory()"
+        class="flex w-full cursor-pointer items-start gap-3 border-b border-white/5 px-4 py-3 text-left transition last:border-b-0 hover:bg-violet-500/10"
+        [class.bg-violet-500/5]="!item.isRead">
+        <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+          [class]="item.type === 'ORDER_CANCELLED' ? 'bg-red-500/10 text-red-500' : 'bg-green-500/10 text-green-600'">
+          <lucide-icon [name]="item.type === 'ORDER_CANCELLED' ? 'package-x' : 'shopping-bag'" [size]="18"></lucide-icon>
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm font-semibold text-white">
+            {{ item.type === 'ORDER_CANCELLED' ? 'Đơn hàng đã bị huỷ' : 'Đặt đơn thành công' }}
+          </span>
+          <span class="mt-0.5 block text-sm text-white/60">
+            Đơn {{ item.orderCode }}{{ item.storeName ? ' tại ' + item.storeName : '' }}
+            @if (item.totalAmount !== null) { · {{ formatMoney(item.totalAmount) }} }
+          </span>
+          @if (item.note) {
+          <span class="mt-0.5 block text-sm text-white/60">{{ item.note }}</span>
+          }
+          <span class="mt-1 block text-xs text-white/40">{{ item.createdAt | date:'HH:mm dd/MM/yyyy' }}</span>
+        </span>
+        @if (!item.isRead) {
+        <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-violet-500"></span>
+        }
+      </button>
+      } @empty {
+      <p class="px-4 py-10 text-center text-sm text-white/50">
+        {{ notificationService.loading() ? 'Đang tải...' : 'Chưa có thông báo nào' }}
+      </p>
+      }
+    </div>
+  </div>
+  }
+</div>

@@ -10,10 +10,12 @@ import { ProfileService } from '../../../common/services/profile.service';
 import { GuestService } from '../../../common/services/guest.service';
 import { GuestSyncService } from '../../../common/services/guest-sync.service';
 import { DeliveryInfoService } from '../../../common/services/delivery-info.service';
+import { UserNotificationService } from '../../../common/services/user-notification.service';
+import { UserNotificationBellComponent } from '../user-notification-bell/user-notification-bell';
 
 @Component({
   selector: 'app-user-topbar',
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, UserNotificationBellComponent],
   templateUrl: './user-topbar.html'
 })
 export class UserTopbarComponent {
@@ -25,6 +27,7 @@ export class UserTopbarComponent {
   private readonly guestService = inject(GuestService)
   private readonly guestSyncService = inject(GuestSyncService);
   readonly deliveryInfoService = inject(DeliveryInfoService);
+  readonly notificationService = inject(UserNotificationService);
 
   menuOpen = signal(false);
   profileName = signal('');

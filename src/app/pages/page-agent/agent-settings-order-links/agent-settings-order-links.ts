@@ -14,6 +14,8 @@ import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/c
 import { PaginationComponent } from '../../../shared/component/pagination/pagination';
 import { DropdownComponent, DropdownOption } from '../../../shared/component/dropdown/dropdown';
 import { Observable } from 'rxjs';
+import QRCode from 'qrcode';
+import { ProfileService } from '../../../common/services/profile.service';
 
 type DurationUnit = 'minute' | 'hour' | 'day';
 
@@ -31,6 +33,7 @@ const LOG_TEXT: Record<string, string> = {
     PAUSE_ORDER_LINK: 'Tạm dừng',
     RESUME_ORDER_LINK: 'Tiếp tục',
     END_ORDER_LINK: 'Kết thúc thủ công',
+    EXTEND_ORDER_LINK: 'Gia hạn',
     EXPIRE_ORDER_LINK: 'Tự động hết hạn'
 };
 
@@ -103,6 +106,11 @@ export class PageAgentSettingsOrderLinksComponent implements HasUnsavedChanges {
     readonly highlightId = signal<number | null>(null);
     readonly busyId = signal<number | null>(null);
     readonly endTarget = signal<OrderLinkResponse | null>(null);
+    readonly qrTarget = signal<OrderLinkResponse | null>(null);
+    readonly qrDataUrl = signal('');
+    readonly extendTarget = signal<OrderLinkResponse | null>(null);
+    readonly extendMinutes = signal(60);
+    readonly storeName = signal('');
 
     readonly expandedId = signal<number | null>(null);
     readonly logs = signal<OrderLinkLog[]>([]);
@@ -116,6 +124,7 @@ export class PageAgentSettingsOrderLinksComponent implements HasUnsavedChanges {
 
     constructor() {
         trackUnsavedChanges(() => this.hasUnsavedChanges());
+        inject(ProfileService).getMyProfile().subscribe(res => this.storeName.set(res.data?.store?.storeName ?? ''));
         const timer = setInterval(() => this.now.set(Date.now()), 1000);
         inject(DestroyRef).onDestroy(() => clearInterval(timer));
 
@@ -256,6 +265,48 @@ export class PageAgentSettingsOrderLinksComponent implements HasUnsavedChanges {
         if (minutes % 1440 === 0) return `${minutes / 1440} ngày`;
         if (minutes % 60 === 0) return `${minutes / 60} giờ`;
         return minutes > 60 ? `${Math.floor(minutes / 60)} giờ ${minutes % 60} phút` : `${minutes} phút`;
+    }
+
+    openQr(link: OrderLinkResponse): void {
+        this.qrTarget.set(link);
+        this.qrDataUrl.set('');
+        QRCode.toDataURL(this.buildUrl(link), { width: 640, margin: 2, errorCorrectionLevel: 'M' })
+            .then(url => this.qrDataUrl.set(url))
+            .catch(() => this.toastService.error('Không tạo được mã QR'));
+    }
+
+    downloadQr(): void {
+        const link = this.qrTarget();
+        if (!link || !this.qrDataUrl()) return;
+
+        const anchor = document.createElement('a');
+        anchor.href = this.qrDataUrl();
+        anchor.download = `QR-${(link.name || link.code).replace(/[^\p{L}\p{N}]+/gu, '-')}.png`;
+        anchor.click();
+    }
+
+    printQr(): void {
+        const link = this.qrTarget();
+        const printWindow = link && this.qrDataUrl() ? window.open('', '_blank', 'width=480,height=640') : null;
+        if (!link || !printWindow) return;
+
+        const escape = (text: string) => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+        printWindow.document.write(`<html><head><title>${escape(link.name || link.code)}</title>
+<style>body{font-family:sans-serif;text-align:center;padding:24px}img{width:300px;height:300px}h1{font-size:28px;margin:8px 0}p{margin:4px 0;color:#555;font-size:14px}</style></head>
+<body><p>${escape(this.storeName())}</p><h1>${escape(link.name || 'Quét để đặt món')}</h1><img src="${this.qrDataUrl()}" onload="window.print();window.close()" /><p>Quét mã để xem thực đơn và đặt món</p></body></html>`);
+        printWindow.document.close();
+    }
+
+    openExtend(link: OrderLinkResponse): void {
+        this.extendMinutes.set(60);
+        this.extendTarget.set(link);
+    }
+
+    confirmExtend(): void {
+        const link = this.extendTarget();
+        if (!link) return;
+
+        this.runAction(link, this.orderLinkService.extend(link.id, this.extendMinutes()), () => this.extendTarget.set(null));
     }
 
     pause(link: OrderLinkResponse): void {

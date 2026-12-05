@@ -1,0 +1,228 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="font-semibold uppercase tracking-widest text-violet-400 md:text-base">Tích Điểm</h1>
+    <p class="mt-2 text-sm text-gray-500">Khách tích điểm khi mua và đánh giá, rồi đổi điểm lấy quà tại cửa hàng của bạn</p>
+  </div>
+
+  @if (loading()) {
+  <p class="rounded-xl border border-[#322a4a] bg-[#171322] p-6 text-sm text-gray-500">Đang tải...</p>
+  } @else {
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
+    <div class="flex items-center gap-4 p-5">
+      <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
+        <lucide-icon name="star" [size]="22"></lucide-icon>
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="font-semibold text-white">Bật tích điểm</p>
+        <p class="mt-0.5 text-sm text-gray-500">Tắt thì khách không được cộng điểm và không đổi quà mới, voucher đã đổi vẫn dùng được</p>
+      </div>
+      <button type="button" role="switch" [attr.aria-checked]="setting().isEnabled" (click)="toggleEnabled()"
+        class="relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition"
+        [class.bg-violet-600]="setting().isEnabled" [class.bg-gray-500/30]="!setting().isEnabled">
+        <span class="absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all"
+          [class.left-6]="setting().isEnabled" [class.left-1]="!setting().isEnabled"></span>
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 border-t border-[#322a4a] md:grid-cols-3">
+      @for (field of pointFields; track field.key; let first = $first) {
+      <div class="p-5" [class.md:border-l]="!first" [class.border-t]="!first" [class.md:border-t-0]="!first" [class.border-[#322a4a]]="!first">
+        <label [for]="'points-' + field.key" class="flex items-center gap-2 text-sm font-medium text-white">
+          <lucide-icon [name]="field.icon" [size]="16" class="text-violet-400"></lucide-icon>
+          {{ field.label }}
+        </label>
+        <div class="mt-2 flex items-center rounded-lg border border-[#322a4a] bg-[#1a1628] focus-within:border-violet-500">
+          <span class="pl-3 text-sm text-gray-500">+</span>
+          <input [id]="'points-' + field.key" type="text" inputmode="numeric" [value]="setting()[field.key]"
+            (input)="setPoints(field.key, $any($event.target).value)" [disabled]="!setting().isEnabled"
+            class="w-full bg-transparent px-2 py-2 text-sm text-white outline-none disabled:opacity-50" />
+          <span class="pr-3 text-sm text-gray-500">điểm</span>
+        </div>
+        <p class="mt-1.5 text-xs text-gray-500">{{ field.hint }}</p>
+      </div>
+      }
+    </div>
+
+    @if (settingError()) {
+    <p class="border-t border-[#322a4a] px-5 py-3 text-sm text-red-500">{{ settingError() }}</p>
+    }
+
+    <div class="flex items-center justify-end gap-3 border-t border-[#322a4a] px-5 py-4">
+      <button type="button" (click)="resetSetting()" [disabled]="!settingDirty() || savingSetting()"
+        class="cursor-pointer whitespace-nowrap rounded-lg border border-[#322a4a] px-4 py-2 text-sm text-gray-400 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50">
+        Hoàn tác
+      </button>
+      <button type="button" (click)="saveSetting()" [disabled]="!settingDirty() || !!settingError() || savingSetting()"
+        class="cursor-pointer whitespace-nowrap rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
+        {{ savingSetting() ? 'Đang lưu...' : 'Lưu' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#322a4a] px-5 py-4">
+      <div class="min-w-0">
+        <p class="text-base font-semibold text-white">Quà đổi điểm</p>
+        <p class="mt-0.5 text-sm text-gray-500">Khách đổi điểm lấy voucher, dùng khi đặt món ({{ rewards().length }}/{{ maxRewards }})</p>
+      </div>
+      @if (rewardFormMode() === 'closed' && rewards().length < maxRewards) {
+      <button type="button" (click)="openRewardForm(null)"
+        class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-violet-600 px-3 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-violet-500">
+        <lucide-icon name="plus" [size]="16"></lucide-icon> Thêm quà
+      </button>
+      }
+    </div>
+
+    @if (rewardFormMode() !== 'closed') {
+    <div class="space-y-4 border-b border-[#322a4a] bg-[#1a1628] p-5">
+      <p class="text-sm font-semibold text-violet-400">{{ rewardFormMode() === 'new' ? 'Thêm quà mới' : 'Sửa quà' }}</p>
+
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="md:col-span-1">
+          <label for="reward-name" class="mb-1 block text-sm text-gray-400">Tên quà</label>
+          <input id="reward-name" type="text" maxlength="100" [value]="rewardForm().name" (input)="patchForm({ name: $any($event.target).value })"
+            placeholder="VD: Tặng 1 ly trà sữa"
+            class="w-full rounded-lg border border-[#322a4a] bg-[#171322] px-3 py-2 text-sm text-white outline-none focus:border-violet-500" />
+        </div>
+        <div>
+          <label class="mb-1 block text-sm text-gray-400">Loại quà</label>
+          <app-dropdown [options]="typeOptions" [ngModel]="rewardForm().rewardType" (ngModelChange)="patchForm({ rewardType: $event })"></app-dropdown>
+        </div>
+        <div>
+          <label for="reward-points" class="mb-1 block text-sm text-gray-400">Số điểm cần đổi</label>
+          <input id="reward-points" type="text" inputmode="numeric" [value]="rewardForm().pointsCost ?? ''"
+            (input)="setFormNumber('pointsCost', $any($event.target).value, 7)" placeholder="VD: 1000"
+            class="w-full rounded-lg border border-[#322a4a] bg-[#171322] px-3 py-2 text-sm text-white outline-none focus:border-violet-500" />
+        </div>
+      </div>
+
+      @switch (rewardForm().rewardType) {
+      @case ('DISCOUNT') {
+      <div class="md:w-1/3">
+        <label class="mb-1 block text-sm text-gray-400">Số tiền giảm</label>
+        <app-money-input [ngModel]="rewardForm().discountAmount" (ngModelChange)="patchForm({ discountAmount: $event })" placeholder="VD: 10.000"></app-money-input>
+      </div>
+      }
+      @case ('FREE_ITEM') {
+      <div class="md:w-1/3">
+        <label class="mb-1 block text-sm text-gray-400">Giá trị món tặng tối đa (để trống = không giới hạn)</label>
+        <app-money-input [ngModel]="rewardForm().maxItemPrice" (ngModelChange)="patchForm({ maxItemPrice: $event })" placeholder="Không giới hạn"></app-money-input>
+      </div>
+      }
+      @case ('BUY_X_GET_Y') {
+      <div class="grid grid-cols-2 gap-4 md:w-1/2">
+        <div>
+          <label for="reward-buy" class="mb-1 block text-sm text-gray-400">Mua</label>
+          <input id="reward-buy" type="text" inputmode="numeric" [value]="rewardForm().buyQuantity ?? ''"
+            (input)="setFormNumber('buyQuantity', $any($event.target).value, 2)"
+            class="w-full rounded-lg border border-[#322a4a] bg-[#171322] px-3 py-2 text-sm text-white outline-none focus:border-violet-500" />
+        </div>
+        <div>
+          <label for="reward-get" class="mb-1 block text-sm text-gray-400">Tặng</label>
+          <input id="reward-get" type="text" inputmode="numeric" [value]="rewardForm().getQuantity ?? ''"
+            (input)="setFormNumber('getQuantity', $any($event.target).value, 2)"
+            class="w-full rounded-lg border border-[#322a4a] bg-[#171322] px-3 py-2 text-sm text-white outline-none focus:border-violet-500" />
+        </div>
+      </div>
+      }
+      }
+
+      @if (rewardForm().rewardType !== 'DISCOUNT') {
+      <div>
+        <label class="mb-1 block text-sm text-gray-400">Món áp dụng (để trống = mọi món có giá)</label>
+        <div class="md:w-1/2">
+          <app-search-select [options]="foodOptions()" [value]="null" placeholder="Chọn món áp dụng"
+            searchPlaceholder="Tìm món" (selected)="addFood($event)"></app-search-select>
+        </div>
+        @if (selectedFoods().length) {
+        <div class="mt-2 flex flex-wrap gap-2">
+          @for (food of selectedFoods(); track food.id) {
+          <span class="flex items-center gap-1 rounded-full bg-violet-500/15 py-1 pl-3 pr-1 text-xs text-violet-400">
+            {{ food.name }}
+            <button type="button" (click)="removeFood(food.id)" aria-label="Bỏ món"
+              class="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full hover:bg-violet-500/20">
+              <lucide-icon name="x" [size]="12"></lucide-icon>
+            </button>
+          </span>
+          }
+        </div>
+        }
+      </div>
+      }
+
+      <div class="flex flex-wrap items-center gap-3 rounded-lg bg-violet-500/10 px-4 py-3 text-sm text-violet-400">
+        <lucide-icon name="info" [size]="16"></lucide-icon>
+        <span class="min-w-0 flex-1">{{ previewText() }} — đổi bằng {{ (rewardForm().pointsCost ?? 0).toLocaleString('vi-VN') }} điểm</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" (click)="patchForm({ isActive: !rewardForm().isActive })"
+          class="flex cursor-pointer items-center gap-2 text-sm text-gray-400">
+          <span class="relative h-6 w-10 shrink-0 rounded-full transition" [class.bg-violet-600]="rewardForm().isActive" [class.bg-gray-500/30]="!rewardForm().isActive">
+            <span class="absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-all" [class.left-5]="rewardForm().isActive" [class.left-1]="!rewardForm().isActive"></span>
+          </span>
+          Đang cho đổi
+        </button>
+        <div class="flex items-center gap-3">
+          @if (rewardError()) {
+          <span class="text-sm text-red-500">{{ rewardError() }}</span>
+          }
+          <button type="button" (click)="closeRewardForm()" [disabled]="savingReward()"
+            class="cursor-pointer whitespace-nowrap rounded-lg border border-[#322a4a] px-4 py-2 text-sm text-gray-400 transition hover:bg-white/5 disabled:opacity-50">
+            Huỷ
+          </button>
+          <button type="button" (click)="saveReward()" [disabled]="!!rewardError() || savingReward()"
+            class="cursor-pointer whitespace-nowrap rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
+            {{ savingReward() ? 'Đang lưu...' : 'Lưu quà' }}
+          </button>
+        </div>
+      </div>
+    </div>
+    }
+
+    @if (rewards().length === 0) {
+    <div class="flex flex-col items-center py-12 text-center">
+      <lucide-icon name="ticket-percent" [size]="28" class="text-gray-500"></lucide-icon>
+      <p class="mt-3 text-sm text-gray-500">Chưa có quà nào. VD: 1.000 điểm tặng 1 món, 5.000 điểm giảm 10.000đ</p>
+    </div>
+    } @else {
+    <ul class="divide-y divide-[#322a4a]">
+      @for (reward of rewards(); track reward.id) {
+      <li class="flex flex-wrap items-center gap-3 px-5 py-4">
+        <span class="flex h-11 w-16 shrink-0 flex-col items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
+          <span class="text-sm font-bold leading-tight">{{ reward.pointsCost.toLocaleString('vi-VN') }}</span>
+          <span class="text-xs leading-tight">điểm</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
+            <span class="break-words">{{ reward.name }}</span>
+            <span class="rounded-full bg-violet-500/15 px-2 py-0.5 text-xs font-medium text-violet-400">{{ typeText[reward.rewardType] }}</span>
+            @if (!reward.isActive) {
+            <span class="rounded-full bg-gray-500/20 px-2 py-0.5 text-xs font-medium text-gray-400">Tạm ẩn</span>
+            }
+          </p>
+          <p class="mt-0.5 text-sm text-gray-500">{{ describe(reward) }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="openRewardForm(reward)" [disabled]="rewardFormMode() !== 'closed'"
+            class="cursor-pointer rounded-lg border border-[#322a4a] px-3 py-1.5 text-sm text-gray-400 transition hover:bg-white/5 disabled:opacity-50">
+            Sửa
+          </button>
+          <button type="button" (click)="deleteTarget.set(reward)"
+            class="cursor-pointer rounded-lg border border-red-500/30 px-3 py-1.5 text-sm text-red-400 transition hover:bg-red-500/10">
+            Xoá
+          </button>
+        </div>
+      </li>
+      }
+    </ul>
+    }
+  </div>
+  }
+</div>
+
+@if (deleteTarget(); as target) {
+<app-confirm-popup title="Xoá quà đổi điểm" [message]="'Xoá quà &quot;' + target.name + '&quot;? Voucher khách đã đổi vẫn dùng được.'"
+  confirmText="Xoá" cancelText="Không" [isSubmitting]="deleting()" (confirmed)="confirmDelete()" (cancelled)="deleteTarget.set(null)">
+</app-confirm-popup>
+}

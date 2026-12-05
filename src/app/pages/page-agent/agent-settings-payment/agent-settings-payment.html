@@ -8,7 +8,7 @@
     @if (loading()) {
     <p class="p-6 text-sm text-gray-500">Đang tải...</p>
     } @else {
-    <div class="grid grid-cols-1 md:grid-cols-2">
+    <div class="grid grid-cols-1 xl:grid-cols-2">
       <div class="flex items-center gap-4 p-5">
         <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
           <lucide-icon name="banknote" [size]="22"></lucide-icon>
@@ -25,7 +25,7 @@
         </button>
       </div>
 
-      <div class="border-t border-[#322a4a] p-5 md:border-l md:border-t-0">
+      <div class="border-t border-[#322a4a] p-5 xl:border-l xl:border-t-0">
         <div class="flex items-center gap-4">
           <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-500/10 text-sky-500">
             <lucide-icon name="landmark" [size]="22"></lucide-icon>
@@ -35,16 +35,17 @@
             <p class="mt-0.5 text-sm text-gray-500">Khách quét mã VietQR. <a routerLink="../sepay" class="text-violet-400 underline">Kết nối SePay</a> để tự xác nhận, không thì bạn xác nhận khi nhận được tiền</p>
           </div>
           <button type="button" role="switch" [attr.aria-checked]="allowBankTransfer()" (click)="toggleBankTransfer()"
-            class="relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition"
+            [disabled]="!allowBankTransfer() && !hasBankAccount()"
+            class="relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition disabled:cursor-not-allowed disabled:opacity-50"
             [class.bg-violet-600]="allowBankTransfer()" [class.bg-gray-500/30]="!allowBankTransfer()">
             <span class="absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all"
               [class.left-6]="allowBankTransfer()" [class.left-1]="!allowBankTransfer()"></span>
           </button>
         </div>
 
-        @if (allowBankTransfer() && !hasBankAccount()) {
-        <div class="mt-4 flex items-center justify-between gap-3 rounded-lg bg-amber-500/10 px-4 py-3 text-sm text-amber-600">
-          <span>Cửa hàng chưa có tài khoản ngân hàng, khách sẽ chưa chuyển khoản được.</span>
+        @if (!hasBankAccount()) {
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-amber-500/10 px-4 py-3 text-sm text-amber-600">
+          <span>{{ allowBankTransfer() ? 'Cửa hàng chưa có tài khoản ngân hàng, hãy tắt chuyển khoản hoặc thêm tài khoản.' : 'Thêm tài khoản ngân hàng để bật chuyển khoản.' }}</span>
           <a [routerLink]="bankAccountLink" class="shrink-0 font-semibold underline">Thêm tài khoản</a>
         </div>
         }
@@ -52,19 +53,19 @@
     </div>
 
     @if (!isValid()) {
-    <p class="border-t border-[#322a4a] px-5 py-3 text-sm text-red-500">Phải bật ít nhất một phương thức thanh toán.</p>
+    <p class="border-t border-[#322a4a] px-5 py-3 text-sm text-red-500">{{ allowCash() || allowBankTransfer() ? 'Chưa thể bật chuyển khoản khi chưa có tài khoản ngân hàng.' : 'Phải bật ít nhất một phương thức thanh toán.' }}</p>
     }
 
     <div class="flex items-center justify-between gap-3 border-t border-[#322a4a] px-5 py-4">
-      <p class="text-xs text-gray-500">Đơn có món "trả tiền sau" luôn thanh toán tiền mặt.</p>
-      <div class="flex gap-3">
+      <p class="min-w-0 flex-1 text-xs text-gray-500">Đơn có món "trả tiền sau" luôn thanh toán tiền mặt.</p>
+      <div class="ml-auto flex shrink-0 gap-2 sm:gap-3">
         <button type="button" (click)="reset()" [disabled]="!isDirty() || isSubmitting()"
-          class="cursor-pointer rounded-md border border-[#322a4a] px-4 py-2 text-sm text-gray-300 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50">
+          class="cursor-pointer whitespace-nowrap rounded-md border border-[#322a4a] px-3 py-2 text-xs text-gray-300 sm:px-4 sm:text-sm transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50">
           Hoàn tác
         </button>
         <button type="button" (click)="save()" [disabled]="!isDirty() || !isValid() || isSubmitting()"
-          class="cursor-pointer rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
-          {{ isSubmitting() ? 'Đang lưu...' : 'Lưu thay đổi' }}
+          class="cursor-pointer whitespace-nowrap rounded-md bg-violet-600 px-3 py-2 text-xs font-medium sm:px-4 sm:text-sm text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
+          @if (isSubmitting()) { Đang lưu... } @else { Lưu<span class="hidden sm:inline"> thay đổi</span> }
         </button>
       </div>
     </div>

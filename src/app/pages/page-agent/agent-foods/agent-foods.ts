@@ -396,52 +396,20 @@ export class PageAgentFoodsComponent {
             .forEach(food => this.onToggleAvailable({ row: { id: food.id }, value }));
     }
 
-    readonly rowActions = (row: TableRow): TableAction[] => {
-        const food = this.storeFoods().find(f => f.id === Number(row['id']));
-
-        if (!food) return [];
-
-        return [
-            {
-                key: 'DETAIL',
-                label: 'Xem chi tiết',
-                icon: [
-                    'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0',
-                    'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
-                ]
-            },
-            food.isAvailable
-                ? {
-                    key: 'HIDE',
-                    label: 'Tắt hiển thị',
-                    tone: 'danger',
-                    icon: [
-                        'M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49',
-                        'M14.084 14.158a3 3 0 0 1-4.242-4.242',
-                        'M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143',
-                        'm2 2 20 20'
-                    ]
-                }
-                : {
-                    key: 'SHOW',
-                    label: 'Bật hiển thị',
-                    tone: 'success',
-                    icon: [
-                        'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0',
-                        'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
-                    ]
-                }
-        ];
-    };
+    readonly rowActions = (): TableAction[] => [
+        {
+            key: 'DETAIL',
+            label: 'Xem chi tiết',
+            icon: [
+                'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0',
+                'M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z'
+            ]
+        }
+    ];
 
     onRowAction(event: { row: TableRow; action: string }): void {
         if (event.action === 'DETAIL') {
             this.openDetail(event.row);
-            return;
-        }
-
-        if (event.action === 'SHOW' || event.action === 'HIDE') {
-            this.onToggleAvailable({ row: event.row, value: event.action === 'SHOW' });
         }
     }
 

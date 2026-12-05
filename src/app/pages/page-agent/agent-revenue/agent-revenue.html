@@ -9,9 +9,22 @@
         Theo dõi doanh thu, số đơn hàng và tình trạng đơn
       </p>
     </div>
+
+    <div class="flex flex-wrap gap-2 print:hidden">
+      <button type="button" (click)="exportExcel()" [disabled]="!data() || exporting()"
+        class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-500/40 px-3 py-2 text-sm text-emerald-500 transition hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-50">
+        <lucide-icon name="download" [size]="15"></lucide-icon>
+        {{ exporting() ? 'Đang xuất...' : 'Xuất Excel' }}
+      </button>
+      <button type="button" (click)="exportPdf()" [disabled]="!data()"
+        class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-violet-500/40 px-3 py-2 text-sm text-violet-300 transition hover:bg-violet-500/10 disabled:cursor-not-allowed disabled:opacity-50">
+        <lucide-icon name="printer" [size]="15"></lucide-icon>
+        Xuất PDF
+      </button>
+    </div>
   </div>
 
-  <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-4 shadow-lg">
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-4 shadow-lg print:hidden">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
       <div>
         <label class="mb-2 block text-sm font-medium text-violet-200">
@@ -586,4 +599,38 @@
 
   </div>
 
+
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg break-inside-avoid">
+    <div class="flex flex-wrap items-start justify-between gap-2">
+      <div>
+        <h2 class="text-base font-semibold text-violet-200">Giờ cao điểm</h2>
+        <p class="mt-1 text-sm text-gray-400">Số đơn đã thanh toán theo giờ đặt trong ngày</p>
+      </div>
+      @if (topHoursText()) {
+      <span class="rounded-full bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-500">Đông nhất: {{ topHoursText() }}</span>
+      }
+    </div>
+
+    @if (loading()) {
+    <div class="flex h-40 items-center justify-center text-sm text-gray-500">Đang tải dữ liệu...</div>
+    } @else if (!topHoursText()) {
+    <div class="mt-4 flex h-40 items-center justify-center rounded-xl border border-dashed border-[#322a4a] text-sm text-gray-500">Chưa có dữ liệu</div>
+    } @else {
+    <div class="mt-6 overflow-x-auto">
+      <div class="flex h-44 min-w-[600px] items-end gap-1">
+        @for (item of peakHours(); track item.hour) {
+        <div class="flex h-full flex-1 flex-col items-center justify-end gap-1"
+          [appTooltip]="item.hour + 'h: ' + item.orders + ' đơn · ' + formatCurrency(item.revenue)">
+          @if (item.orders) {
+          <span class="text-xs text-gray-400">{{ item.orders }}</span>
+          }
+          <div class="min-h-[2px] w-full rounded-t" [style.height.%]="item.percent"
+            [class]="item.isTop ? 'bg-amber-500' : 'bg-violet-500/60'"></div>
+          <span class="text-xs text-gray-500">{{ item.hour }}</span>
+        </div>
+        }
+      </div>
+    </div>
+    }
+  </div>
 </div>

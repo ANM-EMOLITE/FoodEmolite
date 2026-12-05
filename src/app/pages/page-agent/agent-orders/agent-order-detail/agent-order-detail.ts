@@ -3,6 +3,9 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastService } from '../../../../common/services/toast.service';
+import { LucideAngularModule } from 'lucide-angular';
+import { OrderReviewService } from '../../../../common/services/order-review.service';
+import { OrderReview, REVIEW_RATING_LABELS } from '../../../../common/models/order-review.model';
 import { PopUpCancelOrderComponent } from '../pop-up-cancel-order/pop-up-cancel-order';
 import { OrderService } from '../../../../common/services/order.service';
 import { OrderResponse } from '../../../../common/models/order.model';
@@ -13,7 +16,7 @@ import { getFullDeliveryAddress, getGoogleMapsUrl, getMapQuery } from '../../../
 
 @Component({
     selector: 'app-page-agent-order-detail',
-    imports: [PopUpCancelOrderComponent],
+    imports: [PopUpCancelOrderComponent, LucideAngularModule],
     templateUrl: './agent-order-detail.html'
 })
 export class PageAgentOrderDetailComponent {
@@ -22,6 +25,11 @@ export class PageAgentOrderDetailComponent {
     private readonly orderService = inject(OrderService);
     private readonly toastService = inject(ToastService);
     private readonly sanitizer = inject(DomSanitizer);
+    private readonly orderReviewService = inject(OrderReviewService);
+
+    readonly review = signal<OrderReview | null>(null);
+    readonly reviewStars = [1, 2, 3, 4, 5];
+    readonly ratingLabels = REVIEW_RATING_LABELS;
 
     readonly order = signal<OrderResponse | null>(null);
     readonly loading = signal(false);
@@ -170,6 +178,10 @@ export class PageAgentOrderDetailComponent {
 
                 if (id) {
                     this.loadOrder(id);
+                    this.review.set(null);
+                    this.orderReviewService.getByOrderForAgent(id).subscribe({
+                        next: response => this.review.set(response.data ?? null)
+                    });
                 }
             });
     }

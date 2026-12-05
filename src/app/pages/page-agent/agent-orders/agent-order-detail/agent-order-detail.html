@@ -74,6 +74,46 @@
                         </span>
                     </div>
 
+                    @if (order()!.cancelReason) {
+                    <div class="border-t border-[#322a4a] pt-3">
+                        <p class="text-gray-400">Lý do huỷ</p>
+                        <p class="mt-1 text-red-400">{{ order()!.cancelReason }}</p>
+                    </div>
+                    }
+
+                    @if (review(); as r) {
+                    <div class="space-y-2 border-t border-[#322a4a] pt-3">
+                        <p class="text-gray-400">Khách đánh giá</p>
+                        <div class="flex items-center gap-2">
+                            <span class="flex gap-0.5">
+                                @for (star of reviewStars; track star) {
+                                <lucide-icon name="star" [size]="14" [class]="star <= r.rating ? 'icon-fill text-amber-400' : 'text-gray-500'"></lucide-icon>
+                                }
+                            </span>
+                            <span class="text-xs font-medium text-amber-400">{{ ratingLabels[r.rating] }}</span>
+                        </div>
+                        @if (r.reasons.length) {
+                        <div class="flex flex-wrap gap-1.5">
+                            @for (reason of r.reasons; track reason) {
+                            <span class="rounded-full bg-violet-500/10 px-2.5 py-0.5 text-xs text-violet-400">{{ reason }}</span>
+                            }
+                        </div>
+                        }
+                        @if (r.comment) {
+                        <p class="whitespace-pre-line break-words text-white">{{ r.comment }}</p>
+                        }
+                        @if (r.imageUrls.length) {
+                        <div class="flex gap-2">
+                            @for (url of r.imageUrls; track url) {
+                            <a [href]="url" target="_blank" rel="noopener" class="h-16 w-16 overflow-hidden rounded-lg bg-[#322a4a]">
+                                <img [src]="url" alt="Ảnh đánh giá" class="h-full w-full object-cover" />
+                            </a>
+                            }
+                        </div>
+                        }
+                    </div>
+                    }
+
                     @if (order()!.note) {
                     <div class="border-t border-[#322a4a] pt-3">
                         <p class="text-gray-400">Ghi chú</p>
@@ -85,6 +125,13 @@
                     <div class="flex justify-between gap-3 border-t border-[#322a4a] pt-6">
                         <span class="text-red-500">Tiền KM</span>
                         <span class="font-medium text-red-500">- {{ formatCurrency(totalDiscount()) }}</span>
+                    </div>
+                    }
+
+                    @if (order()!.loyaltyDiscount) {
+                    <div class="flex justify-between gap-3 border-t border-[#322a4a] pt-3">
+                        <span class="text-amber-500">Voucher điểm</span>
+                        <span class="font-medium text-amber-500">- {{ formatCurrency(order()!.loyaltyDiscount!) }}</span>
                     </div>
                     }
 

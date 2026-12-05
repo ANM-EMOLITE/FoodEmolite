@@ -92,6 +92,17 @@
         Đơn sẽ chuyển sang "Đã huỷ"@if (data.restockQuantity > 0) { và hoàn {{ data.restockQuantity }} sản phẩm về kho}. Thao tác này không thể khôi phục.
       </p>
       }
+
+      <div class="mt-4">
+        <label class="mb-1 block text-sm font-medium text-white/80">Lý do huỷ <span class="text-red-500">*</span></label>
+        <app-dropdown [options]="reasonOptions" [value]="reasonChoice()" placeholder="Chọn lý do huỷ đơn"
+          (changed)="reasonChoice.set($event?.value?.toString() ?? null)"></app-dropdown>
+        @if (reasonChoice() === otherReason) {
+        <textarea rows="2" maxlength="255" [ngModel]="reasonText()" (ngModelChange)="reasonText.set($event)" placeholder="Nhập lý do huỷ"
+          class="mt-2 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition focus:border-violet-500"></textarea>
+        }
+        <p class="mt-1 text-xs text-white/40">Lý do sẽ được gửi kèm thông báo huỷ đơn cho khách.</p>
+      </div>
     </div>
 
     <div class="flex items-center justify-end gap-3 border-t border-white/10 px-6 py-4">
@@ -99,7 +110,7 @@
         class="cursor-pointer rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/70 transition hover:bg-white/10 disabled:opacity-60">
         Đóng
       </button>
-      <button type="button" (click)="confirm()" [disabled]="isSubmitting() || (data.isPaid && !acknowledged())"
+      <button type="button" (click)="confirm()" [disabled]="isSubmitting() || !reason() || (data.isPaid && !acknowledged())"
         class="cursor-pointer rounded-md border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-50">
         {{ isSubmitting() ? 'Đang huỷ...' : data.canRefundToWallet ? 'Tiếp tục' : 'Xác nhận huỷ đơn' }}
       </button>

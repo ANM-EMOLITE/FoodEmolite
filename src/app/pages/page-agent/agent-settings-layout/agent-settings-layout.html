@@ -1,29 +1,32 @@
-<div class="-m-6 flex min-h-[calc(100vh-4rem)]">
-  <aside class="custom-scroll sticky top-16 h-[calc(100vh-4rem)] w-64 shrink-0 overflow-y-auto border-r border-[#322a4a] bg-[#171322] px-3 py-4">
-    <div class="flex items-center gap-2 px-2 pb-3">
+<div class="-m-4 flex min-h-[calc(100vh-4rem)] flex-col md:-m-6 lg:flex-row">
+  <aside class="custom-scroll sticky top-16 z-20 w-full shrink-0 overflow-x-auto border-b border-[#322a4a] bg-[#171322] px-3 py-2
+                lg:h-[calc(100vh-4rem)] lg:w-64 lg:overflow-x-hidden lg:overflow-y-auto lg:border-b-0 lg:border-r lg:py-4">
+    <div class="hidden items-center gap-2 px-2 pb-3 lg:flex">
       <lucide-icon name="settings" [size]="18" class="text-violet-400"></lucide-icon>
       <h1 class="text-base font-semibold text-white">Cài đặt</h1>
     </div>
 
-    @for (group of groups; track group.title) {
-    <div class="mt-2">
-      <p class="px-2 py-2 text-xs font-semibold uppercase tracking-widest text-gray-500">{{ group.title }}</p>
-      <ul class="space-y-0.5">
-        @for (item of group.items; track item.path) {
-        <li>
-          <a [routerLink]="[item.path]" routerLinkActive="bg-violet-500/15 text-violet-300 font-semibold"
-            class="group flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-gray-500 transition-colors hover:bg-white/5">
-            <lucide-icon [name]="item.icon" [size]="17" class="shrink-0 transition-colors group-hover:text-violet-500"></lucide-icon>
-            {{ item.label }}
-          </a>
-        </li>
-        }
-      </ul>
+    <div class="flex w-max gap-1 lg:block lg:w-auto">
+      @for (group of groups; track group.title) {
+      <div class="flex gap-1 lg:mt-2 lg:block">
+        <p class="hidden px-2 py-2 text-xs font-semibold uppercase tracking-widest text-gray-500 lg:block">{{ group.title }}</p>
+        <ul class="flex gap-1 lg:block lg:space-y-0.5">
+          @for (item of group.items; track item.path) {
+          <li>
+            <a [routerLink]="[item.path]" routerLinkActive="bg-violet-500/15 text-violet-300 font-semibold"
+              class="group flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm text-gray-500 transition-colors hover:bg-white/5 lg:gap-2.5 lg:py-2.5">
+              <lucide-icon [name]="item.icon" [size]="17" class="shrink-0 transition-colors group-hover:text-violet-500"></lucide-icon>
+              {{ item.label }}
+            </a>
+          </li>
+          }
+        </ul>
+      </div>
+      }
     </div>
-    }
   </aside>
 
-  <section class="min-w-0 flex-1 p-6">
+  <section class="min-w-0 flex-1 p-4 md:p-6">
     <router-outlet></router-outlet>
   </section>
 </div>

@@ -12,10 +12,13 @@ import { BaseResponse } from '../../../../common/models/base-response.model';
 import { CreateStoreFoodRequest } from '../../../../common/models/store-food.model';
 import { DropdownComponent, DropdownOption } from '../../../../shared/component/dropdown/dropdown';
 import { HasUnsavedChanges, trackUnsavedChanges } from '../../../../common/guard/unsaved-changes.guard';
+import { ImageCropperComponent } from '../../../../shared/component/image-cropper/image-cropper';
+import { MoneyInputComponent } from '../../../../shared/component/money-input/money-input';
+import { CheckboxComponent } from '../../../../shared/component/checkbox/checkbox';
 
 @Component({
   selector: 'app-page-agent-food-create',
-  imports: [FormsModule, DropdownComponent, LucideAngularModule],
+  imports: [CheckboxComponent, FormsModule, DropdownComponent, LucideAngularModule, ImageCropperComponent, MoneyInputComponent],
   templateUrl: './agent-food-create.html'
 })
 export class PageAgentFoodCreateComponent implements HasUnsavedChanges {
@@ -59,6 +62,8 @@ export class PageAgentFoodCreateComponent implements HasUnsavedChanges {
   }
 
   thumbnailPreview = signal<string | null>(null);
+
+  cropFile = signal<File | null>(null);
 
   formError = signal<string | null>(null);
   productCodeError = signal<string | null>(null);
@@ -174,9 +179,13 @@ export class PageAgentFoodCreateComponent implements HasUnsavedChanges {
   onThumbnailChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
+    input.value = '';
 
-    if (!file) return;
+    if (file) this.cropFile.set(file);
+  }
 
+  onThumbnailCropped(file: File): void {
+    this.cropFile.set(null);
     this.form.update(value => ({
       ...value,
       thumbnailFile: file

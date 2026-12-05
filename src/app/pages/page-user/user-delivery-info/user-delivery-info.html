@@ -24,8 +24,8 @@
                 <label class="group relative mx-auto h-28 w-28 shrink-0 cursor-pointer overflow-hidden rounded-full sm:mx-0"
                     title="Đổi ảnh đại diện">
                     <img [src]="avatarPreview() || defaultAvatar" alt="" class="h-full w-full object-cover" />
-                    <span class="absolute inset-0 flex items-center justify-center bg-black/45 text-sm font-semibold text-white opacity-0 transition group-hover:opacity-100">
-                        Đổi ảnh
+                    <span class="absolute inset-0 flex items-center justify-center bg-black/50 text-[#ffffff] opacity-0 transition group-hover:opacity-100">
+                        <lucide-icon name="camera" [size]="28"></lucide-icon>
                     </span>
                     <input type="file" accept="image/*" class="hidden" (change)="onAvatarChange($event)" />
                 </label>
@@ -114,3 +114,8 @@
         </div>
     </div>
 </div>
+
+@if (cropFile(); as file) {
+<app-image-cropper [file]="file" [round]="true" title="Chỉnh ảnh đại diện" (cropped)="onAvatarCropped($event)"
+  (cancelled)="cropFile.set(null)"></app-image-cropper>
+}

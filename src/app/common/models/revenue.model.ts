@@ -27,6 +27,13 @@ export interface AgentRevenueResponse {
   totalProfit: number;
   lineChart: RevenueLineChartItem[];
   pieChart: RevenuePieChartItem[];
+  peakHours: RevenueHourItem[];
+}
+
+export interface RevenueHourItem {
+  hour: number;
+  orders: number;
+  revenue: number;
 }
 
 export interface TopSellingProduct {

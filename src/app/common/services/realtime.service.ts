@@ -10,6 +10,7 @@ import {
 } from '../models/realtime.model';
 import { StockAlertNotification } from '../models/store-notification.model';
 import { OrderLinkStatusChangedNotification } from '../models/order-link.model';
+import { CustomerNotification } from '../models/customer-notification.model';
 
 /**
  * Shared SignalR connection for the whole app. Any feature area can inject this
@@ -47,6 +48,9 @@ export class RealtimeService {
     private readonly orderPaidSubject = new Subject<OrderStatusChangedNotification>();
     /** Đơn của cửa hàng vừa được tự xác nhận từ biến động số dư ngân hàng. */
     readonly orderPaid$ = this.orderPaidSubject.asObservable();
+
+    private readonly customerNotificationSubject = new Subject<CustomerNotification>();
+    readonly customerNotification$ = this.customerNotificationSubject.asObservable();
 
     private customerGroupDeviceId: string | null | undefined = undefined;
 
@@ -89,6 +93,10 @@ export class RealtimeService {
             this.orderStatusChangedSubject.next(payload);
         });
 
+        this.hubConnection.on('CustomerNotification', (payload: CustomerNotification) => {
+            this.customerNotificationSubject.next(payload);
+        });
+
         this.hubConnection.on('OrderPaid', (payload: OrderStatusChangedNotification) => {
             this.orderPaidSubject.next(payload);
         });
@@ -127,6 +135,15 @@ export class RealtimeService {
     joinPublicStoreGroup(storeRefCode: string): void {
         this.joinedPublicStoreRefCode = storeRefCode;
         this.rejoinPublicStoreGroup();
+    }
+
+    leavePublicStoreGroup(): void {
+        const storeRefCode = this.joinedPublicStoreRefCode;
+        this.joinedPublicStoreRefCode = null;
+
+        if (storeRefCode && this.hubConnection?.state === signalR.HubConnectionState.Connected) {
+            this.hubConnection.invoke('LeavePublicStoreGroup', storeRefCode).catch(() => {});
+        }
     }
 
     /** Nhận cập nhật đơn của chính khách: đã đăng nhập thì BE lấy tài khoản từ token, khách vãng lai truyền guest token. */

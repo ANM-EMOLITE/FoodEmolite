@@ -211,6 +211,14 @@
             class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
         </div>
         }
+
+        <div class="mt-3 sm:w-1/2">
+          <label class="mb-1 block text-xs text-gray-400">Số lượt dùng tối đa</label>
+          <input type="number" min="1" step="1" [ngModel]="form().maxUsageCount"
+            (ngModelChange)="patchForm({ maxUsageCount: $event === '' ? null : $event })" placeholder="Để trống = không giới hạn"
+            class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
+          <p class="mt-1 text-xs text-gray-500">Tính theo số đơn đã dùng chương trình (không tính đơn đã huỷ). Hết lượt thì chương trình tự ngừng áp dụng.</p>
+        </div>
       </section>
 
       <!-- 5. Món áp dụng & mức khuyến mãi -->
@@ -352,6 +360,10 @@
             <dd class="text-right font-medium text-white">{{ conditionSummary() }}</dd>
           </div>
           <div class="flex justify-between gap-3">
+            <dt class="text-gray-400">Lượt dùng</dt>
+            <dd class="text-right font-medium text-white">{{ form().maxUsageCount ? 'Tối đa ' + form().maxUsageCount + ' đơn' : 'Không giới hạn' }}</dd>
+          </div>
+          <div class="flex justify-between gap-3">
             <dt class="text-gray-400">Món áp dụng</dt>
             <dd class="text-right font-medium text-white">
               {{ usesFoodList() ? selectedCount() + ' món' : 'Toàn bộ sản phẩm' }}
@@ -393,8 +405,12 @@
     <input type="number" min="0" step="1000" [ngModel]="value.fixedPrice"
       (ngModelChange)="shared ? patchShared({ fixedPrice: $event }) : patchItem(id, { fixedPrice: $event })"
       placeholder="Giá đồng giá (đ)"
-      class="h-[38px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60 focus:border-violet-500 sm:w-44" />
+      [ngClass]="!shared && isFixedPriceTooHigh(id, value.fixedPrice) ? 'border-red-500' : 'border-[#322a4a]'"
+      class="h-[38px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60 focus:border-violet-500 sm:w-44" />
   </div>
+  @if (!shared && isFixedPriceTooHigh(id, value.fixedPrice)) {
+  <p class="mt-1 text-xs text-red-500">Phải nhỏ hơn giá gốc</p>
+  }
   }
   @case ('PRODUCT_DISCOUNT') {
   <div class="flex flex-wrap items-center gap-2">

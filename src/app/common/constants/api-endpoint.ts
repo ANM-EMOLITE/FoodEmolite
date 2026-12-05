@@ -56,6 +56,12 @@ export const API_ENDPOINT = {
     CUSTOMER_CANCEL: (id: number) => `orders/${id}/customer-cancel`,
     GUEST_CANCEL: (id: number, deviceId: string) => `orders/${id}/guest-cancel?deviceId=${encodeURIComponent(deviceId)}`
   },
+  CUSTOMER_NOTIFICATION: {
+    MY: 'customer-notifications/my',
+    MY_READ: 'customer-notifications/my/read',
+    GUEST: 'customer-notifications/guest',
+    GUEST_READ: 'customer-notifications/guest/read'
+  },
   CUSTOMER: {
     AGENT_SEARCH: 'customers/agent/search',
     AGENT_DETAIL: (refCode: string) => `customers/agent/${refCode}`,
@@ -110,8 +116,28 @@ export const API_ENDPOINT = {
     PAUSE: (id: number) => `order-links/${id}/pause`,
     RESUME: (id: number) => `order-links/${id}/resume`,
     END: (id: number) => `order-links/${id}/end`,
+    EXTEND: (id: number) => `order-links/${id}/extend`,
     LOGS: (id: number) => `order-links/${id}/logs`,
     RESOLVE: (code: string) => `order-links/resolve/${encodeURIComponent(code)}`
+  },
+  LOYALTY: {
+    STORE_SETTING: 'loyalty/store/setting',
+    STORE_REWARDS: 'loyalty/store/rewards',
+    STORE_REWARD: (id: number) => `loyalty/store/rewards/${id}`,
+    CUSTOMER: (storeRefCode: string, deviceId: string | null) => deviceId
+      ? `loyalty/guest/${encodeURIComponent(storeRefCode)}?deviceId=${encodeURIComponent(deviceId)}`
+      : `loyalty/my/${encodeURIComponent(storeRefCode)}`,
+    MY_REDEEM: 'loyalty/my/redeem',
+    GUEST_REDEEM: 'loyalty/guest/redeem'
+  },
+  ORDER_REVIEW: {
+    MY: 'order-reviews/my',
+    GUEST: 'order-reviews/guest',
+    BY_ORDERS: (orderIds: number[], deviceId: string | null) =>
+      `order-reviews/${deviceId ? `guest?deviceId=${encodeURIComponent(deviceId)}&` : 'my?'}${orderIds.map(id => `orderIds=${id}`).join('&')}`,
+    STORE_SEARCH: 'order-reviews/store/search',
+    STORE_SUMMARY: 'order-reviews/store/summary',
+    STORE_ORDER: (orderId: number) => `order-reviews/store/order/${orderId}`
   },
   WALLET: {
     MY: (deviceId: string | null) => `wallet/my${deviceId ? `?deviceId=${encodeURIComponent(deviceId)}` : ''}`,

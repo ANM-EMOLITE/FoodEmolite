@@ -71,6 +71,8 @@ export interface PromotionResponse {
     discountType: PromotionDiscountType | null;
     discountValue: number | null;
     maxDiscountAmount: number | null;
+    maxUsageCount: number | null;
+    usedCount: number;
     createdAt: string;
     fixedPriceItems: PromotionFixedPriceItemResponse[];
     discountItems: PromotionDiscountItemResponse[];
@@ -95,6 +97,7 @@ export interface CreatePromotionRequest {
     discountType?: PromotionDiscountType | null;
     discountValue?: number | null;
     maxDiscountAmount?: number | null;
+    maxUsageCount?: number | null;
     fixedPriceItems: PromotionFixedPriceItemRequest[];
     discountItems: PromotionDiscountItemRequest[];
     giftItems: PromotionGiftItemRequest[];

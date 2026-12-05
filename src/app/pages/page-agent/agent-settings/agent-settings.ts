@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { LucideAngularModule } from 'lucide-angular';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../common/services/auth.service';
 import { ToastService } from '../../../common/services/toast.service';
@@ -16,7 +17,7 @@ interface ChangePasswordForm {
 
 @Component({
     selector: 'app-page-agent-settings',
-    imports: [FormsModule],
+    imports: [FormsModule, LucideAngularModule],
     templateUrl: './agent-settings.html'
 })
 export class PageAgentSettingsComponent implements HasUnsavedChanges {
@@ -33,6 +34,9 @@ export class PageAgentSettingsComponent implements HasUnsavedChanges {
         confirmNewPassword: ''
     });
 
+    visible = signal<Record<keyof ChangePasswordForm, boolean>>({ oldPassword: false, newPassword: false, confirmNewPassword: false });
+    readonly username = this.authService.currentUser()?.username ?? '';
+
     private saved = false;
 
     constructor() {
@@ -44,6 +48,14 @@ export class PageAgentSettingsComponent implements HasUnsavedChanges {
         return !this.saved && !!(form.oldPassword || form.newPassword || form.confirmNewPassword);
     }
 
+    patchPassword(patch: Partial<ChangePasswordForm>): void {
+        this.passwordForm.update(value => ({ ...value, ...patch }));
+    }
+
+    toggleVisible(key: keyof ChangePasswordForm): void {
+        this.visible.update(value => ({ ...value, [key]: !value[key] }));
+    }
+
     setTab(tab: SettingsTab): void {
         this.activeTab.set(tab);
     }
@@ -53,6 +65,11 @@ export class PageAgentSettingsComponent implements HasUnsavedChanges {
 
         if (!form.oldPassword || !form.newPassword || !form.confirmNewPassword) {
             this.toastService.error('Vui lòng nhập đầy đủ thông tin');
+            return;
+        }
+
+        if (form.newPassword.length < 6) {
+            this.toastService.error('Mật khẩu mới phải có ít nhất 6 ký tự');
             return;
         }
 

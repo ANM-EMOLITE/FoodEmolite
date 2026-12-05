@@ -3,7 +3,7 @@ import { AuthService } from './auth.service';
 import { GuestService } from './guest.service';
 
 const PENDING_KEY = 'history_tour_pending';
-const SEEN_KEY_PREFIX = 'history_tour_seen:';
+const SEEN_KEY_PREFIX = 'history_tour_v2_seen:';
 
 @Injectable({
     providedIn: 'root'

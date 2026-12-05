@@ -137,9 +137,9 @@ export class OrderService {
         );
     }
 
-    cancelOrder(id: number, refundToWallet = false): Observable<BaseResponse<string>> {
+    cancelOrder(id: number, refundToWallet: boolean, reason: string): Observable<BaseResponse<string>> {
         return this.apiService.put<BaseResponse<string>, null>(
-            `${API_ENDPOINT.ORDER.ORDER_CANCEL(id)}?refundToWallet=${refundToWallet}`,
+            `${API_ENDPOINT.ORDER.ORDER_CANCEL(id)}?refundToWallet=${refundToWallet}&reason=${encodeURIComponent(reason)}`,
             null
         );
     }

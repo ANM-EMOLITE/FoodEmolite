@@ -68,7 +68,9 @@ export class GuestSyncService {
 
     return user$.pipe(
       switchMap(user => {
-        if (user?.role !== 'User' || localStorage.getItem(this.dismissedKey(user.id, deviceId))) {
+        if (user) localStorage.removeItem(this.dismissedKey(user.id, deviceId));
+
+        if (user?.role !== 'User' || sessionStorage.getItem(this.dismissedKey(user.id, deviceId))) {
           return of(false);
         }
 
@@ -102,7 +104,7 @@ export class GuestSyncService {
     const user = this.authService.currentUser();
 
     if (user) {
-      localStorage.setItem(this.dismissedKey(user.id, this.guestService.getGuestToken()), '1');
+      sessionStorage.setItem(this.dismissedKey(user.id, this.guestService.getGuestToken()), '1');
     }
   }
 

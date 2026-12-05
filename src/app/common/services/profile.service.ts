@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, shareReplay, tap } from 'rxjs';
 import { API_ENDPOINT } from '../constants/api-endpoint';
 import { ApiService } from '../constants/api.service';
 import { BaseResponse, BaseTableResponse } from '../models/base-response.model';
@@ -25,10 +25,28 @@ export class ProfileService {
   /** Phát khi hồ sơ vừa được lưu — topbar nghe để cập nhật ảnh/tên. */
   readonly profileChanged = new Subject<void>();
 
+  private myProfileCache: { token: string | null; expiresAt: number; request: Observable<BaseResponse<MyProfileResponse>> } | null = null;
+
+  constructor() {
+    this.profileChanged.subscribe(() => this.clearMyProfileCache());
+  }
+
   getMyProfile(): Observable<BaseResponse<MyProfileResponse>> {
-    return this.apiService.get<BaseResponse<MyProfileResponse>>(
-      API_ENDPOINT.PROFILE.ME
+    const token = localStorage.getItem('access_token');
+    const cache = this.myProfileCache;
+
+    if (cache && cache.token === token && cache.expiresAt > Date.now()) return cache.request;
+
+    const request = this.apiService.get<BaseResponse<MyProfileResponse>>(API_ENDPOINT.PROFILE.ME).pipe(
+      tap({ error: () => this.clearMyProfileCache() }),
+      shareReplay({ bufferSize: 1, refCount: false })
     );
+    this.myProfileCache = { token, expiresAt: Date.now() + 30000, request };
+    return request;
+  }
+
+  clearMyProfileCache(): void {
+    this.myProfileCache = null;
   }
 
   getGuestProfile(deviceId: string) {
@@ -81,6 +99,10 @@ export class ProfileService {
       API_ENDPOINT.PROFILE.BANK_ACCOUNTS,
       request
     );
+  }
+
+  deleteBankAccount(id: number): Observable<BaseResponse<string>> {
+    return this.apiService.delete<BaseResponse<string>>(`${API_ENDPOINT.PROFILE.BANK_ACCOUNTS}/${id}`);
   }
 
   updateBankAccount(

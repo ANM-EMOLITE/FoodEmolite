@@ -17,6 +17,7 @@ export interface CreateOrderRequest {
   selectedGifts?: SelectedGiftRequest[];
   selectedStoreWideDiscounts?: SelectedStoreWideDiscountRequest[];
   promoCode?: string | null;
+  loyaltyVoucherId?: number | null;
   paymentMethod: PaymentMethod;
   /** Địa chỉ giao hàng (đơn giao hàng): bắt buộc SĐT + (GPS hoặc đủ Tỉnh + Phường + số nhà). Bỏ qua với đơn tại quầy (POS). */
   deliveryPhone?: string | null;
@@ -75,6 +76,8 @@ export interface OrderResponse {
   orderStatus: OrderStatus;
   paymentMethod: PaymentMethod;
   note?: string | null;
+  cancelReason?: string | null;
+  loyaltyDiscount?: number;
   createdAt: string;
   orderSource: OrderSource;
   orderType: OrderType;

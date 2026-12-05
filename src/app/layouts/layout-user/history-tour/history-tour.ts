@@ -9,7 +9,20 @@ interface SpotRect {
     height: number;
 }
 
-const TARGET_IDS = ['user-history-btn', 'user-menu-btn'];
+const STEPS = [
+    {
+        targetIds: ['user-history-btn', 'user-menu-btn'],
+        icon: 'history',
+        title: 'Lịch sử đơn hàng',
+        text: 'Đơn bạn vừa đặt được lưu ở đây. Bấm Lịch sử để xem lại đơn, thanh toán tiếp, huỷ đơn khi chưa thanh toán hoặc đánh giá đơn đã thanh toán.'
+    },
+    {
+        targetIds: ['user-notification-bell'],
+        icon: 'bell',
+        title: 'Thông báo',
+        text: 'Khi cửa hàng xác nhận thanh toán hoặc huỷ đơn, chuông sẽ hiện số đỏ. Bấm vào chuông để xem chi tiết và lý do huỷ (nếu có).'
+    }
+];
 const SHOW_DELAY = 500;
 const PADDING = 6;
 const CARD_WIDTH = 300;
@@ -22,6 +35,8 @@ const CARD_WIDTH = 300;
 export class HistoryTourComponent implements OnDestroy {
     private readonly tour = inject(HistoryTourService);
 
+    readonly steps = STEPS;
+    readonly step = signal(0);
     readonly open = signal(false);
     readonly spot = signal<SpotRect | null>(null);
     private timer: ReturnType<typeof setTimeout> | null = null;
@@ -41,6 +56,7 @@ export class HistoryTourComponent implements OnDestroy {
             }
 
             this.timer = setTimeout(() => {
+                this.step.set(0);
                 this.measure();
                 this.open.set(true);
             }, SHOW_DELAY);
@@ -70,6 +86,16 @@ export class HistoryTourComponent implements OnDestroy {
         return s ? s.left + s.width / 2 - this.cardLeft() - 8 : CARD_WIDTH / 2 - 8;
     }
 
+    next(): void {
+        if (this.step() >= STEPS.length - 1) {
+            this.dismiss();
+            return;
+        }
+
+        this.step.update(x => x + 1);
+        this.measure();
+    }
+
     dismiss(): void {
         this.open.set(false);
         this.tour.dismiss();
@@ -82,7 +108,7 @@ export class HistoryTourComponent implements OnDestroy {
     }
 
     private measure(): void {
-        const rect = TARGET_IDS.map(id => document.getElementById(id)?.getBoundingClientRect()).find(x => x && x.width > 0);
+        const rect = STEPS[this.step()].targetIds.map(id => document.getElementById(id)?.getBoundingClientRect()).find(x => x && x.width > 0);
 
         if (!rect || rect.width === 0) {
             this.spot.set(null);

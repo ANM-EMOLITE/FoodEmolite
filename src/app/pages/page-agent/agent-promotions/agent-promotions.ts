@@ -106,6 +106,12 @@ export class PageAgentPromotionsComponent {
             width: '220px'
         },
         {
+            key: 'usage',
+            label: 'Lượt dùng',
+            width: '110px',
+            align: 'center'
+        },
+        {
             key: 'statusText',
             label: 'Trạng thái',
             width: '140px',
@@ -192,6 +198,7 @@ export class PageAgentPromotionsComponent {
                 value: promotion.promotionType
             },
             schedule: this.formatSchedule(promotion),
+            usage: promotion.maxUsageCount ? `${promotion.usedCount}/${promotion.maxUsageCount}` : `${promotion.usedCount ?? 0}`,
             statusText: {
                 text: this.getStatusText(promotion.status),
                 value: promotion.status

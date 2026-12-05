@@ -5,7 +5,7 @@ import { StoreFoodResponse } from '../models/store-food.model';
  * `Buffer`/`process` (API của Node) khi ghi file — Angular (esbuild) không tự polyfill Node core module
  * như webpack cũ, nên thiếu 2 global này sẽ lỗi ngay khi export ("Buffer/process is not defined").
  */
-async function ensureNodePolyfills(): Promise<void> {
+export async function ensureNodePolyfills(): Promise<void> {
     const target = globalThis as unknown as { Buffer?: unknown; process?: unknown };
 
     if (typeof target.Buffer === 'undefined') {

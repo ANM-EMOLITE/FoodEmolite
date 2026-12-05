@@ -2,6 +2,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import {
     Component,
     computed,
+    effect,
     ElementRef,
     inject,
     OnDestroy,
@@ -26,11 +27,17 @@ import { OrderStatus } from '../../../common/enums/order.enum';
 import { RealtimeService } from '../../../common/services/realtime.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { UserNotificationService } from '../../../common/services/user-notification.service';
+import { OrderReviewService } from '../../../common/services/order-review.service';
+import { OrderReview } from '../../../common/models/order-review.model';
+import { UserOrderReviewPopupComponent } from './user-order-review-popup/user-order-review-popup';
+
 @Component({
     selector: 'app-page-user-order-history',
     imports: [
         UserOrderPaymentPopupComponent,
         ConfirmPopupComponent,
+        UserOrderReviewPopupComponent,
         LucideAngularModule
     ],
     templateUrl: './user-histories.html'
@@ -42,6 +49,10 @@ export class PageUserOrderHistoryComponent implements OnDestroy {
     private readonly authService = inject(AuthService);
     private readonly guestService = inject(GuestService);
     private readonly realtimeService = inject(RealtimeService);
+    private readonly orderReviewService = inject(OrderReviewService);
+
+    reviews = signal<Partial<Record<number, OrderReview>>>({});
+    reviewTarget = signal<OrderResponse | null>(null);
 
     cancelTarget = signal<OrderResponse | null>(null);
     cancelling = signal(false);
@@ -73,11 +84,14 @@ export class PageUserOrderHistoryComponent implements OnDestroy {
 
     ngOnDestroy(): void {
         this.observer?.disconnect();
-        this.realtimeService.disconnect();
     }
 
     constructor() {
         this.loadOrders();
+        const notificationService = inject(UserNotificationService);
+        effect(() => {
+            if (notificationService.unreadCancelledCount() > 0) notificationService.markRead('ORDER_CANCELLED');
+        });
 
         this.realtimeService.connect();
         this.realtimeService.joinCustomerGroup(this.authService.isLoggedIn() ? null : this.guestService.guestToken());
@@ -103,6 +117,7 @@ export class PageUserOrderHistoryComponent implements OnDestroy {
                 this.loading.set(false);
                 this.orders.set(response.items ?? []);
                 this.totalRecords.set(response.totalRecords);
+                this.loadReviews(response.items ?? []);
             },
             error: () => {
                 this.loading.set(false);
@@ -132,11 +147,43 @@ export class PageUserOrderHistoryComponent implements OnDestroy {
                 this.loadingMore.set(false);
                 this.page.set(nextPage);
                 const existing = new Set(this.orders().map(x => x.id));
-                this.orders.update(list => [...list, ...(response.items ?? []).filter(x => !existing.has(x.id))]);
+                const added = (response.items ?? []).filter(x => !existing.has(x.id));
+                this.orders.update(list => [...list, ...added]);
                 this.totalRecords.set(response.totalRecords);
+                this.loadReviews(added);
             },
             error: () => this.loadingMore.set(false)
         });
+    }
+
+    loadReviews(orders: OrderResponse[]): void {
+        const ids = orders.filter(x => x.orderStatus === OrderStatus.Paid).map(x => x.id);
+        if (ids.length === 0) return;
+
+        this.orderReviewService.getByOrders(ids, this.reviewDeviceId()).subscribe({
+            next: response => {
+                const found = response.data ?? [];
+                if (found.length) this.reviews.update(map => ({ ...map, ...Object.fromEntries(found.map(x => [x.orderId, x])) }));
+            }
+        });
+    }
+
+    reviewDeviceId(): string | null {
+        return this.authService.isLoggedIn() ? null : this.guestService.getGuestToken();
+    }
+
+    canReview(order: OrderResponse): boolean {
+        return order.orderStatus === OrderStatus.Paid;
+    }
+
+    openReview(order: OrderResponse, event: Event): void {
+        event.stopPropagation();
+        this.reviewTarget.set(order);
+    }
+
+    onReviewSubmitted(review: OrderReview): void {
+        this.reviews.update(map => ({ ...map, [review.orderId]: review }));
+        this.reviewTarget.set(null);
     }
 
     private fetchPage(page: number) {

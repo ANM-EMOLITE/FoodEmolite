@@ -1,4 +1,5 @@
 import { Component, ElementRef, Input, OnDestroy, ViewChild, inject } from '@angular/core';
+import { placeTooltip } from '../../../common/utils/tooltip-position';
 
 /**
  * Text 1 dòng tự cắt bớt (truncate "...") và chỉ hiện tooltip đầy đủ khi thật sự bị cắt.
@@ -43,19 +44,7 @@ export class TooltipComponent implements OnDestroy {
     document.body.appendChild(tooltip);
 
     const hostRect = (this.host.nativeElement as HTMLElement).getBoundingClientRect();
-    const tooltipRect = tooltip.getBoundingClientRect();
-
-    let top = hostRect.top - tooltipRect.height - 8;
-    let left = hostRect.left + Math.min(hostRect.width, 240) / 2 - tooltipRect.width / 2;
-
-    if (top < 4) {
-      top = hostRect.bottom + 8;
-    }
-
-    left = Math.min(Math.max(left, 4), window.innerWidth - tooltipRect.width - 4);
-
-    tooltip.style.top = `${top}px`;
-    tooltip.style.left = `${left}px`;
+    placeTooltip(tooltip, hostRect.left + Math.min(hostRect.width, 240) / 2, hostRect.top, hostRect.bottom);
 
     this.tooltipEl = tooltip;
 

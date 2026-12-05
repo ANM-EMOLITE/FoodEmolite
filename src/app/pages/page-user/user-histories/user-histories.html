@@ -93,6 +93,20 @@
                   <lucide-icon name="qr-code" [size]="14"></lucide-icon>
                   Thanh toán
                 </button>
+                } @else if (canReview(order)) {
+                @if (reviews()[order.id]; as review) {
+                <button type="button" (click)="openReview(order, $event)"
+                  class="flex cursor-pointer items-center gap-1 rounded-lg border border-amber-500/30 px-3 py-1.5 text-xs font-semibold text-amber-400 transition hover:bg-amber-500/10">
+                  <lucide-icon name="star" [size]="14" class="icon-fill"></lucide-icon>
+                  {{ review.rating }} sao
+                </button>
+                } @else {
+                <button type="button" (click)="openReview(order, $event)"
+                  class="flex cursor-pointer items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-semibold text-[#1a1035] transition hover:bg-amber-400">
+                  <lucide-icon name="star" [size]="14"></lucide-icon>
+                  Đánh giá
+                </button>
+                }
                 }
               </div>
             </div>
@@ -124,6 +138,12 @@
     </div>
   </div>
 </div>
+
+@if (reviewTarget(); as target) {
+<app-user-order-review-popup [order]="target" [deviceId]="reviewDeviceId()" [review]="reviews()[target.id] ?? null"
+  (closed)="reviewTarget.set(null)" (submitted)="onReviewSubmitted($event)">
+</app-user-order-review-popup>
+}
 
 @if (cancelTarget(); as target) {
 <app-confirm-popup title="Huỷ đơn hàng" [message]="'Bạn có chắc muốn huỷ đơn #' + target.orderCode + '?'"

@@ -29,6 +29,10 @@ export class OrderLinkService {
         return this.apiService.post<BaseResponse<OrderLinkResponse>, CreateOrderLinkRequest>(API_ENDPOINT.ORDER_LINK.BASE, request);
     }
 
+    extend(id: number, minutes: number): Observable<BaseResponse<string>> {
+        return this.apiService.put<BaseResponse<string>, object>(API_ENDPOINT.ORDER_LINK.EXTEND(id), { minutes });
+    }
+
     pause(id: number): Observable<BaseResponse<string>> {
         return this.apiService.put<BaseResponse<string>, object>(API_ENDPOINT.ORDER_LINK.PAUSE(id), {});
     }

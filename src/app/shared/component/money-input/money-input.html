@@ -1,0 +1,6 @@
+<div class="relative">
+  <input #field type="text" inputmode="numeric" autocomplete="off" [value]="display()" [placeholder]="placeholder()"
+    [disabled]="disabled()" (input)="onInput()" (blur)="onTouched()"
+    class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-3 pr-8 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 disabled:cursor-not-allowed disabled:opacity-60" />
+  <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">{{ suffix() }}</span>
+</div>

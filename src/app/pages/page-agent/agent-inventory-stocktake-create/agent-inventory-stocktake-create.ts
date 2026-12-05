@@ -16,10 +16,11 @@ interface StocktakeLine {
     actualQuantity: number;
     note: string;
 }
+import { CheckboxComponent } from '../../../shared/component/checkbox/checkbox';
 
 @Component({
     selector: 'app-page-agent-inventory-stocktake-create',
-    imports: [FormsModule, LucideAngularModule],
+    imports: [CheckboxComponent, FormsModule, LucideAngularModule],
     templateUrl: './agent-inventory-stocktake-create.html'
 })
 export class PageAgentInventoryStocktakeCreateComponent implements HasUnsavedChanges {
