@@ -59,7 +59,7 @@ export class PageAgentSettingsLoyaltyComponent implements HasUnsavedChanges {
 
     readonly loading = signal(true);
     readonly savingSetting = signal(false);
-    readonly setting = signal<LoyaltySetting>({ isEnabled: false, orderPoints: 10, reviewPoints: 10, reviewImagePoints: 10 });
+    readonly setting = signal<LoyaltySetting>({ orderPoints: 10, reviewPoints: 10, reviewImagePoints: 10 });
     private savedSetting = JSON.stringify(this.setting());
 
     readonly rewards = signal<LoyaltyReward[]>([]);
@@ -150,10 +150,6 @@ export class PageAgentSettingsLoyaltyComponent implements HasUnsavedChanges {
                     .filter(x => x.price > 0 && !x.isPayLater)
                     .map(x => ({ id: x.id, name: x.foodName, price: x.price }))));
         });
-    }
-
-    toggleEnabled(): void {
-        this.setting.update(s => ({ ...s, isEnabled: !s.isEnabled }));
     }
 
     setPoints(key: 'orderPoints' | 'reviewPoints' | 'reviewImagePoints', value: string): void {

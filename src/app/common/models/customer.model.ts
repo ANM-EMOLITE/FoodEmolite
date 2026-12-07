@@ -11,6 +11,7 @@ export interface CustomerListItem {
     totalSpent: number;
     lastOrderAt: string | null;
     walletBalance: number;
+    loyaltyPoints: number;
     storeRefCode: string;
     storeName: string;
 }
@@ -48,6 +49,7 @@ export interface CustomerDetail {
     totalSpent: number;
     firstOrderAt: string | null;
     lastOrderAt: string | null;
+    loyaltyPoints: number;
     recentOrders: CustomerRecentOrder[];
 }
 

@@ -114,6 +114,13 @@ export class PageAgentCustomersComponent {
             sortable: true
         },
         {
+            key: 'loyaltyPoints',
+            label: 'Điểm',
+            width: '100px',
+            align: 'right',
+            sortable: true
+        },
+        {
             key: 'lastOrderAt',
             label: 'Mua gần nhất',
             width: '180px',
@@ -142,6 +149,7 @@ export class PageAgentCustomersComponent {
             totalOrders: customer.totalOrders,
             totalSpent: this.formatCurrency(customer.totalSpent),
             walletBalance: this.formatCurrency(customer.walletBalance ?? 0),
+            loyaltyPoints: (customer.loyaltyPoints ?? 0).toLocaleString('vi-VN'),
             lastOrderAt: customer.lastOrderAt
         }));
     }

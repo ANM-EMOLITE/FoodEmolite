@@ -39,10 +39,9 @@
               <lucide-icon [name]="visible().newPassword ? 'eye-off' : 'eye'" [size]="17"></lucide-icon>
             </button>
           </div>
-          @if (passwordForm().newPassword && passwordForm().newPassword.length < 6) {
-          <p class="mt-1 text-xs text-red-500">Mật khẩu mới phải có ít nhất 6 ký tự</p>
-          } @else {
-          <p class="mt-1 text-xs text-gray-500">Tối thiểu 6 ký tự</p>
+          <app-password-checklist [password]="passwordForm().newPassword" />
+          @if (passwordForm().newPassword && passwordForm().newPassword === passwordForm().oldPassword) {
+          <p class="mt-1 text-xs text-red-500">Mật khẩu mới phải khác mật khẩu hiện tại</p>
           }
         </div>
 

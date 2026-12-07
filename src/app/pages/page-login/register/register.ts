@@ -3,12 +3,15 @@ import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../common/services/auth.service';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
+import { isStrongPassword, STRONG_PASSWORD_MESSAGE } from '../../../common/utils/password-rules';
+import { PasswordChecklistComponent } from '../../../shared/component/password-checklist/password-checklist';
 
 @Component({
   selector: 'app-page-register',
   imports: [
     FormsModule,
-    RouterLink
+    RouterLink,
+    PasswordChecklistComponent
   ],
   templateUrl: './register.html'
 })
@@ -67,6 +70,11 @@ export class PageRegisterComponent {
 
     if (!this.username() || !this.email() || !this.password() || !this.confirmPassword()) {
       this.errorMessage.set('Vui lòng nhập đầy đủ thông tin');
+      return;
+    }
+
+    if (!isStrongPassword(this.password())) {
+      this.errorMessage.set(STRONG_PASSWORD_MESSAGE);
       return;
     }
 

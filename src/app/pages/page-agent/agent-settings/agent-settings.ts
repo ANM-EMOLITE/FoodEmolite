@@ -6,6 +6,8 @@ import { AuthService } from '../../../common/services/auth.service';
 import { ToastService } from '../../../common/services/toast.service';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
+import { isStrongPassword, STRONG_PASSWORD_MESSAGE } from '../../../common/utils/password-rules';
+import { PasswordChecklistComponent } from '../../../shared/component/password-checklist/password-checklist';
 
 type SettingsTab = 'password';
 
@@ -17,7 +19,7 @@ interface ChangePasswordForm {
 
 @Component({
     selector: 'app-page-agent-settings',
-    imports: [FormsModule, LucideAngularModule],
+    imports: [FormsModule, LucideAngularModule, PasswordChecklistComponent],
     templateUrl: './agent-settings.html'
 })
 export class PageAgentSettingsComponent implements HasUnsavedChanges {
@@ -68,8 +70,13 @@ export class PageAgentSettingsComponent implements HasUnsavedChanges {
             return;
         }
 
-        if (form.newPassword.length < 6) {
-            this.toastService.error('Mật khẩu mới phải có ít nhất 6 ký tự');
+        if (!isStrongPassword(form.newPassword)) {
+            this.toastService.error(STRONG_PASSWORD_MESSAGE);
+            return;
+        }
+
+        if (form.newPassword === form.oldPassword) {
+            this.toastService.error('Mật khẩu mới phải khác mật khẩu hiện tại');
             return;
         }
 

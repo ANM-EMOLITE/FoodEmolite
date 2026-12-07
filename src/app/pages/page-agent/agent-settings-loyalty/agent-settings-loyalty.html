@@ -8,23 +8,7 @@
   <p class="rounded-xl border border-[#322a4a] bg-[#171322] p-6 text-sm text-gray-500">Đang tải...</p>
   } @else {
   <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
-    <div class="flex items-center gap-4 p-5">
-      <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
-        <lucide-icon name="star" [size]="22"></lucide-icon>
-      </span>
-      <div class="min-w-0 flex-1">
-        <p class="font-semibold text-white">Bật tích điểm</p>
-        <p class="mt-0.5 text-sm text-gray-500">Tắt thì khách không được cộng điểm và không đổi quà mới, voucher đã đổi vẫn dùng được</p>
-      </div>
-      <button type="button" role="switch" [attr.aria-checked]="setting().isEnabled" (click)="toggleEnabled()"
-        class="relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition"
-        [class.bg-violet-600]="setting().isEnabled" [class.bg-gray-500/30]="!setting().isEnabled">
-        <span class="absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all"
-          [class.left-6]="setting().isEnabled" [class.left-1]="!setting().isEnabled"></span>
-      </button>
-    </div>
-
-    <div class="grid grid-cols-1 border-t border-[#322a4a] md:grid-cols-3">
+    <div class="grid grid-cols-1 md:grid-cols-3">
       @for (field of pointFields; track field.key; let first = $first) {
       <div class="p-5" [class.md:border-l]="!first" [class.border-t]="!first" [class.md:border-t-0]="!first" [class.border-[#322a4a]]="!first">
         <label [for]="'points-' + field.key" class="flex items-center gap-2 text-sm font-medium text-white">
@@ -34,8 +18,8 @@
         <div class="mt-2 flex items-center rounded-lg border border-[#322a4a] bg-[#1a1628] focus-within:border-violet-500">
           <span class="pl-3 text-sm text-gray-500">+</span>
           <input [id]="'points-' + field.key" type="text" inputmode="numeric" [value]="setting()[field.key]"
-            (input)="setPoints(field.key, $any($event.target).value)" [disabled]="!setting().isEnabled"
-            class="w-full bg-transparent px-2 py-2 text-sm text-white outline-none disabled:opacity-50" />
+            (input)="setPoints(field.key, $any($event.target).value)"
+            class="w-full bg-transparent px-2 py-2 text-sm text-white outline-none" />
           <span class="pr-3 text-sm text-gray-500">điểm</span>
         </div>
         <p class="mt-1.5 text-xs text-gray-500">{{ field.hint }}</p>

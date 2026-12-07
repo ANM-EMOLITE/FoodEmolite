@@ -1,7 +1,6 @@
 export type LoyaltyRewardType = 'FREE_ITEM' | 'BUY_X_GET_Y' | 'DISCOUNT';
 
 export interface LoyaltySetting {
-    isEnabled: boolean;
     orderPoints: number;
     reviewPoints: number;
     reviewImagePoints: number;
