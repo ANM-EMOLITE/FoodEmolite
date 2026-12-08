@@ -51,10 +51,32 @@ import { CartStateService } from '../../../common/services/cart-state.service';
 import { OrderLinkService } from '../../../common/services/order-link.service';
 import { OrderLinkStatus } from '../../../common/models/order-link.model';
 
-const ORDER_LINK_BLOCKED_TEXT: Partial<Record<OrderLinkStatus, string>> = {
-    PAUSED: 'Link đặt món đang tạm dừng. Vui lòng quay lại sau.',
-    EXPIRED: 'Link đặt món đã hết hạn.',
-    ENDED: 'Link đặt món đã kết thúc.'
+interface OrderLinkBlocked {
+    code: string;
+    codeClass: string;
+    title: string;
+    description: string;
+}
+
+const ORDER_LINK_BLOCKED: Partial<Record<OrderLinkStatus, OrderLinkBlocked>> = {
+    PAUSED: {
+        code: 'Tạm nghỉ',
+        codeClass: 'text-[#f6cf8a] text-[72px] tracking-[0.04em] md:text-[120px] 2xl:text-[150px]',
+        title: 'Chờ chút… quán đang tạm dừng nhận đơn',
+        description: 'Link đặt món đang tạm dừng. Bạn quay lại sau ít phút rồi bấm "Thử lại" nhé!'
+    },
+    EXPIRED: {
+        code: 'Hết giờ',
+        codeClass: 'text-[#e9b8ea] text-[72px] tracking-[0.04em] md:text-[120px] 2xl:text-[150px]',
+        title: 'Ơ… link này hết hạn rồi!',
+        description: 'Link đặt món đã quá thời gian nhận đơn. Bạn nhắn người gửi link để xin link mới nhé.'
+    },
+    ENDED: {
+        code: '410',
+        codeClass: 'text-[#f4a6b4] text-[120px] tracking-[0.12em] md:text-[200px] 2xl:text-[260px]',
+        title: 'Đơn đã chốt mất rồi!',
+        description: 'Link đặt món đã kết thúc, quán không nhận thêm món nữa. Món bạn đã đặt vẫn xem được trong Lịch sử.'
+    }
 };
 
 export interface CartItemOption {
@@ -136,7 +158,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     storeRefCode = signal('');
     isFromDirectLink = signal(false);
     orderLinkCode = signal<string | null>(null);
-    orderLinkBlockedText = signal<string | null>(null);
+    orderLinkBlocked = signal<OrderLinkBlocked | null>(null);
     foods = signal<StoreFoodResponse[]>([]);
     cart = signal<CartItem[]>([]);
 
@@ -438,7 +460,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
                     return;
                 }
 
-                this.orderLinkBlockedText.set(ORDER_LINK_BLOCKED_TEXT[notification.status] ?? null);
+                this.orderLinkBlocked.set(ORDER_LINK_BLOCKED[notification.status] ?? null);
             });
 
         const orderLinkCode = this.route.snapshot.queryParamMap.get('link');
@@ -452,16 +474,16 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
                 next: response => {
                     if (!response.isSuccess || !response.data) {
                         this.loading.set(false);
-                        this.orderLinkBlockedText.set(response.message || 'Link đặt món không hợp lệ.');
+                        this.router.navigateByUrl('/404', { skipLocationChange: true });
                         return;
                     }
 
-                    this.orderLinkBlockedText.set(ORDER_LINK_BLOCKED_TEXT[response.data.status] ?? null);
+                    this.orderLinkBlocked.set(ORDER_LINK_BLOCKED[response.data.status] ?? null);
                     this.loadStoreByRefCode(response.data.storeRefCode);
                 },
                 error: () => {
                     this.loading.set(false);
-                    this.orderLinkBlockedText.set('Link đặt món không hợp lệ.');
+                    this.router.navigateByUrl('/404', { skipLocationChange: true });
                 }
             });
             return;
@@ -1216,6 +1238,14 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
             URL_ENDPOINT.USER,
             URL_ENDPOINT.USER_STORES
         ]);
+    }
+
+    openHistory(): void {
+        this.router.navigate(['/', URL_ENDPOINT.USER, URL_ENDPOINT.USER_HISTORY]);
+    }
+
+    reloadPage(): void {
+        window.location.reload();
     }
 
     openMobileCart(): void {
