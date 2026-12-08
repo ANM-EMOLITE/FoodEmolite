@@ -64,7 +64,8 @@ export async function exportStoreFoodsExcel(
 ): Promise<void> {
     await ensureNodePolyfills();
 
-    const ExcelJS = await import('exceljs');
+    const excelModule = await import('exceljs');
+    const ExcelJS = ((excelModule as any).default ?? excelModule) as typeof import('exceljs');
 
     const workbook = new ExcelJS.Workbook();
     workbook.created = new Date();
