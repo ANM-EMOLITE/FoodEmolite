@@ -19,6 +19,9 @@ export interface CustomerListItem {
 export interface CustomerSearchRequest {
     keyword?: string | null;
     storeRefCode?: string | null;
+    isGuest?: boolean | null;
+    fromDate?: string | null;
+    toDate?: string | null;
 }
 
 export interface CustomerRecentOrder {

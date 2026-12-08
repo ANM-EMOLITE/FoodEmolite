@@ -1,31 +1,26 @@
-<div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-  <div class="w-full max-w-md rounded-2xl border border-white/10 bg-[#1a1035] shadow-2xl">
-    <div class="px-6 py-5">
-      <h2 class="text-xl font-bold tracking-wide text-white">
-        {{ title() }}
-      </h2>
+<div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
+  <div class="w-full max-w-sm rounded-2xl bg-[#ffffff] px-6 pb-6 pt-7 text-center shadow-2xl">
+    <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full text-[#ffffff]"
+      [class.bg-[#dc2626]]="tone() === 'danger'" [class.bg-[#7c3aed]]="tone() === 'primary'">
+      <lucide-icon [name]="tone() === 'danger' ? 'triangle-alert' : 'circle-alert'" [size]="24"></lucide-icon>
+    </span>
 
-      <p class="mt-3 text-sm leading-5 text-white/50">
-        {{ message() }}
-      </p>
+    <h2 class="mt-4 text-base font-bold text-[#1f1633]">{{ title() }}</h2>
+    <p class="mt-2 text-sm leading-6 text-[#6b6880]">{{ message() }}</p>
 
+    <div class="text-left">
       <ng-content />
     </div>
 
-    <div class="flex items-center justify-end gap-3 border-t border-white/10 px-6 py-4">
-      <button
-        type="button"
-        (click)="cancelled.emit()"
-        [disabled]="isSubmitting()"
-        class="cursor-pointer rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/70 transition hover:bg-white/10 disabled:opacity-60">
+    <div class="mt-6 grid grid-cols-2 gap-3">
+      <button type="button" (click)="cancelled.emit()" [disabled]="isSubmitting()"
+        class="cursor-pointer rounded-xl bg-[#f1f0f5] px-4 py-2.5 text-sm font-semibold text-[#4b4760] transition hover:bg-[#e6e4ee] disabled:cursor-not-allowed disabled:opacity-60">
         {{ cancelText() }}
       </button>
-
-      <button
-        type="button"
-        (click)="confirmed.emit()"
-        [disabled]="isSubmitting()"
-        class="cursor-pointer rounded-md border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500/20 disabled:opacity-60">
+      <button type="button" (click)="confirmed.emit()" [disabled]="isSubmitting()"
+        class="cursor-pointer rounded-xl px-4 py-2.5 text-sm font-semibold text-[#ffffff] transition disabled:cursor-not-allowed disabled:opacity-60"
+        [class.bg-[#dc2626]]="tone() === 'danger'" [class.hover:bg-[#b91c1c]]="tone() === 'danger'"
+        [class.bg-[#7c3aed]]="tone() === 'primary'" [class.hover:bg-[#6d28d9]]="tone() === 'primary'">
         {{ isSubmitting() ? 'Đang xử lý...' : confirmText() }}
       </button>
     </div>

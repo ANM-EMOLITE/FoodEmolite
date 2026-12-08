@@ -51,8 +51,7 @@ export class InventoryTransactionsComponent {
     readonly filterFields: FilterField[] = [
         { key: 'keyword', label: 'Tìm kiếm', type: 'text', placeholder: 'Tên món, mã món, mã phiếu/đơn' },
         { key: 'type', label: 'Loại', type: 'select', placeholder: 'Tất cả', options: INVENTORY_TRANSACTION_TYPE_OPTIONS },
-        { key: 'fromDate', label: 'Từ ngày', type: 'date', placeholder: 'Từ ngày' },
-        { key: 'toDate', label: 'Đến ngày', type: 'date', placeholder: 'Đến ngày' }
+        { key: 'fromDate', toKey: 'toDate', label: 'Thời gian', type: 'dateRange', placeholder: 'Tất cả thời gian' }
     ];
 
     readonly columns: TableColumn[] = [

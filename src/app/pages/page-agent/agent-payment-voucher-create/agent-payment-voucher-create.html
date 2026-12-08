@@ -13,11 +13,16 @@
   <div class="grid gap-4 xl:grid-cols-[1fr_340px]">
     <div class="h-fit space-y-4 rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
       <div>
-        <label class="mb-1 block text-sm font-medium text-gray-300">Khách hàng <span class="text-red-400">*</span></label>
-        <app-search-select [options]="customerOptions()" [value]="customerKey()" [loading]="loadingCustomers()"
-          placeholder="Chọn khách đã mua tại cửa hàng" searchPlaceholder="Tìm theo tên, số điện thoại"
-          (selected)="selectCustomer($event.value)">
-        </app-search-select>
+        <label class="mb-1 block text-sm font-medium text-gray-300">Khách hàng <span class="text-red-500">*</span></label>
+        <div class="rounded-lg" [class.ring-1]="errors().customer" [class.ring-red-500]="errors().customer">
+          <app-search-select [options]="customerOptions()" [value]="customerKey()" [loading]="loadingCustomers()"
+            placeholder="Chọn khách đã mua tại cửa hàng" searchPlaceholder="Tìm theo tên, số điện thoại"
+            (selected)="selectCustomer($event.value)">
+          </app-search-select>
+        </div>
+        @if (errors().customer) {
+        <p class="mt-1 text-xs text-red-500">{{ errors().customer }}</p>
+        }
       </div>
 
       <div>
@@ -28,18 +33,21 @@
       </div>
 
       <div>
-        <label class="mb-1 block text-sm font-medium text-gray-300">Số tiền chi <span class="text-red-400">*</span></label>
-        <input type="text" inputmode="numeric" placeholder="Ví dụ: 10.000" (input)="onAmountInput($event)"
+        <label class="mb-1 block text-sm font-medium text-gray-300">Số tiền chi <span class="text-red-500">*</span></label>
+        <input type="text" inputmode="numeric" placeholder="Ví dụ: 10.000" (input)="onAmountInput($event)" [class.border-red-500!]="errors().amount"
           class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
-        @if (amount() > 50000000) {
-        <p class="mt-1 text-xs text-red-400">Tối đa 50.000.000đ mỗi phiếu</p>
+        @if (errors().amount) {
+        <p class="mt-1 text-xs text-red-500">{{ errors().amount }}</p>
         }
       </div>
 
       <div>
-        <label class="mb-1 block text-sm font-medium text-gray-300">Lý do <span class="text-red-400">*</span></label>
-        <textarea rows="3" maxlength="255" [ngModel]="reason()" (ngModelChange)="reason.set($event)"
+        <label class="mb-1 block text-sm font-medium text-gray-300">Lý do <span class="text-red-500">*</span></label>
+        <textarea rows="3" maxlength="255" [ngModel]="reason()" (ngModelChange)="reason.set($event)" [class.border-red-500!]="errors().reason"
           class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
+        @if (errors().reason) {
+        <p class="mt-1 text-xs text-red-500">{{ errors().reason }}</p>
+        }
       </div>
     </div>
 
@@ -70,7 +78,7 @@
           class="flex-1 cursor-pointer rounded-md border border-[#322a4a] px-4 py-2.5 text-sm text-gray-300 transition hover:bg-white/5">
           Huỷ
         </button>
-        <button type="button" (click)="submit()" [disabled]="!isValid() || isSubmitting()"
+        <button type="button" (click)="submit()" [disabled]="isSubmitting()"
           class="flex-1 cursor-pointer rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
           {{ isSubmitting() ? 'Đang lưu...' : 'Lưu phiếu chi' }}
         </button>

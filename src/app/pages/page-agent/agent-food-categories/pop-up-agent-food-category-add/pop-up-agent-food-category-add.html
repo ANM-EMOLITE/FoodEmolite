@@ -24,14 +24,19 @@
 
       <div>
         <label class="mb-1 block text-sm font-medium text-gray-300">
-          Tên danh mục
+          Tên danh mục <span class="text-red-500">*</span>
         </label>
 
         <input
           type="text"
           [(ngModel)]="form().categoryName"
+          (ngModelChange)="nameError.set('')"
+          [class.border-red-500!]="nameError()"
           placeholder="Ví dụ: Đồ ăn nhanh"
           class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+        @if (nameError()) {
+        <p class="mt-1 text-xs text-red-500">{{ nameError() }}</p>
+        }
       </div>
 
       <div>

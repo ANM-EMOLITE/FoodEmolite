@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, input, output, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
+import { compressCanvas } from '../../../common/utils/image-compress';
 
 const MAX_ZOOM = 4;
 const OUTPUT_MAX = 1024;
@@ -86,17 +87,14 @@ export class ImageCropperComponent implements OnInit, OnDestroy {
     const outSize = Math.round(Math.min(OUTPUT_MAX, source));
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = outSize;
-    canvas.getContext('2d')!.drawImage(this.image, -this.offset().x / scale, -this.offset().y / scale, source, source, 0, 0, outSize, outSize);
-
-    const file = this.file();
-    const type = file.type === 'image/png' || file.type === 'image/webp' ? file.type : 'image/jpeg';
-    const name = file.name.replace(/\.[^.]+$/, '') + (type === 'image/png' ? '.png' : type === 'image/webp' ? '.webp' : '.jpg');
+    const ctx = canvas.getContext('2d')!;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(this.image, -this.offset().x / scale, -this.offset().y / scale, source, source, 0, 0, outSize, outSize);
 
     this.isSaving.set(true);
-    canvas.toBlob(blob => {
-      this.isSaving.set(false);
-      if (blob) this.cropped.emit(new File([blob], name, { type }));
-    }, type, 0.92);
+    compressCanvas(canvas, this.file().name)
+      .then(file => this.cropped.emit(file))
+      .finally(() => this.isSaving.set(false));
   }
 
   private clamp(x: number, y: number): { x: number; y: number } {

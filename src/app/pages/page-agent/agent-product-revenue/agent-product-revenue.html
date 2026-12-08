@@ -12,16 +12,10 @@
 
   <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-4 shadow-lg">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
-      <div>
-        <label class="mb-2 block text-sm font-medium text-violet-200">Từ ngày</label>
-        <app-date-picker [value]="fromDate()" placeholder="Chọn ngày" (valueChange)="fromDate.set($event)">
-        </app-date-picker>
-      </div>
-
-      <div>
-        <label class="mb-2 block text-sm font-medium text-violet-200">Đến ngày</label>
-        <app-date-picker [value]="toDate()" placeholder="Chọn ngày" (valueChange)="toDate.set($event)">
-        </app-date-picker>
+      <div class="md:col-span-2">
+        <label class="mb-2 block text-sm font-medium text-violet-200">Thời gian</label>
+        <app-date-range-picker [from]="fromDate()" [to]="toDate()" placeholder="Tất cả thời gian"
+          (rangeChange)="fromDate.set($event.from); toDate.set($event.to)"></app-date-range-picker>
       </div>
 
       <div class="flex items-end gap-2 md:col-span-2">

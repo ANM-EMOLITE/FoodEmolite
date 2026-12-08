@@ -28,6 +28,7 @@ export class PopUpSupplierFormComponent implements OnInit {
 
     readonly isEdit = computed(() => !!this.supplier());
     readonly isValid = computed(() => !!this.form().supplierName?.trim());
+    readonly submittedOnce = signal(false);
 
     ngOnInit(): void {
         const supplier = this.supplier();
@@ -51,6 +52,7 @@ export class PopUpSupplierFormComponent implements OnInit {
     }
 
     submit(): void {
+        this.submittedOnce.set(true);
         if (!this.isValid() || this.isSubmitting()) {
             return;
         }

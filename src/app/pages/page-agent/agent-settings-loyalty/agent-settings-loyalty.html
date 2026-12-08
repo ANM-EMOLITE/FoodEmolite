@@ -15,28 +15,28 @@
           <lucide-icon [name]="field.icon" [size]="16" class="text-violet-400"></lucide-icon>
           {{ field.label }}
         </label>
-        <div class="mt-2 flex items-center rounded-lg border border-[#322a4a] bg-[#1a1628] focus-within:border-violet-500">
+        <div class="mt-2 flex items-center rounded-lg border border-[#322a4a] bg-[#1a1628] focus-within:border-violet-500"
+          [class.border-red-500!]="setting()[field.key] > maxSettingPoints">
           <span class="pl-3 text-sm text-gray-500">+</span>
           <input [id]="'points-' + field.key" type="text" inputmode="numeric" [value]="setting()[field.key]"
             (input)="setPoints(field.key, $any($event.target).value)"
             class="w-full bg-transparent px-2 py-2 text-sm text-white outline-none" />
           <span class="pr-3 text-sm text-gray-500">điểm</span>
         </div>
+        @if (setting()[field.key] > maxSettingPoints) {
+        <p class="mt-1 text-xs text-red-500">{{ settingPointsError }}</p>
+        }
         <p class="mt-1.5 text-xs text-gray-500">{{ field.hint }}</p>
       </div>
       }
     </div>
-
-    @if (settingError()) {
-    <p class="border-t border-[#322a4a] px-5 py-3 text-sm text-red-500">{{ settingError() }}</p>
-    }
 
     <div class="flex items-center justify-end gap-3 border-t border-[#322a4a] px-5 py-4">
       <button type="button" (click)="resetSetting()" [disabled]="!settingDirty() || savingSetting()"
         class="cursor-pointer whitespace-nowrap rounded-lg border border-[#322a4a] px-4 py-2 text-sm text-gray-400 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50">
         Hoàn tác
       </button>
-      <button type="button" (click)="saveSetting()" [disabled]="!settingDirty() || !!settingError() || savingSetting()"
+      <button type="button" (click)="saveSetting()" [disabled]="!settingDirty() || settingError() || savingSetting()"
         class="cursor-pointer whitespace-nowrap rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
         {{ savingSetting() ? 'Đang lưu...' : 'Lưu' }}
       </button>
@@ -63,28 +63,39 @@
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div class="md:col-span-1">
-          <label for="reward-name" class="mb-1 block text-sm text-gray-400">Tên quà</label>
+          <label for="reward-name" class="mb-1 block text-sm text-gray-400">Tên quà <span class="text-red-500">*</span></label>
           <input id="reward-name" type="text" maxlength="100" [value]="rewardForm().name" (input)="patchForm({ name: $any($event.target).value })"
-            placeholder="VD: Tặng 1 ly trà sữa"
+            placeholder="VD: Tặng 1 ly trà sữa" [class.border-red-500!]="rewardErrors().name"
             class="w-full rounded-lg border border-[#322a4a] bg-[#171322] px-3 py-2 text-sm text-white outline-none focus:border-violet-500" />
+          @if (rewardErrors().name) {
+          <p class="mt-1 text-xs text-red-500">{{ rewardErrors().name }}</p>
+          }
         </div>
         <div>
           <label class="mb-1 block text-sm text-gray-400">Loại quà</label>
           <app-dropdown [options]="typeOptions" [ngModel]="rewardForm().rewardType" (ngModelChange)="patchForm({ rewardType: $event })"></app-dropdown>
         </div>
         <div>
-          <label for="reward-points" class="mb-1 block text-sm text-gray-400">Số điểm cần đổi</label>
+          <label for="reward-points" class="mb-1 block text-sm text-gray-400">Số điểm cần đổi <span class="text-red-500">*</span></label>
           <input id="reward-points" type="text" inputmode="numeric" [value]="rewardForm().pointsCost ?? ''"
-            (input)="setFormNumber('pointsCost', $any($event.target).value, 7)" placeholder="VD: 1000"
+            (input)="setFormNumber('pointsCost', $any($event.target).value, 7)" placeholder="VD: 1000" [class.border-red-500!]="rewardErrors().pointsCost"
             class="w-full rounded-lg border border-[#322a4a] bg-[#171322] px-3 py-2 text-sm text-white outline-none focus:border-violet-500" />
+          @if (rewardErrors().pointsCost) {
+          <p class="mt-1 text-xs text-red-500">{{ rewardErrors().pointsCost }}</p>
+          }
         </div>
       </div>
 
       @switch (rewardForm().rewardType) {
       @case ('DISCOUNT') {
       <div class="md:w-1/3">
-        <label class="mb-1 block text-sm text-gray-400">Số tiền giảm</label>
-        <app-money-input [ngModel]="rewardForm().discountAmount" (ngModelChange)="patchForm({ discountAmount: $event })" placeholder="VD: 10.000"></app-money-input>
+        <label class="mb-1 block text-sm text-gray-400">Số tiền giảm <span class="text-red-500">*</span></label>
+        <div class="rounded-lg" [class.ring-1]="rewardErrors().discountAmount" [class.ring-red-500]="rewardErrors().discountAmount">
+          <app-money-input [ngModel]="rewardForm().discountAmount" (ngModelChange)="patchForm({ discountAmount: $event })" placeholder="VD: 10.000"></app-money-input>
+        </div>
+        @if (rewardErrors().discountAmount) {
+        <p class="mt-1 text-xs text-red-500">{{ rewardErrors().discountAmount }}</p>
+        }
       </div>
       }
       @case ('FREE_ITEM') {
@@ -96,16 +107,22 @@
       @case ('BUY_X_GET_Y') {
       <div class="grid grid-cols-2 gap-4 md:w-1/2">
         <div>
-          <label for="reward-buy" class="mb-1 block text-sm text-gray-400">Mua</label>
+          <label for="reward-buy" class="mb-1 block text-sm text-gray-400">Mua <span class="text-red-500">*</span></label>
           <input id="reward-buy" type="text" inputmode="numeric" [value]="rewardForm().buyQuantity ?? ''"
-            (input)="setFormNumber('buyQuantity', $any($event.target).value, 2)"
+            (input)="setFormNumber('buyQuantity', $any($event.target).value, 2)" [class.border-red-500!]="rewardErrors().buyQuantity"
             class="w-full rounded-lg border border-[#322a4a] bg-[#171322] px-3 py-2 text-sm text-white outline-none focus:border-violet-500" />
+          @if (rewardErrors().buyQuantity) {
+          <p class="mt-1 text-xs text-red-500">{{ rewardErrors().buyQuantity }}</p>
+          }
         </div>
         <div>
-          <label for="reward-get" class="mb-1 block text-sm text-gray-400">Tặng</label>
+          <label for="reward-get" class="mb-1 block text-sm text-gray-400">Tặng <span class="text-red-500">*</span></label>
           <input id="reward-get" type="text" inputmode="numeric" [value]="rewardForm().getQuantity ?? ''"
-            (input)="setFormNumber('getQuantity', $any($event.target).value, 2)"
+            (input)="setFormNumber('getQuantity', $any($event.target).value, 2)" [class.border-red-500!]="rewardErrors().getQuantity"
             class="w-full rounded-lg border border-[#322a4a] bg-[#171322] px-3 py-2 text-sm text-white outline-none focus:border-violet-500" />
+          @if (rewardErrors().getQuantity) {
+          <p class="mt-1 text-xs text-red-500">{{ rewardErrors().getQuantity }}</p>
+          }
         </div>
       </div>
       }
@@ -148,14 +165,11 @@
           Đang cho đổi
         </button>
         <div class="flex items-center gap-3">
-          @if (rewardError()) {
-          <span class="text-sm text-red-500">{{ rewardError() }}</span>
-          }
           <button type="button" (click)="closeRewardForm()" [disabled]="savingReward()"
             class="cursor-pointer whitespace-nowrap rounded-lg border border-[#322a4a] px-4 py-2 text-sm text-gray-400 transition hover:bg-white/5 disabled:opacity-50">
             Huỷ
           </button>
-          <button type="button" (click)="saveReward()" [disabled]="!!rewardError() || savingReward()"
+          <button type="button" (click)="saveReward()" [disabled]="savingReward()"
             class="cursor-pointer whitespace-nowrap rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
             {{ savingReward() ? 'Đang lưu...' : 'Lưu quà' }}
           </button>

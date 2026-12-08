@@ -127,18 +127,7 @@ export class PageAgentActivityLogsComponent {
             type: 'text',
             placeholder: 'Nội dung hoặc người thực hiện'
         },
-        {
-            key: 'fromDate',
-            label: 'Từ ngày',
-            type: 'date',
-            placeholder: 'Từ ngày'
-        },
-        {
-            key: 'toDate',
-            label: 'Đến ngày',
-            type: 'date',
-            placeholder: 'Đến ngày'
-        }
+        { key: 'fromDate', toKey: 'toDate', label: 'Thời gian', type: 'dateRange', placeholder: 'Tất cả thời gian' }
     ];
 
     columns: TableColumn[] = [

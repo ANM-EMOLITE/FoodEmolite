@@ -60,13 +60,24 @@
   }
 }
 
-.custom-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(139, 92, 246, .5) transparent;
+@supports not selector(::-webkit-scrollbar) {
+  .custom-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(139, 92, 246, .5) transparent;
+  }
+
+  .user-theme-scope .custom-scroll {
+    scrollbar-color: #c4b5fd transparent;
+  }
 }
 
 .custom-scroll::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-button {
+  display: none;
 }
 
 .custom-scroll::-webkit-scrollbar-track {
@@ -149,12 +160,6 @@
 .user-theme-scope .brand-mark .text-violet-400 { color: #8b5cf6; }
 
 /* ---- scrollbar ---- */
-.user-theme-scope .custom-scroll {
-  scrollbar-color: #c4b5fd #f5f3ff;
-}
-.user-theme-scope .custom-scroll::-webkit-scrollbar-track {
-  background: #f5f3ff;
-}
 .user-theme-scope .custom-scroll::-webkit-scrollbar-thumb {
   background: #c4b5fd;
 }

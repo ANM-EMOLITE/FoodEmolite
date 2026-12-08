@@ -68,6 +68,7 @@ export class PageAgentInventoryReceiptCreateComponent implements HasUnsavedChang
         .map(x => ({ ...x, newCostPrice: this.calcNewCostPrice(x) })));
 
     readonly isCostConfirmOpen = signal(false);
+    readonly submitted = signal(false);
 
     private saved = false;
 
@@ -135,6 +136,7 @@ export class PageAgentInventoryReceiptCreateComponent implements HasUnsavedChang
     }
 
     submit(): void {
+        this.submitted.set(true);
         if (!this.isValid() || this.isSubmitting()) {
             return;
         }

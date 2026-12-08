@@ -40,6 +40,8 @@ export class PopUpAgentFoodCategoryAddComponent {
       description: ''
     });
 
+  readonly nameError = signal('');
+
   close(): void {
     this.closed.emit();
   }
@@ -49,6 +51,7 @@ export class PopUpAgentFoodCategoryAddComponent {
       this.form();
 
     if (!value.categoryName.trim()) {
+      this.nameError.set('Vui lòng nhập tên danh mục');
       return;
     }
 

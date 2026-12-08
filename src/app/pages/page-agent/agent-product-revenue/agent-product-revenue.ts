@@ -25,7 +25,7 @@ import { BaseSearchRequest } from '../../../common/models/base-search.model';
 
 import { AppTableComponent } from '../../../shared/component/table/table';
 import { FilterComponent } from '../../../shared/component/filter/filter';
-import { DatePickerComponent } from '../../../shared/component/date-picker/date-picker';
+import { DateRangePickerComponent } from '../../../shared/component/date-range-picker/date-range-picker';
 import { FilterField } from '../../../common/models/front-end/filter/filter-field.model';
 import {
     TableColumn,
@@ -58,7 +58,7 @@ interface ProductFilter {
         CommonModule,
         FormsModule,
         NgApexchartsModule,
-        DatePickerComponent,
+        DateRangePickerComponent,
         AppTableComponent,
         FilterComponent
     ],

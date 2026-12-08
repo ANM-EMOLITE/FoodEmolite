@@ -65,7 +65,20 @@ export class PageAgentFoodCreateComponent implements HasUnsavedChanges {
 
   cropFile = signal<File | null>(null);
 
-  formError = signal<string | null>(null);
+  readonly errors = signal<{ foodName?: string; category?: string }>({});
+
+  clearError(key: 'foodName' | 'category'): void {
+    if (this.errors()[key]) this.errors.update(e => ({ ...e, [key]: undefined }));
+  }
+
+  private validate(): boolean {
+    const errors = {
+      foodName: this.form().foodName?.trim() ? undefined : 'Vui lòng nhập tên món',
+      category: this.form().storeFoodCategoryId ? undefined : 'Vui lòng chọn danh mục'
+    };
+    this.errors.set(errors);
+    return !errors.foodName && !errors.category;
+  }
   productCodeError = signal<string | null>(null);
   isCheckingCode = signal(false);
 
@@ -312,17 +325,7 @@ export class PageAgentFoodCreateComponent implements HasUnsavedChanges {
   }
 
   submit(): void {
-    this.formError.set(null);
-
-    if (!this.form().foodName?.trim()) {
-      this.formError.set('Vui lòng nhập tên món');
-      return;
-    }
-
-    if (!this.form().storeFoodCategoryId) {
-      this.formError.set('Vui lòng chọn danh mục');
-      return;
-    }
+    if (!this.validate()) return;
 
     this.checkProductCode(() => {
       this.normalizeOptionGroups();

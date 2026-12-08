@@ -56,6 +56,7 @@ export class DeliveryAddressFormComponent implements OnInit {
 
     /** 'split': màn rộng chia 2 cột (ô nhập trái, bản đồ phải); 'stacked': luôn xếp dọc. */
     readonly layout = input<'stacked' | 'split'>('stacked');
+    readonly phoneError = input<string | null>(null);
 
     readonly provinces = signal<AdministrativeUnit[]>([]);
     readonly wards = signal<AdministrativeUnit[]>([]);

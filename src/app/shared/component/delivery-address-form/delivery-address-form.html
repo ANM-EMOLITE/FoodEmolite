@@ -9,8 +9,11 @@
                 Số điện thoại nhận hàng
             </label>
             <input type="tel" inputmode="tel" autocomplete="tel" [value]="value().phone"
-                (input)="patch({ phone: $any($event.target).value })" placeholder="VD: 0901234567"
+                (input)="patch({ phone: $any($event.target).value })" placeholder="VD: 0901234567" [class.border-red-500!]="phoneError()"
                 class="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-white outline-none placeholder:text-white/30 focus:border-violet-500/40" />
+            @if (phoneError()) {
+            <p class="mt-1 text-xs text-red-500">{{ phoneError() }}</p>
+            }
         </div>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">

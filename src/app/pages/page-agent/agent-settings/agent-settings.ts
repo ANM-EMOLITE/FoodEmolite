@@ -39,6 +39,7 @@ export class PageAgentSettingsComponent implements HasUnsavedChanges {
     visible = signal<Record<keyof ChangePasswordForm, boolean>>({ oldPassword: false, newPassword: false, confirmNewPassword: false });
     readonly username = this.authService.currentUser()?.username ?? '';
 
+    readonly errors = signal<Partial<Record<keyof ChangePasswordForm, string>>>({});
     private saved = false;
 
     constructor() {
@@ -52,6 +53,7 @@ export class PageAgentSettingsComponent implements HasUnsavedChanges {
 
     patchPassword(patch: Partial<ChangePasswordForm>): void {
         this.passwordForm.update(value => ({ ...value, ...patch }));
+        this.errors.update(e => ({ ...e, ...Object.fromEntries(Object.keys(patch).map(k => [k, undefined])) }));
     }
 
     toggleVisible(key: keyof ChangePasswordForm): void {
@@ -65,25 +67,16 @@ export class PageAgentSettingsComponent implements HasUnsavedChanges {
     changePassword(): void {
         const form = this.passwordForm();
 
-        if (!form.oldPassword || !form.newPassword || !form.confirmNewPassword) {
-            this.toastService.error('Vui lòng nhập đầy đủ thông tin');
-            return;
-        }
-
-        if (!isStrongPassword(form.newPassword)) {
-            this.toastService.error(STRONG_PASSWORD_MESSAGE);
-            return;
-        }
-
-        if (form.newPassword === form.oldPassword) {
-            this.toastService.error('Mật khẩu mới phải khác mật khẩu hiện tại');
-            return;
-        }
-
-        if (form.newPassword !== form.confirmNewPassword) {
-            this.toastService.error('Xác nhận mật khẩu mới không khớp');
-            return;
-        }
+        const errors = {
+            oldPassword: form.oldPassword ? undefined : 'Vui lòng nhập mật khẩu hiện tại',
+            newPassword: !form.newPassword ? 'Vui lòng nhập mật khẩu mới'
+                : !isStrongPassword(form.newPassword) ? STRONG_PASSWORD_MESSAGE
+                : form.newPassword === form.oldPassword ? 'Mật khẩu mới phải khác mật khẩu hiện tại' : undefined,
+            confirmNewPassword: !form.confirmNewPassword ? 'Vui lòng xác nhận mật khẩu mới'
+                : form.newPassword !== form.confirmNewPassword ? 'Xác nhận mật khẩu không khớp' : undefined
+        };
+        this.errors.set(errors);
+        if (Object.values(errors).some(Boolean)) return;
 
         this.isSubmitting.set(true);
 

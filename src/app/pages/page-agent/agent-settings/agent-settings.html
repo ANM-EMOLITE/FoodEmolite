@@ -16,23 +16,26 @@
       <form class="grid grid-cols-1 gap-4 md:grid-cols-3" (ngSubmit)="changePassword()">
         <input type="text" name="username" autocomplete="username" [value]="username" class="hidden" readonly />
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-300">Mật khẩu hiện tại</label>
+          <label class="mb-1 block text-sm font-medium text-gray-300">Mật khẩu hiện tại <span class="text-red-500">*</span></label>
           <div class="relative">
             <input [type]="visible().oldPassword ? 'text' : 'password'" autocomplete="current-password" maxlength="100"
-              name="oldPassword" [ngModel]="passwordForm().oldPassword" (ngModelChange)="patchPassword({ oldPassword: $event })"
+              name="oldPassword" [ngModel]="passwordForm().oldPassword" (ngModelChange)="patchPassword({ oldPassword: $event })" [class.border-red-500!]="errors().oldPassword"
               class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-3 pr-10 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
             <button type="button" (click)="toggleVisible('oldPassword')" [attr.aria-label]="visible().oldPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
               class="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-gray-500 transition hover:text-violet-400">
               <lucide-icon [name]="visible().oldPassword ? 'eye-off' : 'eye'" [size]="17"></lucide-icon>
             </button>
           </div>
+          @if (errors().oldPassword) {
+          <p class="mt-1 text-xs text-red-500">{{ errors().oldPassword }}</p>
+          }
         </div>
 
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-300">Mật khẩu mới</label>
+          <label class="mb-1 block text-sm font-medium text-gray-300">Mật khẩu mới <span class="text-red-500">*</span></label>
           <div class="relative">
             <input [type]="visible().newPassword ? 'text' : 'password'" autocomplete="new-password" maxlength="100"
-              name="newPassword" [ngModel]="passwordForm().newPassword" (ngModelChange)="patchPassword({ newPassword: $event })"
+              name="newPassword" [ngModel]="passwordForm().newPassword" (ngModelChange)="patchPassword({ newPassword: $event })" [class.border-red-500!]="errors().newPassword"
               class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-3 pr-10 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
             <button type="button" (click)="toggleVisible('newPassword')" [attr.aria-label]="visible().newPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
               class="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-gray-500 transition hover:text-violet-400">
@@ -40,23 +43,27 @@
             </button>
           </div>
           <app-password-checklist [password]="passwordForm().newPassword" />
-          @if (passwordForm().newPassword && passwordForm().newPassword === passwordForm().oldPassword) {
+          @if (errors().newPassword) {
+          <p class="mt-1 text-xs text-red-500">{{ errors().newPassword }}</p>
+          } @else if (passwordForm().newPassword && passwordForm().newPassword === passwordForm().oldPassword) {
           <p class="mt-1 text-xs text-red-500">Mật khẩu mới phải khác mật khẩu hiện tại</p>
           }
         </div>
 
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-300">Xác nhận mật khẩu mới</label>
+          <label class="mb-1 block text-sm font-medium text-gray-300">Xác nhận mật khẩu mới <span class="text-red-500">*</span></label>
           <div class="relative">
             <input [type]="visible().confirmNewPassword ? 'text' : 'password'" autocomplete="new-password" maxlength="100"
-              name="confirmNewPassword" [ngModel]="passwordForm().confirmNewPassword" (ngModelChange)="patchPassword({ confirmNewPassword: $event })"
+              name="confirmNewPassword" [ngModel]="passwordForm().confirmNewPassword" (ngModelChange)="patchPassword({ confirmNewPassword: $event })" [class.border-red-500!]="errors().confirmNewPassword"
               class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-3 pr-10 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
             <button type="button" (click)="toggleVisible('confirmNewPassword')" [attr.aria-label]="visible().confirmNewPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
               class="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-gray-500 transition hover:text-violet-400">
               <lucide-icon [name]="visible().confirmNewPassword ? 'eye-off' : 'eye'" [size]="17"></lucide-icon>
             </button>
           </div>
-          @if (passwordForm().confirmNewPassword && passwordForm().confirmNewPassword !== passwordForm().newPassword) {
+          @if (errors().confirmNewPassword) {
+          <p class="mt-1 text-xs text-red-500">{{ errors().confirmNewPassword }}</p>
+          } @else if (passwordForm().confirmNewPassword && passwordForm().confirmNewPassword !== passwordForm().newPassword) {
           <p class="mt-1 text-xs text-red-500">Xác nhận mật khẩu không khớp</p>
           }
         </div>

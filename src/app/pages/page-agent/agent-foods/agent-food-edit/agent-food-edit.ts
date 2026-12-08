@@ -34,6 +34,20 @@ export class PageAgentFoodEditComponent implements HasUnsavedChanges {
   readonly food = signal<StoreFoodResponse | null>(null);
   readonly categoryOptions = signal<DropdownOption[]>([]);
   readonly isSubmitting = signal(false);
+  readonly errors = signal<{ foodName?: string; category?: string }>({});
+
+  clearError(key: 'foodName' | 'category'): void {
+    if (this.errors()[key]) this.errors.update(e => ({ ...e, [key]: undefined }));
+  }
+
+  private validate(): boolean {
+    const errors = {
+      foodName: this.form().foodName?.trim() ? undefined : 'Vui lòng nhập tên món',
+      category: this.form().storeFoodCategoryId ? undefined : 'Vui lòng chọn danh mục'
+    };
+    this.errors.set(errors);
+    return !errors.foodName && !errors.category;
+  }
   readonly isDeleteOpen = signal(false);
   private saved = false;
   private initialState = '';
@@ -287,6 +301,8 @@ export class PageAgentFoodEditComponent implements HasUnsavedChanges {
   }
 
   submit(): void {
+    if (!this.validate()) return;
+
     this.normalizeOptionGroups();
 
     const request = this.form();

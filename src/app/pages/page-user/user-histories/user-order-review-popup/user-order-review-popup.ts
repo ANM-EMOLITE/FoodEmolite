@@ -12,6 +12,7 @@ import {
 } from '../../../../common/models/order-review.model';
 import { OrderReviewService } from '../../../../common/services/order-review.service';
 import { ToastService } from '../../../../common/services/toast.service';
+import { compressImage } from '../../../../common/utils/image-compress';
 
 @Component({
     selector: 'app-user-order-review-popup',
@@ -61,7 +62,7 @@ export class UserOrderReviewPopupComponent implements OnDestroy {
         this.reasons.update(list => list.includes(reason) ? list.filter(x => x !== reason) : [...list, reason]);
     }
 
-    onFilesSelected(event: Event): void {
+    async onFilesSelected(event: Event): Promise<void> {
         const inputEl = event.target as HTMLInputElement;
         const files = Array.from(inputEl.files ?? []);
         inputEl.value = '';
@@ -69,11 +70,15 @@ export class UserOrderReviewPopupComponent implements OnDestroy {
         const room = REVIEW_MAX_IMAGES - this.images().length;
         if (files.length > room) this.toastService.error(`Chỉ được tải tối đa ${REVIEW_MAX_IMAGES} ảnh`);
 
-        const valid = files.slice(0, Math.max(room, 0)).filter(file => {
-            const ok = file.type.startsWith('image/') && file.size <= REVIEW_MAX_IMAGE_BYTES;
-            if (!ok) this.toastService.error(`"${file.name}" không phải ảnh hoặc lớn hơn 5MB`);
+        const images = files.slice(0, Math.max(room, 0)).filter(file => {
+            const ok = file.type.startsWith('image/');
+            if (!ok) this.toastService.error(`"${file.name}" không phải ảnh`);
             return ok;
         });
+
+        const compressed = await Promise.all(images.map(file => compressImage(file).catch(() => null)));
+        const valid = compressed.filter((file): file is File => !!file && file.size <= REVIEW_MAX_IMAGE_BYTES);
+        if (valid.length < images.length) this.toastService.error('Có ảnh không đọc được, vui lòng chọn ảnh khác');
 
         this.images.update(list => [...list, ...valid.map(file => ({ file, url: URL.createObjectURL(file) }))]);
     }

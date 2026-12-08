@@ -163,6 +163,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     pendingFood = signal<StoreFoodResponse | null>(null);
 
     guestCustomerName = computed(() => this.guestService.customerName());
+    guestNameError = signal('');
 
     isLoggedIn = computed(() => this.authService.isLoggedIn());
 
@@ -887,6 +888,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
 
     updateGuestCustomerName(value: string): void {
         this.guestService.customerName.set(value);
+        this.guestNameError.set('');
     }
 
     blockInvalidQuantityKey(event: KeyboardEvent): void {
@@ -941,10 +943,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     openConfirmOrder(): void {
         if (this.cart().length === 0 || this.ordering()) return;
 
-        if (this.hasMissingRequiredOptions()) {
-            this.toastService.error('Vui lòng chọn đầy đủ option bắt buộc');
-            return;
-        }
+        if (this.hasMissingRequiredOptions()) return;
 
         if (!this.isLoggedIn() && !this.hasGuestProfile()) {
             this.isGuestNameOpen.set(true);
@@ -981,7 +980,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
 
     submitGuestName(): void {
         if (!this.guestCustomerName().trim()) {
-            this.toastService.error('Vui lòng nhập tên khách hàng');
+            this.guestNameError.set('Vui lòng nhập tên khách hàng');
             return;
         }
 
@@ -1018,7 +1017,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         return this.cart().some(item => this.isCartItemMissingRequiredOption(item));
     }
 
-    private isCartItemMissingRequiredOption(item: CartItem): boolean {
+    isCartItemMissingRequiredOption(item: CartItem): boolean {
         const requiredGroups = (item.food.optionGroups ?? []).filter(group =>
             group.isRequired
         );

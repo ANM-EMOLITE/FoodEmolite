@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../common/services/auth.service';
+import { ToastService } from '../../../common/services/toast.service';
 import { GuestSyncService } from '../../../common/services/guest-sync.service';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 
@@ -17,10 +18,11 @@ export class PageLoginComponent {
   private readonly authService = inject(AuthService);
   private readonly guestSyncService = inject(GuestSyncService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   input = signal('');
   password = signal('');
-  errorMessage = signal('');
+  errors = signal<{ input?: string; password?: string }>({});
   isLoading = signal(false);
   showPassword = signal(false);
 
@@ -28,15 +30,21 @@ export class PageLoginComponent {
     this.showPassword.set(!this.showPassword());
   }
 
-  login(): void {
-    this.errorMessage.set('');
+  clearError(key: 'input' | 'password'): void {
+    this.errors.update(e => ({ ...e, [key]: undefined }));
+  }
 
+  login(): void {
     if (this.isLoading()) {
       return;
     }
 
-    if (!this.input().trim() || !this.password()) {
-      this.errorMessage.set('Vui lòng nhập đầy đủ thông tin');
+    const errors = {
+      input: this.input().trim() ? undefined : 'Vui lòng nhập email hoặc username',
+      password: this.password() ? undefined : 'Vui lòng nhập mật khẩu'
+    };
+    this.errors.set(errors);
+    if (errors.input || errors.password) {
       return;
     }
 
@@ -49,7 +57,7 @@ export class PageLoginComponent {
       next: response => {
         if (!response.isSuccess) {
           this.isLoading.set(false);
-          this.errorMessage.set(response.message);
+          this.toastService.error(response.message || 'Đăng nhập thất bại');
           return;
         }
 
@@ -58,7 +66,7 @@ export class PageLoginComponent {
             this.isLoading.set(false);
 
             if (!verifyResponse.isSuccess || !verifyResponse.data) {
-              this.errorMessage.set('Không lấy được thông tin tài khoản');
+              this.toastService.error('Không lấy được thông tin tài khoản');
               return;
             }
 
@@ -80,13 +88,13 @@ export class PageLoginComponent {
           },
           error: () => {
             this.isLoading.set(false);
-            this.errorMessage.set('Không lấy được thông tin tài khoản');
+            this.toastService.error('Không lấy được thông tin tài khoản');
           }
         });
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('Đăng nhập thất bại');
+        this.toastService.error('Đăng nhập thất bại');
       }
     });
   }

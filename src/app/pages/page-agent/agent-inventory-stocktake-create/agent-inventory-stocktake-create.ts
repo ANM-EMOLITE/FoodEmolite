@@ -55,8 +55,13 @@ export class PageAgentInventoryStocktakeCreateComponent implements HasUnsavedCha
 
     readonly isValid = computed(() =>
         this.lines().length > 0 &&
-        this.lines().every(line => Number.isInteger(Number(line.actualQuantity)) && Number(line.actualQuantity) >= 0));
+        this.lines().every(line => this.isValidQuantity(line.actualQuantity)));
 
+    isValidQuantity(value: unknown): boolean {
+        return value !== null && value !== '' && Number.isInteger(Number(value)) && Number(value) >= 0;
+    }
+
+    readonly submitted = signal(false);
     private saved = false;
 
     hasUnsavedChanges(): boolean {
@@ -109,6 +114,7 @@ export class PageAgentInventoryStocktakeCreateComponent implements HasUnsavedCha
     }
 
     submit(): void {
+        this.submitted.set(true);
         if (!this.isValid() || this.isSubmitting()) {
             return;
         }

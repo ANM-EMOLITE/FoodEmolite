@@ -49,7 +49,7 @@
 </div>
 
 @if (resolvingDebt(); as debt) {
-<app-confirm-popup title="Xử lý khoản phải trả"
+<app-confirm-popup tone="primary" title="Xử lý khoản phải trả"
   [message]="'Đơn ' + debt.orderCode + ' — ' + debt.customerName + ' — ' + (debt.amount | number:'1.0-0') + 'đ'"
   confirmText="Xác nhận" [isSubmitting]="isSubmitting()" (confirmed)="submitResolve()" (cancelled)="resolvingDebt.set(null)">
   <div class="mt-4 space-y-2">
@@ -86,7 +86,7 @@
 }
 
 @if (confirmingPaidDebt(); as debt) {
-<app-confirm-popup title="Xác nhận khách đã thanh toán"
+<app-confirm-popup tone="primary" title="Xác nhận khách đã thanh toán"
   [message]="'Đơn ' + debt.orderCode + ' (' + (debt.amount | number:'1.0-0') + 'đ) sẽ chuyển sang đã thanh toán và khoản nợ được xoá.'"
   confirmText="Xác nhận" [isSubmitting]="isSubmitting()" (confirmed)="submitPaid()" (cancelled)="confirmingPaidDebt.set(null)">
 </app-confirm-popup>

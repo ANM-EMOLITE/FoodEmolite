@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../common/services/auth.service';
+import { ToastService } from '../../../common/services/toast.service';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { isStrongPassword, STRONG_PASSWORD_MESSAGE } from '../../../common/utils/password-rules';
 import { PasswordChecklistComponent } from '../../../shared/component/password-checklist/password-checklist';
@@ -18,24 +19,27 @@ import { PasswordChecklistComponent } from '../../../shared/component/password-c
 export class PageRegisterComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly toastService = inject(ToastService);
 
   username = signal('');
   email = signal('');
   password = signal('');
-  errorMessage = signal('');
-  successMessage = signal('');
+  errors = signal<{ username?: string; email?: string; password?: string; confirmPassword?: string }>({});
   isLoading = signal(false);
   isCheckingEmail = signal(false);
   confirmPassword = signal('');
-  checkEmail(): void {
-    this.errorMessage.set('');
 
+  clearError(key: 'username' | 'email' | 'password' | 'confirmPassword'): void {
+    this.errors.update(e => ({ ...e, [key]: undefined }));
+  }
+
+  checkEmail(): void {
     if (!this.email()) {
       return;
     }
 
     if (!this.isEmailValid()) {
-      this.errorMessage.set('Email không đúng định dạng');
+      this.errors.update(e => ({ ...e, email: 'Email không đúng định dạng' }));
       return;
     }
 
@@ -46,7 +50,7 @@ export class PageRegisterComponent {
         this.isCheckingEmail.set(false);
 
         if (response.data) {
-          this.errorMessage.set('Email đã tồn tại');
+          this.errors.update(e => ({ ...e, email: 'Email đã tồn tại' }));
         }
       },
       error: () => {
@@ -57,7 +61,7 @@ export class PageRegisterComponent {
 
   onEmailChange(value: string): void {
     this.email.set(value.trim());
-    this.errorMessage.set('');
+    this.clearError('email');
   }
 
   isEmailValid(): boolean {
@@ -65,26 +69,22 @@ export class PageRegisterComponent {
   }
 
   register(): void {
-    this.errorMessage.set('');
-    this.successMessage.set('');
-
-    if (!this.username() || !this.email() || !this.password() || !this.confirmPassword()) {
-      this.errorMessage.set('Vui lòng nhập đầy đủ thông tin');
+    if (this.isLoading()) {
       return;
     }
 
-    if (!isStrongPassword(this.password())) {
-      this.errorMessage.set(STRONG_PASSWORD_MESSAGE);
-      return;
-    }
-
-    if (this.password() !== this.confirmPassword()) {
-      this.errorMessage.set('Mật khẩu nhập lại không khớp');
-      return;
-    }
-
-    if (!this.isEmailValid()) {
-      this.errorMessage.set('Email không đúng định dạng');
+    const errors = {
+      username: this.username().trim() ? undefined : 'Vui lòng nhập username',
+      email: !this.email() ? 'Vui lòng nhập email'
+        : !this.isEmailValid() ? 'Email không đúng định dạng'
+        : this.errors().email,
+      password: !this.password() ? 'Vui lòng nhập mật khẩu'
+        : !isStrongPassword(this.password()) ? STRONG_PASSWORD_MESSAGE : undefined,
+      confirmPassword: !this.confirmPassword() ? 'Vui lòng nhập lại mật khẩu'
+        : this.password() !== this.confirmPassword() ? 'Mật khẩu nhập lại không khớp' : undefined
+    };
+    this.errors.set(errors);
+    if (Object.values(errors).some(Boolean)) {
       return;
     }
 
@@ -99,11 +99,11 @@ export class PageRegisterComponent {
         this.isLoading.set(false);
 
         if (!response.isSuccess) {
-          this.errorMessage.set(response.message);
+          this.toastService.error(response.message || 'Đăng ký thất bại');
           return;
         }
 
-        this.successMessage.set(response.data ?? 'Đăng ký thành công');
+        this.toastService.success(response.data ?? 'Đăng ký thành công');
 
         setTimeout(() => {
           this.router.navigateByUrl(URL_ENDPOINT.LOGIN);
@@ -111,7 +111,7 @@ export class PageRegisterComponent {
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('Đăng ký thất bại');
+        this.toastService.error('Đăng ký thất bại');
       }
     });
   }

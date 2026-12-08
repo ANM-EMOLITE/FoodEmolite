@@ -52,6 +52,11 @@ export class PageUserDeliveryInfoComponent implements HasUnsavedChanges {
     readonly guestName = computed(() => this.guestService.customerName());
     readonly isEditingName = signal(false);
     readonly nameEdit = signal('');
+    readonly nameError = signal('');
+    readonly submitted = signal(false);
+    readonly phoneError = computed(() => this.submitted() ? validateDeliveryAddress(this.draft()) : null);
+    readonly fullNameError = computed(() =>
+        this.submitted() && this.isLoggedIn() && !this.profile().fullName.trim() ? 'Vui lòng nhập họ tên' : null);
     readonly savingName = signal(false);
 
     readonly defaultAvatar = DEFAULT_AVATAR;
@@ -142,7 +147,7 @@ export class PageUserDeliveryInfoComponent implements HasUnsavedChanges {
         const name = this.nameEdit().trim();
 
         if (!name) {
-            this.toastService.error('Vui lòng nhập tên khách hàng');
+            this.nameError.set('Vui lòng nhập tên khách hàng');
             return;
         }
 
@@ -164,12 +169,8 @@ export class PageUserDeliveryInfoComponent implements HasUnsavedChanges {
     }
 
     save(): void {
-        const error = validateDeliveryAddress(this.draft());
-
-        if (error) {
-            this.toastService.error(error);
-            return;
-        }
+        this.submitted.set(true);
+        if (this.phoneError() || this.fullNameError()) return;
 
         if (!this.isLoggedIn()) {
             this.deliveryInfoService.save(this.draft());
@@ -180,11 +181,6 @@ export class PageUserDeliveryInfoComponent implements HasUnsavedChanges {
         }
 
         const profile = this.profile();
-
-        if (!profile.fullName.trim()) {
-            this.toastService.error('Vui lòng nhập họ tên');
-            return;
-        }
 
         if (this.saving()) return;
 

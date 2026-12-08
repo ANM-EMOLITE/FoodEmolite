@@ -63,8 +63,7 @@ export class PageAgentInventoryComponent {
 
     readonly documentFilterFields: FilterField[] = [
         { key: 'keyword', label: 'Tìm kiếm', type: 'text', placeholder: 'Mã phiếu, nhà cung cấp, ghi chú' },
-        { key: 'fromDate', label: 'Từ ngày', type: 'date', placeholder: 'Từ ngày' },
-        { key: 'toDate', label: 'Đến ngày', type: 'date', placeholder: 'Đến ngày' }
+        { key: 'fromDate', toKey: 'toDate', label: 'Thời gian', type: 'dateRange', placeholder: 'Tất cả thời gian' }
     ];
 
     readonly receiptColumns: TableColumn[] = [

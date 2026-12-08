@@ -33,17 +33,23 @@
       Chào mừng bạn quay trở lại
     </p>
 
-    <form class="mt-8 space-y-4" (ngSubmit)="login()">
-      <input
+    <form class="mt-8 space-y-4" (ngSubmit)="login()" novalidate>
+      <div>
+      <input [class.border-red-500!]="errors().input"
         class="w-full rounded-xl border border-[#e4def7] bg-[#f5f3ff] px-4 py-3.5 text-sm text-[#1e1b4b] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#6d28d9] focus:bg-white focus:ring-4 focus:ring-[#6d28d9]/10"
         type="text" autocomplete="username" placeholder="Email hoặc username" [ngModel]="input()"
-        (ngModelChange)="input.set($event)" name="input" />
+        (ngModelChange)="input.set($event); clearError('input')" name="input" />
+      @if (errors().input) {
+      <p class="mt-1 text-xs text-red-500">{{ errors().input }}</p>
+      }
+      </div>
 
+      <div>
       <div class="relative">
-        <input
+        <input [class.border-red-500!]="errors().password"
           class="w-full rounded-xl border border-[#e4def7] bg-[#f5f3ff] px-4 py-3.5 pr-12 text-sm text-[#1e1b4b] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#6d28d9] focus:bg-white focus:ring-4 focus:ring-[#6d28d9]/10"
           [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" placeholder="Mật khẩu"
-          [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" />
+          [ngModel]="password()" (ngModelChange)="password.set($event); clearError('password')" name="password" />
 
         <button type="button" (click)="togglePassword()"
           class="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#8b5cf6] transition hover:bg-[#ede9fe] hover:text-[#6d28d9]">
@@ -68,12 +74,10 @@
           }
         </button>
       </div>
-
-      @if (errorMessage()) {
-      <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-        {{ errorMessage() }}
-      </div>
+      @if (errors().password) {
+      <p class="mt-1 text-xs text-red-500">{{ errors().password }}</p>
       }
+      </div>
 
       <button type="submit"
         class="flex w-full cursor-pointer items-center justify-center rounded-xl bg-[#6d28d9] py-3.5 font-semibold text-white shadow-lg shadow-[#6d28d9]/30 transition hover:-translate-y-0.5 hover:bg-[#7c3aed] hover:shadow-[#6d28d9]/40 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"

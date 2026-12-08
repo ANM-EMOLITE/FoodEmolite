@@ -68,8 +68,16 @@ export class PageAgentPaymentVoucherCreateComponent implements HasUnsavedChanges
             (!!this.customerKey() && this.customerKey() !== this.presetCustomerKey));
     }
 
-    readonly isValid = computed(() =>
-        !!this.customer() && this.amount() > 0 && this.amount() <= MAX_AMOUNT && !!this.reason().trim());
+    readonly submitted = signal(false);
+    readonly errors = computed(() => {
+        const errors: { customer?: string; amount?: string; reason?: string } = {};
+        if (this.amount() > MAX_AMOUNT) errors.amount = 'Tối đa 50.000.000đ mỗi phiếu';
+        if (!this.submitted()) return errors;
+        if (!this.customer()) errors.customer = 'Vui lòng chọn khách hàng';
+        if (this.amount() <= 0) errors.amount = 'Vui lòng nhập số tiền chi';
+        if (!this.reason().trim()) errors.reason = 'Vui lòng nhập lý do';
+        return errors;
+    });
 
     constructor() {
         trackUnsavedChanges(() => this.hasUnsavedChanges());
@@ -128,8 +136,9 @@ export class PageAgentPaymentVoucherCreateComponent implements HasUnsavedChanges
 
     submit(): void {
         const customer = this.customer();
+        this.submitted.set(true);
 
-        if (!customer || !this.isValid() || this.isSubmitting()) {
+        if (!customer || Object.keys(this.errors()).length || this.isSubmitting()) {
             return;
         }
 

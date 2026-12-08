@@ -47,7 +47,7 @@
 </div>
 
 @if (handling(); as item) {
-<app-confirm-popup title="Đánh dấu đã xử lý"
+<app-confirm-popup tone="primary" title="Đánh dấu đã xử lý"
   [message]="'Giao dịch ' + formatCurrency(item.amount) + ' sẽ không còn nằm trong danh sách chưa khớp. Trạng thái đơn hàng không thay đổi.'"
   confirmText="Đã xử lý" cancelText="Đóng" [isSubmitting]="isSubmitting()" (confirmed)="submitHandled()"
   (cancelled)="handling.set(null)">

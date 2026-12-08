@@ -194,11 +194,13 @@ export class AgentDashboardComponent implements OnInit {
                         size: '68%',
                         labels: {
                             show: true,
-                            value: { color: '#e5e7eb', formatter: (v: string) => `${v} đơn` },
+                            value: { color: '#1f1633', fontSize: '16px', fontWeight: 700, formatter: (v: string) => `${v} đơn` },
                             total: {
                                 show: true,
                                 label: 'Tổng đơn',
-                                color: '#9ca3af',
+                                color: '#4b5563',
+                                fontSize: '14px',
+                                fontWeight: 600,
                                 formatter: () => `${this.data()?.current.totalOrders ?? 0}`
                             }
                         }

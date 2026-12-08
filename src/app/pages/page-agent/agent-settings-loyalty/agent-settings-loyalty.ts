@@ -71,10 +71,11 @@ export class PageAgentSettingsLoyaltyComponent implements HasUnsavedChanges {
     readonly deleting = signal(false);
 
     readonly settingDirty = computed(() => JSON.stringify(this.setting()) !== this.savedSetting);
+    readonly maxSettingPoints = MAX_SETTING_POINTS;
+    readonly settingPointsError = `Tối đa ${MAX_SETTING_POINTS.toLocaleString('vi-VN')} điểm`;
     readonly settingError = computed(() => {
         const s = this.setting();
-        return [s.orderPoints, s.reviewPoints, s.reviewImagePoints].some(x => x < 0 || x > MAX_SETTING_POINTS)
-            ? `Số điểm cộng phải từ 0 đến ${MAX_SETTING_POINTS.toLocaleString('vi-VN')}` : '';
+        return [s.orderPoints, s.reviewPoints, s.reviewImagePoints].some(x => x < 0 || x > MAX_SETTING_POINTS);
     });
 
     readonly foodOptions = computed<SearchSelectOption[]>(() => {
@@ -89,16 +90,21 @@ export class PageAgentSettingsLoyaltyComponent implements HasUnsavedChanges {
         return this.foods().filter(x => ids.includes(x.id));
     });
 
-    readonly rewardError = computed(() => {
+    readonly rewardSubmitted = signal(false);
+    readonly rewardErrors = computed(() => {
+        const errors: { name?: string; pointsCost?: string; discountAmount?: string; buyQuantity?: string; getQuantity?: string } = {};
+        if (!this.rewardSubmitted()) return errors;
         const f = this.rewardForm();
-        if (!f.name.trim()) return 'Nhập tên quà';
-        if (f.name.trim().length > 100) return 'Tên quà tối đa 100 ký tự';
-        if (!f.pointsCost || f.pointsCost <= 0 || f.pointsCost > 1_000_000) return 'Số điểm cần đổi phải từ 1 đến 1.000.000';
+        if (!f.name.trim()) errors.name = 'Vui lòng nhập tên quà';
+        else if (f.name.trim().length > 100) errors.name = 'Tên quà tối đa 100 ký tự';
+        if (!f.pointsCost || f.pointsCost <= 0 || f.pointsCost > 1_000_000) errors.pointsCost = 'Số điểm cần đổi từ 1 đến 1.000.000';
         if (f.rewardType === 'DISCOUNT' && (!f.discountAmount || f.discountAmount <= 0 || f.discountAmount > 10_000_000))
-            return 'Số tiền giảm phải lớn hơn 0 và tối đa 10.000.000đ';
-        if (f.rewardType === 'BUY_X_GET_Y' && [f.buyQuantity, f.getQuantity].some(x => !x || x < 1 || x > 99))
-            return 'Số lượng mua và tặng phải từ 1 đến 99';
-        return '';
+            errors.discountAmount = 'Số tiền giảm từ 1đ đến 10.000.000đ';
+        if (f.rewardType === 'BUY_X_GET_Y') {
+            if (!f.buyQuantity || f.buyQuantity < 1 || f.buyQuantity > 99) errors.buyQuantity = 'Từ 1 đến 99';
+            if (!f.getQuantity || f.getQuantity < 1 || f.getQuantity > 99) errors.getQuantity = 'Từ 1 đến 99';
+        }
+        return errors;
     });
 
     readonly previewText = computed(() => {
@@ -184,6 +190,7 @@ export class PageAgentSettingsLoyaltyComponent implements HasUnsavedChanges {
     }
 
     openRewardForm(reward: LoyaltyReward | null): void {
+        this.rewardSubmitted.set(false);
         this.rewardFormMode.set(reward ? reward.id : 'new');
         this.rewardForm.set(reward ? {
             name: reward.name,
@@ -220,7 +227,9 @@ export class PageAgentSettingsLoyaltyComponent implements HasUnsavedChanges {
     }
 
     saveReward(): void {
-        if (this.rewardError() || this.savingReward()) return;
+        if (this.savingReward()) return;
+        this.rewardSubmitted.set(true);
+        if (Object.keys(this.rewardErrors()).length) return;
 
         const f = this.rewardForm();
         const mode = this.rewardFormMode();

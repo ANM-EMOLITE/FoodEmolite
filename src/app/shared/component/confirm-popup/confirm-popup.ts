@@ -1,8 +1,9 @@
 import { Component, input, output } from '@angular/core';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-confirm-popup',
-  imports: [],
+  imports: [LucideAngularModule],
   templateUrl: './confirm-popup.html'
 })
 export class ConfirmPopupComponent {
@@ -11,6 +12,7 @@ export class ConfirmPopupComponent {
   confirmText = input('Xác nhận');
   cancelText = input('Huỷ');
   isSubmitting = input(false);
+  tone = input<'danger' | 'primary'>('danger');
 
   confirmed = output<void>();
   cancelled = output<void>();

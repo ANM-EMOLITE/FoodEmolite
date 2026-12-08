@@ -4,6 +4,7 @@ import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { CustomerService } from '../../../common/services/customer.service';
 import { ToastService } from '../../../common/services/toast.service';
 import { CustomerListItem } from '../../../common/models/customer.model';
+import { CustomerSearchRequest } from '../../../common/models/customer.model';
 import { BaseSearchRequest } from '../../../common/models/base-search.model';
 
 import { AppTableComponent } from '../../../shared/component/table/table';
@@ -17,6 +18,8 @@ import {
 
 interface CustomerFilter {
     keyword: string;
+    type: string;
+    lastOrderDate: string;
 }
 
 @Component({
@@ -43,7 +46,7 @@ export class PageAgentCustomersComponent {
     sortBy = signal('');
     asc = signal(false);
 
-    filter = signal<CustomerFilter>({ keyword: '' });
+    filter = signal<CustomerFilter>({ keyword: '', type: '', lastOrderDate: '' });
 
     filterFields: FilterField[] = [
         {
@@ -51,7 +54,18 @@ export class PageAgentCustomersComponent {
             label: 'Tìm kiếm',
             type: 'text',
             placeholder: 'Tên, SĐT hoặc email'
-        }
+        },
+        {
+            key: 'type',
+            label: 'Loại khách hàng',
+            type: 'select',
+            placeholder: 'Tất cả',
+            options: [
+                { label: 'Thành viên', value: 'MEMBER' },
+                { label: 'Vãng lai', value: 'GUEST' }
+            ]
+        },
+        { key: 'lastOrderDate', label: 'Mua gần nhất', type: 'date', placeholder: 'Chọn ngày' }
     ];
 
     columns: TableColumn[] = [
@@ -157,13 +171,17 @@ export class PageAgentCustomersComponent {
     loadCustomers(): void {
         this.loading.set(true);
 
-        const request: BaseSearchRequest<{ keyword: string | null }> = {
+        const filter = this.filter();
+        const request: BaseSearchRequest<CustomerSearchRequest> = {
             page: this.page(),
             pageSize: this.pageSize(),
             sortBy: this.sortBy() || null,
             asc: this.asc(),
             searchParams: {
-                keyword: this.filter().keyword || null
+                keyword: filter.keyword || null,
+                isGuest: filter.type ? filter.type === 'GUEST' : null,
+                fromDate: filter.lastOrderDate || null,
+                toDate: filter.lastOrderDate || null
             }
         };
 

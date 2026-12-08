@@ -62,7 +62,7 @@
 
 @if (isConfirmOpen()) {
   <app-confirm-popup
-    [title]="confirmTitle()"
+    [tone]="confirmAction() === 'RESUME' ? 'primary' : 'danger'" [title]="confirmTitle()"
     [message]="confirmMessage()"
     [isSubmitting]="isSubmitting()"
     (confirmed)="submitConfirm()"

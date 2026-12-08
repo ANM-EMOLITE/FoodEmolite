@@ -31,14 +31,14 @@
       @if (mode() === 'bulk') {
       <div class="grid gap-4">
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-300">Danh mục</label>
+          <label class="mb-1 block text-sm font-medium text-gray-300">Danh mục <span class="text-red-500">*</span></label>
           <app-dropdown [options]="categoryOptions()" [ngModel]="bulkCategoryId()" (ngModelChange)="bulkCategoryId.set($event)"
             placeholder="Chọn danh mục">
           </app-dropdown>
         </div>
 
         <div>
-          <label class="mb-1 block text-sm font-medium text-gray-300">Danh sách món</label>
+          <label class="mb-1 block text-sm font-medium text-gray-300">Danh sách món <span class="text-red-500">*</span></label>
           <textarea rows="8" [ngModel]="bulkText()" (ngModelChange)="bulkText.set($event)"
             placeholder="1. cá nục chiên&#10;2. cá lóc hấp bầu&#10;3. gà xào mắm"
             class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
@@ -78,16 +78,19 @@
 
         <div class="grid gap-4 md:grid-cols-2">
           <div class="md:col-span-2">
-            <label class="mb-1 block text-sm font-medium text-gray-300">Tên món</label>
-            <input type="text" [(ngModel)]="form().foodName"
+            <label class="mb-1 block text-sm font-medium text-gray-300">Tên món <span class="text-red-500">*</span></label>
+            <input type="text" [(ngModel)]="form().foodName" (ngModelChange)="clearError('foodName')" [class.border-red-500!]="errors().foodName"
               class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+            @if (errors().foodName) {
+            <p class="mt-1 text-xs text-red-500">{{ errors().foodName }}</p>
+            }
           </div>
 
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-300">Mã sản phẩm</label>
             <input type="text" [(ngModel)]="form().productCode" placeholder="Để trống sẽ tự sinh mã"
               (blur)="checkProductCode()" (input)="productCodeError.set(null)"
-              [class.border-red-500]="productCodeError()"
+              [class.border-red-500!]="productCodeError()"
               class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
             @if (productCodeError()) {
             <p class="mt-1 text-xs text-red-500">{{ productCodeError() }}</p>
@@ -111,10 +114,15 @@
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-gray-300">Danh mục</label>
-            <app-dropdown [options]="categoryOptions()" [(ngModel)]="form().storeFoodCategoryId"
-              placeholder="Chọn danh mục">
-            </app-dropdown>
+            <label class="mb-1 block text-sm font-medium text-gray-300">Danh mục <span class="text-red-500">*</span></label>
+            <div class="rounded-lg" [class.ring-1]="errors().category" [class.ring-red-500]="errors().category">
+              <app-dropdown [options]="categoryOptions()" [(ngModel)]="form().storeFoodCategoryId" (ngModelChange)="clearError('category')"
+                placeholder="Chọn danh mục">
+              </app-dropdown>
+            </div>
+            @if (errors().category) {
+            <p class="mt-1 text-xs text-red-500">{{ errors().category }}</p>
+            }
           </div>
 
           <div class="md:col-span-2">
@@ -198,9 +206,6 @@
     </div>
 
     <div class="flex items-center justify-end gap-2 border-t border-[#322a4a] px-5 py-4">
-      @if (mode() === 'single' && formError()) {
-      <p class="mr-auto text-sm text-red-500">{{ formError() }}</p>
-      }
       <button type="button" (click)="close()"
         class="rounded-md border border-[#322a4a] bg-[#1a1628] px-4 py-2.5 text-sm font-medium text-gray-300 transition hover:border-violet-500 hover:bg-violet-500/10">
         Hủy

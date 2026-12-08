@@ -25,49 +25,49 @@
     <p class="mt-2 text-center text-sm text-[#71717a]">Tạo tài khoản mới</p>
 
     <div class="mt-8 space-y-4">
-      <input
+      <div>
+      <input [class.border-red-500!]="errors().username"
         class="w-full rounded-xl border border-[#e4def7] bg-[#f5f3ff] px-4 py-3.5 text-sm text-[#1e1b4b] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#6d28d9] focus:bg-white focus:ring-4 focus:ring-[#6d28d9]/10"
-        type="text" placeholder="Username" [ngModel]="username()" (ngModelChange)="username.set($event)" />
+        type="text" placeholder="Username" [ngModel]="username()" (ngModelChange)="username.set($event); clearError('username')" />
+      @if (errors().username) {
+      <p class="mt-1 text-xs text-red-500">{{ errors().username }}</p>
+      }
+      </div>
 
-      <input
+      <div>
+      <input [class.border-red-500!]="errors().email"
         class="w-full rounded-xl border border-[#e4def7] bg-[#f5f3ff] px-4 py-3.5 text-sm text-[#1e1b4b] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#6d28d9] focus:bg-white focus:ring-4 focus:ring-[#6d28d9]/10"
         type="email" placeholder="Email" [ngModel]="email()" (ngModelChange)="onEmailChange($event)"
         (blur)="checkEmail()" />
-
-      @if (email() && !isEmailValid()) {
-      <p class="text-sm text-red-500">
-        Email không đúng định dạng
-      </p>
+      @if (errors().email) {
+      <p class="mt-1 text-xs text-red-500">{{ errors().email }}</p>
+      } @else if (isCheckingEmail()) {
+      <p class="mt-1 text-xs text-[#71717a]">Đang kiểm tra email...</p>
       }
+      </div>
 
-      @if (isCheckingEmail()) {
-      <p class="text-sm text-[#71717a]">Đang kiểm tra email...</p>
-      }
-
-      <input
+      <div>
+      <input [class.border-red-500!]="errors().password"
         class="w-full rounded-xl border border-[#e4def7] bg-[#f5f3ff] px-4 py-3.5 text-sm text-[#1e1b4b] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#6d28d9] focus:bg-white focus:ring-4 focus:ring-[#6d28d9]/10"
-        type="password" placeholder="Mật khẩu" maxlength="100" [ngModel]="password()" (ngModelChange)="password.set($event)" />
+        type="password" placeholder="Mật khẩu" maxlength="100" [ngModel]="password()" (ngModelChange)="password.set($event); clearError('password')" />
+      @if (errors().password) {
+      <p class="mt-1 text-xs text-red-500">{{ errors().password }}</p>
+      }
+      </div>
 
       @if (password()) {
       <app-password-checklist [password]="password()" />
       }
 
-      <input
+      <div>
+      <input [class.border-red-500!]="errors().confirmPassword"
         class="w-full rounded-xl border border-[#e4def7] bg-[#f5f3ff] px-4 py-3.5 text-sm text-[#1e1b4b] outline-none transition placeholder:text-[#a1a1aa] focus:border-[#6d28d9] focus:bg-white focus:ring-4 focus:ring-[#6d28d9]/10"
         type="password" placeholder="Nhập lại mật khẩu" [ngModel]="confirmPassword()"
-        (ngModelChange)="confirmPassword.set($event)" />
-
-      @if (errorMessage()) {
-      <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-        {{ errorMessage() }}
-      </div>
+        (ngModelChange)="confirmPassword.set($event); clearError('confirmPassword')" />
+      @if (errors().confirmPassword) {
+      <p class="mt-1 text-xs text-red-500">{{ errors().confirmPassword }}</p>
       }
-
-      @if (successMessage()) {
-      <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-        {{ successMessage() }}
       </div>
-      }
 
       <button
         class="flex w-full cursor-pointer items-center justify-center rounded-xl bg-[#6d28d9] py-3.5 font-semibold text-white shadow-lg shadow-[#6d28d9]/30 transition hover:-translate-y-0.5 hover:bg-[#7c3aed] hover:shadow-[#6d28d9]/40 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"

@@ -143,10 +143,7 @@ export class PageAgentOrderDetailComponent {
             .filter(item => item.isPayLater)
             .map(item => ({ orderItemId: item.id, unitPrice: prices[item.id] ?? item.unitPrice }));
 
-        if (items.some(item => item.unitPrice < 0)) {
-            this.toastService.error('Giá không được âm');
-            return;
-        }
+        if (items.some(item => item.unitPrice < 0)) return;
 
         this.isSubmitting.set(true);
 
