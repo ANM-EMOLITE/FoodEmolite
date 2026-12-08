@@ -15,6 +15,18 @@
 
         <div class="flex items-center gap-2">
             <div class="flex items-center gap-1 pl-2 ml-2">
+                <button type="button" title="Tổng hợp món"
+                    class="flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    [disabled]="selectedOrderIds().length === 0 || isSubmitting()" (click)="previewInvoiceSelected('summary')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="8" height="4" x="8" y="2" rx="1" />
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                        <path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" />
+                    </svg>
+                    Tổng hợp
+                </button>
+
                 <button type="button" title="In hóa đơn"
                     class="rounded-md border border-gray-300 bg-white p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
                     [disabled]="selectedOrderIds().length === 0 || isSubmitting()" (click)="previewInvoiceSelected()">
@@ -68,10 +80,10 @@
         <div class="flex items-center justify-between border-b-[0.5px] px-5 py-4">
             <div>
                 <h2 class="text-base font-semibold text-gray-900">
-                    Danh Sách Đơn Hàng
+                    {{ invoiceMode() === 'summary' ? 'Tổng Hợp Món' : 'Danh Sách Đơn Hàng' }}
                 </h2>
                 <p class="mt-1 text-sm text-gray-500">
-                    Kiểm tra danh sách trước khi in hoặc tải xuống
+                    {{ invoiceMode() === 'summary' ? 'Gộp món giống nhau từ các đơn đã chọn' : 'Kiểm tra danh sách trước khi in hoặc tải xuống' }}
                 </p>
             </div>
 
@@ -87,6 +99,13 @@
         </div>
 
         <div class="flex justify-end gap-2 border-t px-5 py-4">
+            @if (invoiceMode() === 'summary') {
+            <button type="button"
+                class="rounded-lg bg-gray-700 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 cursor-pointer"
+                (click)="copySummary()">
+                Copy text
+            </button>
+            } @else {
             <button type="button"
                 class="rounded-lg bg-gray-700 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 cursor-pointer"
                 (click)="downloadCurrentPreviewInvoice()">
@@ -98,6 +117,7 @@
                     <path d="M19 21H5" />
                 </svg>
             </button>
+            }
 
             <button type="button"
                 class="rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700 cursor-pointer"

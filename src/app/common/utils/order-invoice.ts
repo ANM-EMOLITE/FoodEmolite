@@ -145,3 +145,107 @@ export async function downloadOrdersInvoicePdf(orders: OrderResponse[], fileName
         .from(content)
         .save();
 }
+
+interface OrderSummaryLine {
+    foodName: string;
+    options: string;
+    quantity: number;
+    notes: { note: string; quantity: number }[];
+}
+
+export function summarizeOrderItems(orders: OrderResponse[]): OrderSummaryLine[] {
+    const lines = new Map<string, OrderSummaryLine>();
+
+    for (const order of orders) {
+        const note = order.note?.trim() ?? '';
+        for (const item of order.items) {
+            const options = (item.options ?? []).map(o => `${o.optionGroupName}: ${o.optionName}`).join(', ');
+            const key = `${item.foodName.trim().toLowerCase()}|${options.toLowerCase()}`;
+            const line = lines.get(key) ?? { foodName: item.foodName.trim(), options, quantity: 0, notes: [] };
+            line.quantity += item.quantity;
+
+            const noteEntry = line.notes.find(x => x.note.toLowerCase() === note.toLowerCase());
+            if (noteEntry) noteEntry.quantity += item.quantity;
+            else line.notes.push({ note, quantity: item.quantity });
+
+            lines.set(key, line);
+        }
+    }
+
+    return [...lines.values()]
+        .map(line => ({ ...line, notes: line.notes.sort((a, b) => Number(!a.note) - Number(!b.note) || b.quantity - a.quantity) }))
+        .sort((a, b) => b.quantity - a.quantity || a.foodName.localeCompare(b.foodName, 'vi'));
+}
+
+function summaryNoteParts(line: OrderSummaryLine): string[] {
+    if (line.notes.every(x => !x.note)) return [];
+    return line.notes.map(x => `${x.quantity} ${x.note || 'bình thường'}`);
+}
+
+export function buildOrdersSummaryText(orders: OrderResponse[]): string {
+    const lines = summarizeOrderItems(orders);
+    const total = lines.reduce((sum, line) => sum + line.quantity, 0);
+    const body = lines.map(line => {
+        const name = `- ${line.foodName}${line.options ? ` (${line.options})` : ''} x${line.quantity}`;
+        return [name, ...summaryNoteParts(line).map(part => `  + ${part}`)].join('\n');
+    });
+
+    return [`TỔNG: ${total} MÓN`, '', ...body].join('\n');
+}
+
+export function buildOrdersSummaryDocument(orders: OrderResponse[]): string {
+    const lines = summarizeOrderItems(orders);
+    const total = lines.reduce((sum, line) => sum + line.quantity, 0);
+    const rows = lines.map(line => {
+        const notes = summaryNoteParts(line)
+            .map(part => `<li>${escapeHtml(part)}</li>`)
+            .join('');
+
+        return `<tr>
+            <td class="qty">${line.quantity}</td>
+            <td>
+                <div class="name">${escapeHtml(line.foodName)}</div>
+                ${line.options ? `<div class="opt">${escapeHtml(line.options)}</div>` : ''}
+                ${notes ? `<ul class="notes">${notes}</ul>` : ''}
+            </td>
+        </tr>`;
+    }).join('');
+
+    return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tổng hợp món</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 12mm; }
+html, body { margin: 0; padding: 0; background: #ffffff; }
+body { padding: 16px 12px; font-family: 'Baloo 2', 'Nunito', 'Segoe UI', Arial, sans-serif; color: #1e1b4b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.wrap { max-width: 520px; margin: 0 auto; }
+h1 { margin: 0; text-align: center; font-size: 20px; font-weight: 800; letter-spacing: .06em; color: #4c1d95; }
+.sub { margin: 2px 0 14px; text-align: center; font-size: 12px; color: #71717a; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th { padding: 8px 10px; background: #f5f3ff; color: #6d28d9; font-size: 12px; text-align: left; text-transform: uppercase; letter-spacing: .06em; }
+td { padding: 10px; border-bottom: 1px dashed #c4b5fd; vertical-align: top; }
+tr { page-break-inside: avoid; break-inside: avoid; }
+.qty { width: 56px; text-align: center; font-size: 22px; font-weight: 800; color: #6d28d9; }
+.name { font-weight: 800; font-size: 17px; }
+.opt { font-size: 13px; color: #71717a; }
+.notes { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: #3f3f46; }
+.total { display: flex; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 2px solid #6d28d9; font-size: 18px; font-weight: 800; }
+.total span:last-child { color: #6d28d9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <h1>TỔNG HỢP MÓN</h1>
+    <div class="sub">${orders.length} đơn • In lúc ${formatDateTime(new Date())}</div>
+    <table>
+        <thead><tr><th style="text-align:center">SL</th><th>Món</th></tr></thead>
+        <tbody>${rows}</tbody>
+    </table>
+    <div class="total"><span>TỔNG</span><span>${total} món</span></div>
+</div>
+</body>
+</html>`;
+}

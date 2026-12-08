@@ -18,7 +18,7 @@ import {
     OrderSearchRequest,
     UpdatePaymentStatusRequest
 } from '../../../common/models/order.model';
-import { buildOrdersInvoiceDocument, downloadOrdersInvoicePdf } from '../../../common/utils/order-invoice';
+import { buildOrdersInvoiceDocument, buildOrdersSummaryDocument, buildOrdersSummaryText, downloadOrdersInvoicePdf } from '../../../common/utils/order-invoice';
 import { getOrderDisplayStatus, ORDER_DISPLAY_STATUS_OPTIONS, ORDER_DISPLAY_STATUS_TEXT } from '../../../common/utils/order-status';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { BaseSearchRequest } from '../../../common/models/base-search.model';
@@ -63,6 +63,7 @@ export class PageAgentOrdersComponent {
     storeRefCode = signal<string | null>(null);
     readonly isInvoicePreviewOpen = signal(false);
     readonly invoicePreviewUrl = signal<SafeResourceUrl | null>(null);
+    readonly invoiceMode = signal<'orders' | 'summary'>('orders');
 
     private invoiceOrders: OrderResponse[] = [];
     private invoiceObjectUrl: string | null = null;
@@ -351,23 +352,29 @@ export class PageAgentOrdersComponent {
     }
 
     /** Xem trước hoá đơn của các đơn đã chọn — hoá đơn dựng ngay ở FE từ dữ liệu đơn đang có (không gọi BE). */
-    previewInvoiceSelected(): void {
+    previewInvoiceSelected(mode: 'orders' | 'summary' = 'orders'): void {
         const orders = this.selectedOrders();
 
         if (orders.length === 0) return;
 
         this.clearInvoiceObjectUrl();
 
+        this.invoiceMode.set(mode);
         this.invoiceOrders = orders;
-        this.invoiceObjectUrl = URL.createObjectURL(
-            new Blob([buildOrdersInvoiceDocument(orders)], { type: 'text/html;charset=utf-8' })
-        );
+        const html = mode === 'summary' ? buildOrdersSummaryDocument(orders) : buildOrdersInvoiceDocument(orders);
+        this.invoiceObjectUrl = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
 
         this.invoicePreviewUrl.set(
             this.sanitizer.bypassSecurityTrustResourceUrl(this.invoiceObjectUrl)
         );
 
         this.isInvoicePreviewOpen.set(true);
+    }
+
+    copySummary(): void {
+        navigator.clipboard.writeText(buildOrdersSummaryText(this.invoiceOrders))
+            .then(() => this.toastService.success('Đã copy tổng hợp món'))
+            .catch(() => this.toastService.error('Không copy được, vui lòng thử lại'));
     }
 
     downloadInvoiceSelected(): void {
