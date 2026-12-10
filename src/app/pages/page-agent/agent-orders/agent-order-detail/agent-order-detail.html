@@ -87,7 +87,7 @@
                         <div class="flex items-center gap-2">
                             <span class="flex gap-0.5">
                                 @for (star of reviewStars; track star) {
-                                <lucide-icon name="star" [size]="14" [class]="star <= r.rating ? 'icon-fill text-amber-400' : 'text-gray-500'"></lucide-icon>
+                                <lucide-icon name="star" [size]="14" [class.icon-fill]="star <= r.rating" [class.text-amber-400]="star <= r.rating" [class.text-gray-500]="!(star <= r.rating)"></lucide-icon>
                                 }
                             </span>
                             <span class="text-xs font-medium text-amber-400">{{ ratingLabels[r.rating] }}</span>

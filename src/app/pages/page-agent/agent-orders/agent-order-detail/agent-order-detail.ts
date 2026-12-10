@@ -8,6 +8,7 @@ import { OrderReviewService } from '../../../../common/services/order-review.ser
 import { OrderReview, REVIEW_RATING_LABELS } from '../../../../common/models/order-review.model';
 import { PopUpCancelOrderComponent } from '../pop-up-cancel-order/pop-up-cancel-order';
 import { OrderService } from '../../../../common/services/order.service';
+import { RealtimeService } from '../../../../common/services/realtime.service';
 import { OrderResponse } from '../../../../common/models/order.model';
 import { getOrderDisplayStatus, ORDER_DISPLAY_STATUS_TEXT } from '../../../../common/utils/order-status';
 import { URL_ENDPOINT } from '../../../../common/constants/url-endpoint';
@@ -26,6 +27,7 @@ export class PageAgentOrderDetailComponent {
     private readonly toastService = inject(ToastService);
     private readonly sanitizer = inject(DomSanitizer);
     private readonly orderReviewService = inject(OrderReviewService);
+    private readonly realtimeService = inject(RealtimeService);
 
     readonly review = signal<OrderReview | null>(null);
     readonly reviewStars = [1, 2, 3, 4, 5];
@@ -180,6 +182,12 @@ export class PageAgentOrderDetailComponent {
                         next: response => this.review.set(response.data ?? null)
                     });
                 }
+            });
+
+        this.realtimeService.storeOrderStatusChanged$
+            .pipe(takeUntilDestroyed())
+            .subscribe(notification => {
+                if (notification.orderId === this.order()?.id) this.loadOrder(notification.orderId);
             });
     }
 

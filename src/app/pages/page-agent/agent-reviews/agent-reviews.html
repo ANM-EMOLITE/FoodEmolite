@@ -12,7 +12,9 @@
       <div class="mt-2 flex gap-0.5">
         @for (star of stars; track star) {
         <lucide-icon name="star" [size]="18"
-          [class]="star <= (summary()?.averageRating ?? 0) + 0.5 ? 'icon-fill text-amber-400' : 'text-gray-500'"></lucide-icon>
+          [class.icon-fill]="star <= (summary()?.averageRating ?? 0) + 0.5"
+          [class.text-amber-400]="star <= (summary()?.averageRating ?? 0) + 0.5"
+          [class.text-gray-500]="star > (summary()?.averageRating ?? 0) + 0.5"></lucide-icon>
         }
       </div>
       <p class="mt-2 text-sm text-gray-500">{{ summary()?.totalReviews ?? 0 }} lượt đánh giá</p>
@@ -70,7 +72,7 @@
             <div class="mt-1 flex items-center gap-2">
               <span class="flex gap-0.5">
                 @for (star of stars; track star) {
-                <lucide-icon name="star" [size]="14" [class]="star <= review.rating ? 'icon-fill text-amber-400' : 'text-gray-500'"></lucide-icon>
+                <lucide-icon name="star" [size]="14" [class.icon-fill]="star <= review.rating" [class.text-amber-400]="star <= review.rating" [class.text-gray-500]="!(star <= review.rating)"></lucide-icon>
                 }
               </span>
               <span class="text-xs font-medium text-amber-400">{{ ratingLabels[review.rating] }}</span>

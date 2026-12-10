@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AppTableComponent } from '../../../shared/component/table/table';
 import { FilterComponent } from '../../../shared/component/filter/filter';
@@ -244,6 +245,10 @@ export class PageAgentOrdersComponent {
                     this.loadOrders();
                 }
             });
+
+        this.realtimeService.storeOrderStatusChanged$
+            .pipe(debounceTime(300), takeUntilDestroyed())
+            .subscribe(() => this.loadOrders());
 
         this.realtimeService.orderPaid$
             .pipe(takeUntilDestroyed())
