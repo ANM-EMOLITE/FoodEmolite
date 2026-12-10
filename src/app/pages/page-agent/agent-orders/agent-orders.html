@@ -8,14 +8,22 @@
             <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
                 Danh Sách Đơn Hàng
             </h1>
-            <p class="mt-2 text-md leading-4 text-gray-500">
+            <p class="mt-2 text-sm leading-4 text-gray-500">
                 Quản lý đơn hàng thuộc cửa hàng của đại lý
             </p>
         </div>
 
+        @if (newOrderCount() > 0) {
+        <button type="button" (click)="showNewOrders()"
+            class="flex items-center gap-2 self-center rounded-full bg-violet-600 px-4 py-2 text-sm font-medium text-white shadow transition hover:bg-violet-500">
+            <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/70"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-white"></span></span>
+            Có {{ newOrderCount() }} đơn mới · Xem ngay
+        </button>
+        }
+
         <div class="flex items-center gap-2">
             <div class="flex items-center gap-1 pl-2 ml-2">
-                <button type="button" title="Tổng hợp món"
+                <button type="button" appTooltip="Tổng hợp món"
                     class="flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
                     [disabled]="selectedOrderIds().length === 0 || isSubmitting()" (click)="previewInvoiceSelected('summary')">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -27,7 +35,7 @@
                     Tổng hợp
                 </button>
 
-                <button type="button" title="In hóa đơn"
+                <button type="button" appTooltip="In hóa đơn"
                     class="rounded-md border border-gray-300 bg-white p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
                     [disabled]="selectedOrderIds().length === 0 || isSubmitting()" (click)="previewInvoiceSelected()">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -39,7 +47,7 @@
                     </svg>
                 </button>
 
-                <button type="button" title="Tải hóa đơn"
+                <button type="button" appTooltip="Tải hóa đơn"
                     class="rounded-md border border-gray-300 bg-white p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 disabled:cursor-not-allowed disabled:opacity-50"
                     [disabled]="selectedOrderIds().length === 0 || isSubmitting()" (click)="downloadInvoiceSelected()">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -51,6 +59,12 @@
                     </svg>
                 </button>
             </div>
+
+            <button type="button" (click)="exportToExcel()" [disabled]="isExporting()"
+              class="flex h-10.5 shrink-0 cursor-pointer items-center gap-2 rounded-md border border-violet-600 px-4 text-sm font-medium text-violet-400 transition hover:bg-violet-600/10 disabled:cursor-not-allowed disabled:opacity-50">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
+              {{ isExporting() ? 'Đang xuất...' : 'Xuất Excel' }}
+            </button>
 
             <button type="button"
                 class="rounded-md border border-green-600 bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"

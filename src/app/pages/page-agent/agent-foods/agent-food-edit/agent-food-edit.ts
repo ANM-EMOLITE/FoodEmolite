@@ -18,10 +18,11 @@ import { CheckboxComponent } from '../../../../shared/component/checkbox/checkbo
 import { ConfirmPopupComponent } from '../../../../shared/component/confirm-popup/confirm-popup';
 import { ImageCropperComponent } from '../../../../shared/component/image-cropper/image-cropper';
 import { MoneyInputComponent } from '../../../../shared/component/money-input/money-input';
+import { TooltipDirective } from '../../../../shared/directive/tooltip.directive';
 
 @Component({
   selector: 'app-page-agent-food-edit',
-  imports: [FormsModule, DropdownComponent, CheckboxComponent, LucideAngularModule, ConfirmPopupComponent, ImageCropperComponent, MoneyInputComponent],
+  imports: [TooltipDirective, FormsModule, DropdownComponent, CheckboxComponent, LucideAngularModule, ConfirmPopupComponent, ImageCropperComponent, MoneyInputComponent],
   templateUrl: './agent-food-edit.html'
 })
 export class PageAgentFoodEditComponent implements HasUnsavedChanges {

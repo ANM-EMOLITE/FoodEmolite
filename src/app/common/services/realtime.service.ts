@@ -48,6 +48,9 @@ export class RealtimeService {
     private readonly storeOrderStatusChangedSubject = new Subject<OrderStatusChangedNotification>();
     readonly storeOrderStatusChanged$ = this.storeOrderStatusChangedSubject.asObservable();
 
+    private readonly bankTransactionReceivedSubject = new Subject<void>();
+    readonly bankTransactionReceived$ = this.bankTransactionReceivedSubject.asObservable();
+
     private readonly orderPaidSubject = new Subject<OrderStatusChangedNotification>();
     /** Đơn của cửa hàng vừa được tự xác nhận từ biến động số dư ngân hàng. */
     readonly orderPaid$ = this.orderPaidSubject.asObservable();
@@ -103,6 +106,8 @@ export class RealtimeService {
         this.hubConnection.on('StoreOrderStatusChanged', (payload: OrderStatusChangedNotification) => {
             this.storeOrderStatusChangedSubject.next(payload);
         });
+
+        this.hubConnection.on('BankTransactionReceived', () => this.bankTransactionReceivedSubject.next());
 
         this.hubConnection.on('OrderPaid', (payload: OrderStatusChangedNotification) => {
             this.orderPaidSubject.next(payload);

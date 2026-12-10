@@ -15,6 +15,7 @@ import {
     TableColumn,
     TableRow
 } from '../../../common/models/front-end/table/table-column.model';
+import { exportExcel, excelFileName } from '../../../common/utils/excel-export';
 
 interface CustomerFilter {
     keyword: string;
@@ -31,6 +32,7 @@ interface CustomerFilter {
     templateUrl: './agent-customers.html'
 })
 export class PageAgentCustomersComponent {
+    readonly isExporting = signal(false);
     private readonly customerService = inject(CustomerService);
     private readonly toastService = inject(ToastService);
     private readonly router = inject(Router);
@@ -241,5 +243,44 @@ export class PageAgentCustomersComponent {
 
     private formatCurrency(value: number): string {
         return `${value.toLocaleString('vi-VN')}đ`;
+    }
+
+    exportToExcel(): void {
+        this.isExporting.set(true);
+        this.customerService.searchAgentCustomers({
+            page: 1, pageSize: 5000, sortBy: this.sortBy() || null, asc: this.asc(),
+            searchParams: {
+                keyword: this.filter().keyword || null,
+                isGuest: this.filter().type ? this.filter().type === 'GUEST' : null,
+                fromDate: this.filter().lastOrderDate || null,
+                toDate: this.filter().lastOrderDate || null
+            }
+        }).subscribe({
+            next: response => {
+                const items: CustomerListItem[] = response.items ?? [];
+                if (!items.length) {
+                    this.isExporting.set(false);
+                    this.toastService.error('Không có dữ liệu để xuất');
+                    return;
+                }
+                exportExcel<CustomerListItem>('Danh sách khách hàng', excelFileName('KhachHang', items.length), [
+                    { header: 'Tên khách', width: 26, value: x => x.customerName },
+                    { header: 'Loại', width: 12, value: x => x.isGuest ? 'Vãng lai' : 'Thành viên', align: 'center' },
+                    { header: 'Số điện thoại', width: 16, value: x => x.phoneNumber },
+                    { header: 'Email', width: 26, value: x => x.email },
+                    { header: 'Số đơn', width: 10, value: x => x.totalOrders, format: 'number' },
+                    { header: 'Tổng chi tiêu', width: 16, value: x => x.totalSpent, format: 'money' },
+                    { header: 'Số dư ví', width: 14, value: x => x.walletBalance ?? 0, format: 'money' },
+                    { header: 'Điểm', width: 10, value: x => x.loyaltyPoints ?? 0, format: 'number' },
+                    { header: 'Mua gần nhất', width: 18, value: x => x.lastOrderAt, format: 'datetime' }
+                ], items)
+                    .catch(() => this.toastService.error('Không xuất được file Excel'))
+                    .finally(() => this.isExporting.set(false));
+            },
+            error: () => {
+                this.isExporting.set(false);
+                this.toastService.error('Không tải được dữ liệu để xuất Excel');
+            }
+        });
     }
 }

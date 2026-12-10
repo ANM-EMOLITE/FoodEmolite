@@ -151,10 +151,12 @@ export class PageAgentSettingsLoyaltyComponent implements HasUnsavedChanges {
         this.profileService.getMyProfile().subscribe(response => {
             const refCode = response.data?.store?.refCode;
             if (!refCode) return;
-            this.storeFoodService.getByStoreRefCode(refCode, null, 1, 500).subscribe(foods =>
-                this.foods.set(foods.items
+            this.storeFoodService.getByStoreRefCode(refCode, null, 1, 500).subscribe({
+                next: foods => this.foods.set(foods.items
                     .filter(x => x.price > 0 && !x.isPayLater)
-                    .map(x => ({ id: x.id, name: x.foodName, price: x.price }))));
+                    .map(x => ({ id: x.id, name: x.foodName, price: x.price }))),
+                error: () => this.toastService.error('Không tải được danh sách món')
+            });
         });
     }
 

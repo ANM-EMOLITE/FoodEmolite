@@ -20,6 +20,10 @@ import {
     OrderDebtSummary,
     OrderDebtType
 } from '../../../common/models/store-finance.model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime, merge } from 'rxjs';
+import { RealtimeService } from '../../../common/services/realtime.service';
+import { exportExcel, excelFileName } from '../../../common/utils/excel-export';
 
 interface DebtFilter {
     keyword: string;
@@ -34,6 +38,8 @@ const EMPTY_FILTER: DebtFilter = { keyword: '', status: 'OPEN' };
     templateUrl: './agent-debts.html'
 })
 export class PageAgentDebtsComponent {
+    readonly isExporting = signal(false);
+    private readonly realtimeService = inject(RealtimeService);
     private readonly storeFinanceService = inject(StoreFinanceService);
     private readonly orderService = inject(OrderService);
     private readonly toastService = inject(ToastService);
@@ -84,6 +90,10 @@ export class PageAgentDebtsComponent {
         : 'Không có khoản nào khách còn nợ');
 
     constructor() {
+        merge(this.realtimeService.storeOrderStatusChanged$, this.realtimeService.orderPaid$)
+            .pipe(debounceTime(500), takeUntilDestroyed())
+            .subscribe(() => { this.load(true); this.loadSummary(); });
+
         this.load();
         this.loadSummary();
     }
@@ -138,8 +148,8 @@ export class PageAgentDebtsComponent {
         this.load();
     }
 
-    load(): void {
-        this.loading.set(true);
+    load(silent = false): void {
+        if (!silent) this.loading.set(true);
         const filter = this.filter();
 
         this.storeFinanceService.searchDebts({
@@ -283,5 +293,42 @@ export class PageAgentDebtsComponent {
 
     private formatCurrency(value: number): string {
         return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    }
+
+    exportToExcel(): void {
+        this.isExporting.set(true);
+        this.storeFinanceService.searchDebts({
+            page: 1, pageSize: 5000, asc: false,
+            searchParams: {
+                type: this.type(),
+                status: (this.filter().status || null) as OrderDebtStatus | null,
+                keyword: this.filter().keyword || null
+            }
+        }).subscribe({
+            next: response => {
+                const items: OrderDebt[] = response.items ?? [];
+                if (!items.length) {
+                    this.isExporting.set(false);
+                    this.toastService.error('Không có dữ liệu để xuất');
+                    return;
+                }
+                exportExcel<OrderDebt>('Ghi nợ', excelFileName('GhiNo', items.length), [
+                    { header: 'Mã đơn', width: 22, value: x => x.orderCode },
+                    { header: 'Khách hàng', width: 24, value: x => x.customerName },
+                    { header: 'Số tiền', width: 14, value: x => x.amount, format: 'money' },
+                    { header: 'Thanh toán', width: 16, value: x => this.paymentMethodText(x.paymentMethod) },
+                    { header: 'Trạng thái', width: 16, value: x => ORDER_DEBT_STATUS_TEXT[x.status], align: 'center' },
+                    { header: 'Kết quả', width: 18, value: x => x.resolveMethod ? ORDER_DEBT_RESOLVE_TEXT[x.resolveMethod] : '' },
+                    { header: 'Ghi chú', width: 30, value: x => x.note },
+                    { header: 'Thời gian', width: 18, value: x => x.createdAt, format: 'datetime' }
+                ], items)
+                    .catch(() => this.toastService.error('Không xuất được file Excel'))
+                    .finally(() => this.isExporting.set(false));
+            },
+            error: () => {
+                this.isExporting.set(false);
+                this.toastService.error('Không tải được dữ liệu để xuất Excel');
+            }
+        });
     }
 }

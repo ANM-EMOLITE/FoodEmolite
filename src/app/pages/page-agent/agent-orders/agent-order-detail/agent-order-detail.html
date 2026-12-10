@@ -4,7 +4,7 @@
 
 <div class="space-y-4">
     <div class="flex items-center gap-3">
-        <button type="button" (click)="goBack()" title="Quay lại danh sách đơn hàng"
+        <button type="button" (click)="goBack()" appTooltip="Quay lại danh sách đơn hàng"
             class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#322a4a] text-gray-400 transition hover:bg-violet-500/15 hover:text-violet-300">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -274,18 +274,17 @@
                                         }
                                     </div>
                                     }
+                                    @if (item.note) {
+                                    <p class="mt-1 text-xs text-amber-300">Ghi chú: {{ item.note }}</p>
+                                    }
                                 </div>
                             </div>
                         </td>
                         <td class="px-4 py-3 text-center align-middle">{{ item.quantity }}</td>
                         <td class="px-4 py-3 text-right align-middle">
                             @if (item.isPayLater && canEditPayLaterPrice()) {
-                            <input type="number" min="0" [value]="payLaterPrices()[item.id] ?? item.unitPrice"
-                                (input)="setPayLaterPrice(item.id, $any($event.target).valueAsNumber)" [class.border-red-500!]="(payLaterPrices()[item.id] ?? 0) < 0"
-                                class="h-9 w-28 rounded-lg border border-amber-500/60 bg-[#1a1628] px-2 text-right text-sm text-white outline-none focus:border-amber-400" />
-                            @if ((payLaterPrices()[item.id] ?? 0) < 0) {
-                            <p class="mt-1 text-xs text-red-500">Giá không được âm</p>
-                            }
+                            <app-money-input class="ml-auto w-36" [ngModel]="payLaterPrices()[item.id] ?? item.unitPrice"
+                                (ngModelChange)="setPayLaterPrice(item.id, $event ?? 0)" />
                             } @else {
                             {{ formatCurrency(item.unitPrice) }}
                             }

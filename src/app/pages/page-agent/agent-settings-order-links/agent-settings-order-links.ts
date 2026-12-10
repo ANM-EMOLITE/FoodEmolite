@@ -16,6 +16,7 @@ import { DropdownComponent, DropdownOption } from '../../../shared/component/dro
 import { Observable } from 'rxjs';
 import QRCode from 'qrcode';
 import { ProfileService } from '../../../common/services/profile.service';
+import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 
 type DurationUnit = 'minute' | 'hour' | 'day';
 
@@ -39,7 +40,7 @@ const LOG_TEXT: Record<string, string> = {
 
 @Component({
     selector: 'app-page-agent-settings-order-links',
-    imports: [LucideAngularModule, FormsModule, DatePipe, ConfirmPopupComponent, PaginationComponent, DropdownComponent],
+    imports: [TooltipDirective, LucideAngularModule, FormsModule, DatePipe, ConfirmPopupComponent, PaginationComponent, DropdownComponent],
     templateUrl: './agent-settings-order-links.html'
 })
 export class PageAgentSettingsOrderLinksComponent implements HasUnsavedChanges {

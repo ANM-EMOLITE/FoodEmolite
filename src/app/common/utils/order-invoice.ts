@@ -65,7 +65,7 @@ export function buildOrdersInvoiceBody(orders: OrderResponse[]): string {
                 const extra = option.additionalPrice > 0 ? ` (+${formatCurrency(option.additionalPrice)})` : '';
 
                 return `<div class="inv-opt">${escapeHtml(`${option.optionGroupName}: ${option.optionName}${extra}`)}</div>`;
-            }).join('');
+            }).join('') + (item.note?.trim() ? `<div class="inv-opt"><b>Ghi chú:</b> ${escapeHtml(item.note.trim())}</div>` : '');
 
             return `<div class="inv-row">
                 <div class="inv-qty">${item.quantity}x</div>
@@ -157,8 +157,9 @@ export function summarizeOrderItems(orders: OrderResponse[]): OrderSummaryLine[]
     const lines = new Map<string, OrderSummaryLine>();
 
     for (const order of orders) {
-        const note = order.note?.trim() ?? '';
+        const orderNote = order.note?.trim() ?? '';
         for (const item of order.items) {
+            const note = item.note?.trim() || orderNote;
             const options = (item.options ?? []).map(o => `${o.optionGroupName}: ${o.optionName}`).join(', ');
             const key = `${item.foodName.trim().toLowerCase()}|${options.toLowerCase()}`;
             const line = lines.get(key) ?? { foodName: item.foodName.trim(), options, quantity: 0, notes: [] };

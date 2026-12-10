@@ -6,7 +6,7 @@
     </button>
     <div>
       <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Tạo phiếu nhập kho</h1>
-      <p class="mt-1 text-md text-gray-500">Cộng số lượng vào kho và cập nhật giá vốn bình quân</p>
+      <p class="mt-1 text-sm text-gray-500">Cộng số lượng vào kho và cập nhật giá vốn bình quân</p>
     </div>
   </div>
 
@@ -55,9 +55,9 @@
                 }
               </td>
               <td class="px-3 py-2.5">
-                <input type="number" min="0" [ngModel]="line.unitCost" (ngModelChange)="updateLine(i, { unitCost: $event })"
-                  class="h-9 w-full rounded-md border border-[#322a4a] bg-[#1a1628] px-2 text-sm text-white outline-none focus:border-violet-500"
-                  [style.border-color]="submitted() && !(line.unitCost >= 0) ? '#ef4444' : isCostChanged(line) ? '#f59e0b' : null" />
+                <app-money-input [ngModel]="line.unitCost" (ngModelChange)="updateLine(i, { unitCost: $event ?? 0 })"
+                  class="rounded-lg" [class.ring-1]="(submitted() && !(line.unitCost >= 0)) || isCostChanged(line)"
+                  [class.ring-red-500]="submitted() && !(line.unitCost >= 0)" [class.ring-amber-500]="isCostChanged(line)" />
                 @if (submitted() && !(line.unitCost >= 0)) {
                 <div class="mt-1 text-xs text-red-500">Không được âm</div>
                 } @else if (isCostChanged(line)) {
@@ -91,7 +91,7 @@
       <div>
         <label class="mb-1 block text-sm font-medium text-gray-300">Nhà cung cấp</label>
         <app-search-select [options]="supplierOptions()" [value]="supplierId()" placeholder="Không bắt buộc"
-          searchPlaceholder="Tìm theo tên hoặc mã" (selected)="supplierId.set($event.value || null)">
+          searchPlaceholder="Tìm theo tên hoặc mã" (selected)="selectSupplier($event.value)" (searchChange)="supplierKeyword$.next($event)">
         </app-search-select>
       </div>
 

@@ -1,7 +1,7 @@
 <div class="space-y-6">
   <div>
     <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Generate Link URL</h1>
-    <p class="mt-2 text-md leading-4 text-gray-500">Tạo link đặt món riêng cho cửa hàng, có thời hạn và có thể tạm dừng bất cứ lúc nào</p>
+    <p class="mt-2 text-sm leading-4 text-gray-500">Tạo link đặt món riêng cho cửa hàng, có thời hạn và có thể tạm dừng bất cứ lúc nào</p>
   </div>
 
   <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
@@ -104,7 +104,7 @@
               <code class="min-w-0 truncate rounded bg-[#0f0d1a] px-2 py-1 text-xs text-violet-300"
                 [class.line-through]="!isOpen(link)" [class.opacity-50]="!isOpen(link)">{{ buildUrl(link) }}</code>
               @if (isOpen(link)) {
-              <button type="button" (click)="copy(link)" title="Sao chép link"
+              <button type="button" (click)="copy(link)" appTooltip="Sao chép link"
                 class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-gray-400 transition hover:bg-white/5 hover:text-violet-300">
                 <lucide-icon name="copy" [size]="15"></lucide-icon>
               </button>
@@ -156,7 +156,7 @@
               Kết thúc
             </button>
             }
-            <button type="button" (click)="toggleLogs(link)" title="Lịch sử link"
+            <button type="button" (click)="toggleLogs(link)" appTooltip="Lịch sử link"
               class="flex cursor-pointer items-center gap-1.5 rounded-md border border-[#322a4a] px-3 py-1.5 text-sm text-gray-400 transition hover:bg-white/5"
               [class.text-violet-300]="expandedId() === link.id">
               <lucide-icon name="history" [size]="15"></lucide-icon>

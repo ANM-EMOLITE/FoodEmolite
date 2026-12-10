@@ -16,6 +16,7 @@ import {
     PaymentVoucherStatus,
     PaymentVoucherType
 } from '../../../common/models/store-finance.model';
+import { exportExcel, excelFileName } from '../../../common/utils/excel-export';
 
 interface VoucherFilter {
     keyword: string;
@@ -29,6 +30,7 @@ interface VoucherFilter {
     templateUrl: './agent-payment-vouchers.html'
 })
 export class PageAgentPaymentVouchersComponent {
+    readonly isExporting = signal(false);
     private readonly storeFinanceService = inject(StoreFinanceService);
     private readonly toastService = inject(ToastService);
     private readonly router = inject(Router);
@@ -205,5 +207,42 @@ export class PageAgentPaymentVouchersComponent {
 
     formatCurrency(value: number): string {
         return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    }
+
+    exportToExcel(): void {
+        this.isExporting.set(true);
+        this.storeFinanceService.searchPaymentVouchers({
+            page: 1, pageSize: 5000, asc: false,
+            searchParams: {
+                type: (this.filter().type || null) as PaymentVoucherType | null,
+                status: (this.filter().status || null) as PaymentVoucherStatus | null,
+                keyword: this.filter().keyword || null
+            }
+        }).subscribe({
+            next: response => {
+                const items: PaymentVoucher[] = response.items ?? [];
+                if (!items.length) {
+                    this.isExporting.set(false);
+                    this.toastService.error('Không có dữ liệu để xuất');
+                    return;
+                }
+                exportExcel<PaymentVoucher>('Phiếu thu chi', excelFileName('PhieuThuChi', items.length), [
+                    { header: 'Mã phiếu', width: 18, value: x => x.code },
+                    { header: 'Thời gian', width: 18, value: x => x.createdAt, format: 'datetime' },
+                    { header: 'Loại', width: 12, value: x => PAYMENT_VOUCHER_TYPE_TEXT[x.type], align: 'center' },
+                    { header: 'Khách hàng', width: 24, value: x => x.customerName },
+                    { header: 'Số tiền', width: 14, value: x => x.type === 'RECEIPT' ? x.amount : -x.amount, format: 'money' },
+                    { header: 'Mã đơn', width: 22, value: x => x.orderCode },
+                    { header: 'Lý do', width: 30, value: x => x.reason },
+                    { header: 'Trạng thái', width: 14, value: x => PAYMENT_VOUCHER_STATUS_TEXT[x.status], align: 'center' }
+                ], items)
+                    .catch(() => this.toastService.error('Không xuất được file Excel'))
+                    .finally(() => this.isExporting.set(false));
+            },
+            error: () => {
+                this.isExporting.set(false);
+                this.toastService.error('Không tải được dữ liệu để xuất Excel');
+            }
+        });
     }
 }

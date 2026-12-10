@@ -10,6 +10,10 @@ import { FilterField } from '../../../common/models/front-end/filter/filter-fiel
 import { TableAction, TableColumn, TableRow } from '../../../common/models/front-end/table/table-column.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { BANK_TRANSACTION_STATUS_TEXT, BankTransaction, BankTransactionStatus, SePayStatus } from '../../../common/models/sepay.model';
+import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime } from 'rxjs';
+import { RealtimeService } from '../../../common/services/realtime.service';
 
 interface TransactionFilter {
     keyword: string;
@@ -25,10 +29,11 @@ const STATUS_BADGE: Record<BankTransactionStatus, string> = { UNMATCHED: 'PENDIN
 
 @Component({
     selector: 'app-page-agent-bank-transactions',
-    imports: [AppTableComponent, FilterComponent, ConfirmPopupComponent, RouterLink, LucideAngularModule],
+    imports: [TooltipDirective, AppTableComponent, FilterComponent, ConfirmPopupComponent, RouterLink, LucideAngularModule],
     templateUrl: './agent-bank-transactions.html'
 })
 export class PageAgentBankTransactionsComponent {
+    private readonly realtimeService = inject(RealtimeService);
     private readonly sePayService = inject(SePayService);
     private readonly toastService = inject(ToastService);
     private readonly router = inject(Router);
@@ -81,6 +86,10 @@ export class PageAgentBankTransactionsComponent {
     ];
 
     constructor() {
+        this.realtimeService.bankTransactionReceived$
+            .pipe(debounceTime(500), takeUntilDestroyed())
+            .subscribe(() => { this.load(true); });
+
         this.sePayService.getStatus().subscribe({
             next: response => this.status.set(response.data)
         });
@@ -124,8 +133,8 @@ export class PageAgentBankTransactionsComponent {
         return actions;
     };
 
-    load(): void {
-        this.loading.set(true);
+    load(silent = false): void {
+        if (!silent) this.loading.set(true);
         const filter = this.filter();
 
         this.sePayService.searchTransactions({

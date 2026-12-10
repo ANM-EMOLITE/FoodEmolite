@@ -67,11 +67,11 @@
           }
         </div>
         <div class="flex rounded-lg border border-[#322a4a] bg-[#1a1628] p-1">
-          <button type="button" (click)="trendChartType.set('bar')" title="Biểu đồ cột"
+          <button type="button" (click)="trendChartType.set('bar')" appTooltip="Biểu đồ cột"
             class="flex cursor-pointer items-center rounded-md px-2.5 py-1.5 transition"
             [class.bg-violet-500]="trendChartType() === 'bar'" [class.text-white]="trendChartType() === 'bar'"
             [class.text-gray-400]="trendChartType() !== 'bar'"><lucide-icon name="chart-column" [size]="16"></lucide-icon></button>
-          <button type="button" (click)="trendChartType.set('line')" title="Biểu đồ đường"
+          <button type="button" (click)="trendChartType.set('line')" appTooltip="Biểu đồ đường"
             class="flex cursor-pointer items-center rounded-md px-2.5 py-1.5 transition"
             [class.bg-violet-500]="trendChartType() === 'line'" [class.text-white]="trendChartType() === 'line'"
             [class.text-gray-400]="trendChartType() !== 'line'"><lucide-icon name="chart-spline" [size]="16"></lucide-icon></button>
@@ -140,7 +140,7 @@
             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/15 text-red-500"><lucide-icon name="triangle-alert" [size]="18"></lucide-icon></span>
             Sản phẩm đã hết hàng
           </span>
-          <span class="flex items-center gap-1 text-lg font-semibold text-white">{{ data()?.outOfStock ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
+          <span class="flex items-center gap-1 text-base font-semibold text-white">{{ data()?.outOfStock ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
         </button>
         <button type="button" (click)="goTo('inventory-stock', 'LOW_STOCK')"
           class="flex w-full flex-1 cursor-pointer items-center justify-between rounded-xl bg-amber-500/5 px-4 py-4 transition hover:bg-amber-500/10">
@@ -148,7 +148,7 @@
             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/15 text-amber-500"><lucide-icon name="package-minus" [size]="18"></lucide-icon></span>
             Sản phẩm sắp hết hàng (còn dưới 5)
           </span>
-          <span class="flex items-center gap-1 text-lg font-semibold text-white">{{ data()?.lowStock ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
+          <span class="flex items-center gap-1 text-base font-semibold text-white">{{ data()?.lowStock ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
         </button>
         <button type="button" (click)="goTo('foods')"
           class="flex w-full flex-1 cursor-pointer items-center justify-between rounded-xl bg-gray-500/5 px-4 py-4 transition hover:bg-gray-500/10">
@@ -156,7 +156,7 @@
             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/15 text-gray-300"><lucide-icon name="circle-pause" [size]="18"></lucide-icon></span>
             Sản phẩm đang tạm ngưng bán
           </span>
-          <span class="flex items-center gap-1 text-lg font-semibold text-white">{{ data()?.unavailable ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
+          <span class="flex items-center gap-1 text-base font-semibold text-white">{{ data()?.unavailable ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
         </button>
       </div>
     </div>

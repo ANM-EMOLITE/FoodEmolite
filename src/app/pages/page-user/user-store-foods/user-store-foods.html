@@ -536,6 +536,10 @@
                             </p>
                             }
 
+                            <input type="text" maxlength="255" placeholder="Ghi chú món (VD: ít đá)" [value]="item.note"
+                                (input)="updateNote(item.id, $any($event.target).value)"
+                                class="mt-2 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white placeholder:text-white/30 outline-none transition focus:border-violet-500/50" />
+
                         </div>
 
                         <button type="button" (click)="remove(item.id)"
@@ -845,6 +849,10 @@
                         {{ getOptionText(item) }}
                     </p>
                     }
+
+                    <input type="text" maxlength="255" placeholder="Ghi chú món (VD: ít đá)" [value]="item.note"
+                        (input)="updateNote(item.id, $any($event.target).value)"
+                        class="mt-2 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white placeholder:text-white/30 outline-none transition focus:border-violet-500/50" />
 
                 </div>
 

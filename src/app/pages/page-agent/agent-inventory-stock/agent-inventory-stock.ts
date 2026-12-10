@@ -10,6 +10,10 @@ import { AppTableComponent } from '../../../shared/component/table/table';
 import { FilterComponent } from '../../../shared/component/filter/filter';
 import { FilterField } from '../../../common/models/front-end/filter/filter-field.model';
 import { TableColumn, TableRow } from '../../../common/models/front-end/table/table-column.model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime, merge } from 'rxjs';
+import { RealtimeService } from '../../../common/services/realtime.service';
+import { exportExcel, excelFileName } from '../../../common/utils/excel-export';
 
 interface StockFilter {
     keyword: string;
@@ -44,6 +48,8 @@ const STATUS_OPTIONS = [
     templateUrl: './agent-inventory-stock.html'
 })
 export class PageAgentInventoryStockComponent {
+    readonly isExporting = signal(false);
+    private readonly realtimeService = inject(RealtimeService);
     private readonly inventoryService = inject(InventoryService);
     private readonly profileService = inject(ProfileService);
     private readonly categoryService = inject(StoreFoodCategoryService);
@@ -75,6 +81,10 @@ export class PageAgentInventoryStockComponent {
     ];
 
     constructor() {
+        merge(this.realtimeService.foodQuantityChanged$, this.realtimeService.stockAlert$)
+            .pipe(debounceTime(500), takeUntilDestroyed())
+            .subscribe(() => { this.load(true); this.loadSummary(); });
+
         const status = this.route.snapshot.queryParamMap.get('status');
         if (status && status in STOCK_STATUS_TEXT) {
             this.filter.set({ ...EMPTY_FILTER, stockStatus: status as InventoryStockStatus });
@@ -98,8 +108,8 @@ export class PageAgentInventoryStockComponent {
         }));
     }
 
-    load(): void {
-        this.loading.set(true);
+    load(silent = false): void {
+        if (!silent) this.loading.set(true);
         const filter = this.filter();
 
         this.inventoryService.searchStock({
@@ -179,12 +189,15 @@ export class PageAgentInventoryStockComponent {
             const refCode = profile.data?.store?.refCode;
             if (!refCode) return;
 
-            this.categoryService.getByStoreRefCode(refCode).subscribe(response => {
-                if (!response.isSuccess || !response.data) return;
-                this.filterFields = this.buildFilterFields([
-                    { label: 'Tất cả danh mục', value: '' },
-                    ...response.data.map(x => ({ label: x.categoryName, value: x.id }))
-                ]);
+            this.categoryService.getByStoreRefCode(refCode).subscribe({
+                next: response => {
+                    if (!response.isSuccess || !response.data) return;
+                    this.filterFields = this.buildFilterFields([
+                        { label: 'Tất cả danh mục', value: '' },
+                        ...response.data.map(x => ({ label: x.categoryName, value: x.id }))
+                    ]);
+                },
+                error: () => this.toastService.error('Không tải được danh mục món')
             });
         });
     }
@@ -195,5 +208,42 @@ export class PageAgentInventoryStockComponent {
             { key: 'categoryId', label: 'Danh mục', type: 'select', placeholder: 'Tất cả danh mục', options: categoryOptions },
             { key: 'stockStatus', label: 'Trạng thái', type: 'select', placeholder: 'Tất cả', options: STATUS_OPTIONS }
         ];
+    }
+
+    exportToExcel(): void {
+        this.isExporting.set(true);
+        this.inventoryService.searchStock({
+            page: 1, pageSize: 5000, sortBy: this.sortBy() || null, asc: this.asc(),
+            searchParams: {
+                keyword: this.filter().keyword || null,
+                storeFoodCategoryId: this.filter().categoryId === '' ? null : Number(this.filter().categoryId),
+                stockStatus: this.filter().stockStatus || null
+            }
+        }).subscribe({
+            next: response => {
+                const items: InventoryStockItem[] = response.items ?? [];
+                if (!items.length) {
+                    this.isExporting.set(false);
+                    this.toastService.error('Không có dữ liệu để xuất');
+                    return;
+                }
+                exportExcel<InventoryStockItem>('Tồn kho', excelFileName('TonKho', items.length), [
+                    { header: 'Mã món', width: 14, value: x => x.productCode },
+                    { header: 'Tên món', width: 28, value: x => x.foodName },
+                    { header: 'Danh mục', width: 18, value: x => x.categoryName },
+                    { header: 'Tồn kho', width: 10, value: x => x.quantity, format: 'number' },
+                    { header: 'Giá vốn', width: 14, value: x => x.costPrice, format: 'money' },
+                    { header: 'Giá bán', width: 14, value: x => x.price, format: 'money' },
+                    { header: 'Giá trị tồn', width: 16, value: x => x.stockValue, format: 'money' },
+                    { header: 'Trạng thái', width: 14, value: x => STOCK_STATUS_TEXT[x.stockStatus], align: 'center' }
+                ], items)
+                    .catch(() => this.toastService.error('Không xuất được file Excel'))
+                    .finally(() => this.isExporting.set(false));
+            },
+            error: () => {
+                this.isExporting.set(false);
+                this.toastService.error('Không tải được dữ liệu để xuất Excel');
+            }
+        });
     }
 }

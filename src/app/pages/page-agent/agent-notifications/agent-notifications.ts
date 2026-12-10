@@ -7,6 +7,7 @@ import { RealtimeService } from '../../../common/services/realtime.service';
 import { ToastService } from '../../../common/services/toast.service';
 import { StoreNotificationResponse } from '../../../common/models/store-notification.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
+import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 
 /** Trang Thông báo chỉ hiện thông báo trong N ngày gần nhất. */
 const NOTIFICATION_DAYS = 30;
@@ -19,7 +20,7 @@ interface NotificationGroup {
 
 @Component({
     selector: 'app-page-agent-notifications',
-    imports: [LucideAngularModule],
+    imports: [TooltipDirective, LucideAngularModule],
     templateUrl: './agent-notifications.html'
 })
 export class PageAgentNotificationsComponent {

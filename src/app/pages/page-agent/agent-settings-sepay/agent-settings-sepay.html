@@ -2,7 +2,7 @@
   <div class="flex flex-wrap items-start justify-between gap-4">
     <div>
       <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Tự Xác Nhận Chuyển Khoản</h1>
-      <p class="mt-2 text-md leading-4 text-gray-500">Kết nối SePay để đơn tự chuyển sang đã thanh toán khi khách chuyển đúng nội dung và đúng số tiền</p>
+      <p class="mt-2 text-sm leading-4 text-gray-500">Kết nối SePay để đơn tự chuyển sang đã thanh toán khi khách chuyển đúng nội dung và đúng số tiền</p>
     </div>
     @if (status()?.apiKey) {
     <span class="flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold"
@@ -120,7 +120,7 @@
             <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]">
               <dt class="text-gray-500">URL nhận webhook</dt>
               <dd class="flex items-center gap-2 text-white"><span class="min-w-0 break-all font-mono">{{ webhookUrl }}</span>
-                <button type="button" (click)="copy(webhookUrl, 'URL')" class="shrink-0 cursor-pointer text-violet-400 hover:text-violet-300" title="Sao chép"><lucide-icon name="copy" [size]="16"></lucide-icon></button>
+                <button type="button" (click)="copy(webhookUrl, 'URL')" class="shrink-0 cursor-pointer text-violet-400 hover:text-violet-300" appTooltip="Sao chép"><lucide-icon name="copy" [size]="16"></lucide-icon></button>
               </dd>
             </div>
             <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]"><dt class="text-gray-500">Loại giao dịch</dt><dd class="text-white">Tiền vào</dd></div>
@@ -137,7 +137,7 @@
             <div class="grid gap-1 px-4 py-3 md:grid-cols-[200px_1fr]">
               <dt class="text-gray-500">API Key</dt>
               <dd class="flex items-center gap-2 text-white"><span class="min-w-0 break-all font-mono">{{ status()!.apiKey }}</span>
-                <button type="button" (click)="copy(status()!.apiKey!, 'API Key')" class="shrink-0 cursor-pointer text-violet-400 hover:text-violet-300" title="Sao chép"><lucide-icon name="copy" [size]="16"></lucide-icon></button>
+                <button type="button" (click)="copy(status()!.apiKey!, 'API Key')" class="shrink-0 cursor-pointer text-violet-400 hover:text-violet-300" appTooltip="Sao chép"><lucide-icon name="copy" [size]="16"></lucide-icon></button>
               </dd>
             </div>
           </dl>

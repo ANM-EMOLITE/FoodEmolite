@@ -1129,6 +1129,7 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
             items: this.cart().map(item => ({
                 storeFoodId: item.food.id,
                 quantity: item.quantity,
+                note: item.note?.trim() || null,
                 options: item.selectedOptions.map(option => ({
                     optionGroupId: option.optionGroupId,
                     optionGroupName: option.optionGroupName,

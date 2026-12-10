@@ -27,6 +27,8 @@ import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { ORDER_SOURCE_OPTIONS, ORDER_SOURCE_TEXT, OrderSource, OrderStatus } from '../../../common/enums/order.enum';
 import { getFullDeliveryAddress } from '../../../common/utils/delivery-address';
 import { PopUpCancelOrderComponent } from './pop-up-cancel-order/pop-up-cancel-order';
+import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
+import { exportExcel, excelFileName } from '../../../common/utils/excel-export';
 
 const toDateValue = (date: Date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -43,7 +45,7 @@ interface OrderFilter {
 
 @Component({
     selector: 'app-page-agent-orders',
-    imports: [
+    imports: [TooltipDirective, 
         AppTableComponent,
         FilterComponent,
         PopUpCancelOrderComponent
@@ -51,6 +53,7 @@ interface OrderFilter {
     templateUrl: './agent-orders.html'
 })
 export class PageAgentOrdersComponent {
+    readonly isExporting = signal(false);
     private readonly orderService = inject(OrderService);
     private readonly profileService = inject(ProfileService);
     private readonly toastService = inject(ToastService);
@@ -70,6 +73,7 @@ export class PageAgentOrdersComponent {
     private invoiceObjectUrl: string | null = null;
 
     page = signal(1);
+    newOrderCount = signal(0);
     pageSize = signal(20);
     totalPages = signal(1);
     totalRecords = signal(0);
@@ -243,6 +247,8 @@ export class PageAgentOrdersComponent {
 
                 if (this.page() === 1) {
                     this.loadOrders();
+                } else {
+                    this.newOrderCount.update(count => count + 1);
                 }
             });
 
@@ -304,6 +310,7 @@ export class PageAgentOrdersComponent {
     }
 
     loadOrders(): void {
+        if (this.page() === 1) this.newOrderCount.set(0);
         const refCode = this.storeRefCode();
 
         if (!refCode) {
@@ -612,6 +619,10 @@ export class PageAgentOrdersComponent {
         this.loadOrders();
     }
 
+    showNewOrders(): void {
+        this.onPageChange(1);
+    }
+
     onPageChange(page: number): void {
         this.page.set(page);
         this.selectedOrderIds.set([]);
@@ -655,5 +666,50 @@ export class PageAgentOrdersComponent {
 
     private formatDate(value: string): string {
         return new Date(value).toLocaleString('vi-VN');
+    }
+
+    exportToExcel(): void {
+        this.isExporting.set(true);
+        this.orderService.getByStoreRefCode({
+            page: 1, pageSize: 5000, sortBy: this.sortBy() || null, asc: this.asc(),
+            searchParams: {
+                storeRefCode: this.storeRefCode(),
+                keyword: this.filter().keyword || null,
+                status: this.filter().status || null,
+                excludeCancelled: !this.filter().status,
+                orderSource: (this.filter().orderSource as OrderSource) || null,
+                promotionType: this.filter().promotionType || null,
+                promotionKeyword: this.filter().promotionKeyword || null,
+                fromDate: this.filter().fromDate || null,
+                toDate: this.filter().toDate || null
+            }
+        }).subscribe({
+            next: response => {
+                const items: OrderResponse[] = response.items ?? [];
+                if (!items.length) {
+                    this.isExporting.set(false);
+                    this.toastService.error('Không có dữ liệu để xuất');
+                    return;
+                }
+                exportExcel<OrderResponse>('Danh sách đơn hàng', excelFileName('DonHang', items.length), [
+                    { header: 'Mã đơn', width: 24, value: x => x.orderCode },
+                    { header: 'Thời gian', width: 18, value: x => x.createdAt, format: 'datetime' },
+                    { header: 'Khách hàng', width: 22, value: x => x.customerName },
+                    { header: 'Nguồn', width: 14, value: x => ORDER_SOURCE_TEXT[x.orderSource] ?? x.orderSource },
+                    { header: 'Món', width: 40, value: x => x.items.map(i => `${i.quantity}x ${i.foodName}`).join(', ') },
+                    { header: 'Tổng tiền', width: 14, value: x => x.totalAmount, format: 'money' },
+                    { header: 'Khuyến mãi', width: 22, value: x => this.getPromotionNames(x) },
+                    { header: 'Ghi chú', width: 26, value: x => x.note },
+                    { header: 'Địa chỉ giao', width: 30, value: x => getFullDeliveryAddress(x) },
+                    { header: 'Trạng thái', width: 16, value: x => ORDER_DISPLAY_STATUS_TEXT[getOrderDisplayStatus(x)], align: 'center' }
+                ], items)
+                    .catch(() => this.toastService.error('Không xuất được file Excel'))
+                    .finally(() => this.isExporting.set(false));
+            },
+            error: () => {
+                this.isExporting.set(false);
+                this.toastService.error('Không tải được dữ liệu để xuất Excel');
+            }
+        });
     }
 }

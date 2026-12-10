@@ -4,7 +4,7 @@
       <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
         Danh Sách Món Ăn
       </h1>
-      <p class="mt-2 text-md leading-4 text-gray-500">
+      <p class="mt-2 text-sm leading-4 text-gray-500">
         Quản lý món ăn thuộc cửa hàng của đại lý
       </p>
     </div>
@@ -36,7 +36,7 @@
 
       <div class="relative">
         <button type="button" (click)="toggleExportMenu($event)" [disabled]="!storeRefCode() || isExporting()"
-          title="Thao tác"
+          appTooltip="Thao tác"
           class="flex h-10.5 w-10.5 items-center justify-center rounded-md border border-violet-600 text-violet-400 transition hover:bg-violet-600/10 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

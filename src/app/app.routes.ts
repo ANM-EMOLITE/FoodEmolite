@@ -290,6 +290,7 @@ export const routes: Routes = [
           {
             path: URL_ENDPOINT.AGENT_SETTINGS_SEPAY,
             loadComponent: () => import('./pages/page-agent/agent-settings-sepay/agent-settings-sepay').then(m => m.PageAgentSettingsSePayComponent),
+            canDeactivate: [unsavedChangesGuard],
             data: { title: 'Tự xác nhận chuyển khoản' }
           },
           {

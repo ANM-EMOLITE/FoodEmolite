@@ -1,6 +1,6 @@
 <div class="space-y-4">
   <div class="flex items-center gap-3">
-    <button type="button" (click)="goBack()" title="Quay lại danh sách khuyến mãi"
+    <button type="button" (click)="goBack()" appTooltip="Quay lại danh sách khuyến mãi"
       class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#322a4a] text-gray-400 transition hover:bg-violet-500/15 hover:text-violet-300">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -25,10 +25,8 @@
   } @else {
   <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_320px] xl:items-start">
 
-    <!-- ===== Cột trái: form ===== -->
     <div class="space-y-4">
 
-      <!-- 1. Loại chương trình -->
       <section class="rounded-xl border border-[#322a4a] bg-[#171322] p-5">
         <h3 class="text-sm font-semibold text-violet-200">1. Loại chương trình</h3>
 
@@ -50,7 +48,6 @@
         </div>
       </section>
 
-      <!-- 2. Thông tin chung -->
       <section class="rounded-xl border border-[#322a4a] bg-[#171322] p-5">
         <h3 class="text-sm font-semibold text-violet-200">2. Thông tin chung</h3>
 
@@ -78,7 +75,6 @@
         </div>
       </section>
 
-      <!-- 3. Thời gian áp dụng -->
       <section class="rounded-xl border border-[#322a4a] bg-[#171322] p-5">
         <h3 class="text-sm font-semibold text-violet-200">3. Thời gian áp dụng</h3>
 
@@ -170,7 +166,6 @@
         </div>
       </section>
 
-      <!-- 4. Điều kiện -->
       <section class="rounded-xl border border-[#322a4a] bg-[#171322] p-5">
         <h3 class="text-sm font-semibold text-violet-200">
           4. Điều kiện áp dụng
@@ -197,9 +192,8 @@
         @if (form().conditionType === 'MIN_ORDER_AMOUNT') {
         <div class="mt-3 sm:w-1/2">
           <label class="mb-1 block text-xs text-gray-400">Giá trị đơn hàng tối thiểu (đ)</label>
-          <input type="number" min="0" step="1000" [ngModel]="form().conditionMinAmount"
-            (ngModelChange)="patchForm({ conditionMinAmount: $event })" placeholder="Vd: 100000"
-            class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
+          <app-money-input [ngModel]="form().conditionMinAmount"
+            (ngModelChange)="patchForm({ conditionMinAmount: $event })" placeholder="Vd: 100.000" />
         </div>
         }
 
@@ -221,7 +215,6 @@
         </div>
       </section>
 
-      <!-- 5. Món áp dụng & mức khuyến mãi -->
       <section class="rounded-xl border border-[#322a4a] bg-[#171322] p-5">
         <h3 class="text-sm font-semibold text-violet-200">
           5. {{ form().promotionType === 'BUY_X_GET_Y' ? 'Món quà tặng (Y)' : 'Món áp dụng & mức khuyến mãi' }}
@@ -240,7 +233,6 @@
         </label>
         }
 
-        <!-- Mức khuyến mãi dùng chung -->
         @if (!usesFoodList() || syncValues()) {
         <div class="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/5 p-3">
           <p class="mb-2 text-xs font-medium text-violet-300">
@@ -251,7 +243,6 @@
         }
 
         @if (usesFoodList()) {
-        <!-- Thanh công cụ danh sách món -->
         <div class="mt-4 flex flex-wrap items-center gap-2">
           <div class="relative min-w-[200px] flex-1">
             <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"
@@ -269,7 +260,7 @@
           </label>
 
           <label class="flex cursor-pointer items-center gap-1.5 text-xs text-gray-400"
-            title="Tắt để nhập mức khác nhau cho từng món">
+            appTooltip="Tắt để nhập mức khác nhau cho từng món">
             <app-checkbox [checked]="syncValues()" (changed)="setSyncValues($event)" />
             Cùng một mức cho tất cả món
           </label>
@@ -329,7 +320,6 @@
       </section>
     </div>
 
-    <!-- ===== Cột phải: tóm tắt & lưu ===== -->
     <aside class="space-y-3 xl:sticky xl:top-4">
       <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-5">
         <h3 class="text-sm font-semibold text-violet-200">Tóm tắt</h3>
@@ -397,16 +387,15 @@
   }
 </div>
 
-<!-- Ô nhập mức khuyến mãi — dùng cho mức chung (shared) và cho từng món -->
 <ng-template #valueInputs let-value let-shared="shared" let-id="id">
   @switch (form().promotionType) {
   @case ('FIXED_PRICE') {
   <div class="flex items-center gap-2">
-    <input type="number" min="0" step="1000" [ngModel]="value.fixedPrice"
+    <app-money-input [ngModel]="value.fixedPrice"
       (ngModelChange)="shared ? patchShared({ fixedPrice: $event }) : patchItem(id, { fixedPrice: $event })"
-      placeholder="Giá đồng giá (đ)"
-      [ngClass]="!shared && isFixedPriceTooHigh(id, value.fixedPrice) ? 'border-red-500' : 'border-[#322a4a]'"
-      class="h-[38px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60 focus:border-violet-500 sm:w-44" />
+      placeholder="Giá đồng giá"
+      class="w-full rounded-lg sm:w-44" [class.ring-1]="!shared && isFixedPriceTooHigh(id, value.fixedPrice)"
+      [class.ring-red-500]="!shared && isFixedPriceTooHigh(id, value.fixedPrice)" />
   </div>
   @if (!shared && isFixedPriceTooHigh(id, value.fixedPrice)) {
   <p class="mt-1 text-xs text-red-500">Phải nhỏ hơn giá gốc</p>
@@ -427,16 +416,19 @@
         [class.text-gray-400]="value.discountType !== 'AMOUNT'">đ</button>
     </div>
 
-    <input type="number" min="0" [ngModel]="value.discountValue"
-      (ngModelChange)="shared ? patchShared({ discountValue: $event }) : patchItem(id, { discountValue: $event })"
-      [placeholder]="value.discountType === 'PERCENT' ? '% giảm' : 'Số tiền giảm'"
-      class="h-[38px] w-28 rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
-
     @if (value.discountType === 'PERCENT') {
-    <input type="number" min="0" step="1000" [ngModel]="value.maxDiscountAmount"
+    <input type="number" min="0" max="100" [ngModel]="value.discountValue"
+      (ngModelChange)="shared ? patchShared({ discountValue: $event }) : patchItem(id, { discountValue: $event })"
+      placeholder="% giảm"
+      class="h-[42px] w-28 rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
+
+    <app-money-input class="w-40" [ngModel]="value.maxDiscountAmount"
       (ngModelChange)="shared ? patchShared({ maxDiscountAmount: $event }) : patchItem(id, { maxDiscountAmount: $event })"
-      placeholder="Giảm tối đa (đ)"
-      class="h-[38px] w-36 rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
+      placeholder="Giảm tối đa" />
+    } @else {
+    <app-money-input class="w-40" [ngModel]="value.discountValue"
+      (ngModelChange)="shared ? patchShared({ discountValue: $event }) : patchItem(id, { discountValue: $event })"
+      placeholder="Số tiền giảm" />
     }
   </div>
   }

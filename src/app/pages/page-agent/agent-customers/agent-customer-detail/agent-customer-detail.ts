@@ -14,12 +14,13 @@ import { getOrderDisplayStatus, ORDER_DISPLAY_STATUS_TEXT, OrderDisplayStatus } 
 import { AppTableComponent } from '../../../../shared/component/table/table';
 import { LucideAngularModule } from 'lucide-angular';
 import { PopUpChargeWalletComponent } from './pop-up-charge-wallet/pop-up-charge-wallet';
+import { TooltipDirective } from '../../../../shared/directive/tooltip.directive';
 
 type CustomerDetailTab = 'info' | 'orders';
 
 @Component({
     selector: 'app-page-agent-customer-detail',
-    imports: [DatePipe, AppTableComponent, LucideAngularModule, PopUpChargeWalletComponent],
+    imports: [TooltipDirective, DatePipe, AppTableComponent, LucideAngularModule, PopUpChargeWalletComponent],
     templateUrl: './agent-customer-detail.html'
 })
 export class PageAgentCustomerDetailComponent {

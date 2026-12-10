@@ -18,7 +18,7 @@
     @if (isOpen()) {
     <div class="absolute z-50 mt-1 w-full overflow-hidden rounded-xl border border-white/10 bg-[#130f21] shadow-2xl">
         <div class="border-b border-white/10 p-2">
-            <input #searchInput type="text" [value]="query()" (input)="query.set($any($event.target).value)"
+            <input #searchInput type="text" [value]="query()" (input)="onQueryInput($any($event.target).value)"
                 (keydown)="onSearchKeydown($event)" [placeholder]="searchPlaceholder()"
                 class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30 focus:border-violet-500/40" />
         </div>

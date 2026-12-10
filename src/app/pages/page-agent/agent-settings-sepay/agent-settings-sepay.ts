@@ -10,13 +10,15 @@ import { SEPAY_BANK_NAMES } from '../../../common/constants/sepay-banks';
 import { ToastService } from '../../../common/services/toast.service';
 import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/confirm-popup';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
+import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
+import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
 
 @Component({
     selector: 'app-page-agent-settings-sepay',
-    imports: [FormsModule, DatePipe, DecimalPipe, RouterLink, LucideAngularModule, ConfirmPopupComponent],
+    imports: [TooltipDirective, FormsModule, DatePipe, DecimalPipe, RouterLink, LucideAngularModule, ConfirmPopupComponent],
     templateUrl: './agent-settings-sepay.html'
 })
-export class PageAgentSettingsSePayComponent {
+export class PageAgentSettingsSePayComponent implements HasUnsavedChanges {
     private readonly sePayService = inject(SePayService);
     private readonly toastService = inject(ToastService);
 
@@ -36,7 +38,12 @@ export class PageAgentSettingsSePayComponent {
 
     readonly isConnected = computed(() => !!this.status()?.lastReceivedAt);
 
+    hasUnsavedChanges(): boolean {
+        return !this.isSubmitting() && !!this.apiToken().trim();
+    }
+
     constructor() {
+        trackUnsavedChanges(() => this.hasUnsavedChanges());
         this.load();
     }
 

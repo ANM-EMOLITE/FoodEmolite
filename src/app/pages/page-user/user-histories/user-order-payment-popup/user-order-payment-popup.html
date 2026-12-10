@@ -87,6 +87,9 @@
               }
             </p>
             }
+            @if (item.note) {
+            <p class="mt-1 text-xs text-amber-300">Ghi chú: {{ item.note }}</p>
+            }
             <p class="mt-1 text-xs text-white/40">Đơn giá {{ formatCurrency(getBaseUnitPrice(item)) }}</p>
           </div>
           <p class="shrink-0 text-sm font-semibold text-white">{{ formatCurrency(item.totalPrice) }}</p>

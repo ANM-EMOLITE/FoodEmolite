@@ -105,6 +105,7 @@ export interface OrderItemResponse {
   originalUnitPrice: number;
   promotionId: number | null;
   promotionName: string | null;
+  note?: string | null;
   isPayLater?: boolean;
   options: OrderItemOptionResponse[];
 }

@@ -42,7 +42,7 @@
 
     @for (notification of group.items; track notification.id) {
     <button type="button" (click)="markRead(notification)" (dblclick)="openOrder(notification)"
-      [title]="isStock(notification) ? 'Nhấp đúp để mở tồn kho' : 'Nhấp đúp để mở đơn hàng'"
+      [appTooltip]="isStock(notification) ? 'Nhấp đúp để mở tồn kho' : 'Nhấp đúp để mở đơn hàng'"
       class="flex w-full cursor-pointer select-none items-center gap-4 border-b border-[#2b243d] px-5 py-4 text-left transition hover:bg-violet-500/10"
       [class.bg-violet-500/5]="!notification.isRead">
 
@@ -77,7 +77,7 @@
         <span class="text-xs text-gray-400">{{ getTimeText(notification.createdAt) }}</span>
 
         @if (!notification.isRead) {
-        <span class="h-2.5 w-2.5 rounded-full bg-violet-600" title="Chưa đọc"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-violet-600" appTooltip="Chưa đọc"></span>
         } @else {
         <span class="h-2.5 w-2.5"></span>
         }

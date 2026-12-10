@@ -1,5 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { MoneyInputComponent } from '../../../shared/component/money-input/money-input';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { InventoryService } from '../../../common/services/inventory.service';
@@ -22,7 +25,7 @@ interface ReceiptLine {
 
 @Component({
     selector: 'app-page-agent-inventory-receipt-create',
-    imports: [FormsModule, LucideAngularModule, SearchSelectComponent, ConfirmPopupComponent],
+    imports: [FormsModule, LucideAngularModule, SearchSelectComponent, ConfirmPopupComponent, MoneyInputComponent],
     templateUrl: './agent-inventory-receipt-create.html'
 })
 export class PageAgentInventoryReceiptCreateComponent implements HasUnsavedChanges {
@@ -35,6 +38,8 @@ export class PageAgentInventoryReceiptCreateComponent implements HasUnsavedChang
 
     readonly foods = signal<StoreFoodResponse[]>([]);
     readonly suppliers = signal<SupplierResponse[]>([]);
+    readonly selectedSupplier = signal<SupplierResponse | null>(null);
+    readonly supplierKeyword$ = new Subject<string>();
     readonly loadingFoods = signal(true);
     readonly isSubmitting = signal(false);
 
@@ -53,7 +58,10 @@ export class PageAgentInventoryReceiptCreateComponent implements HasUnsavedChang
 
     readonly supplierOptions = computed<SearchSelectOption[]>(() => [
         { value: '', label: 'Không chọn nhà cung cấp' },
-        ...this.suppliers().map(x => ({ value: String(x.id), label: `${x.supplierName} (${x.supplierCode})` }))
+        ...[
+            ...(this.selectedSupplier() && !this.suppliers().some(x => x.id === this.selectedSupplier()!.id) ? [this.selectedSupplier()!] : []),
+            ...this.suppliers()
+        ].map(x => ({ value: String(x.id), label: `${x.supplierName} (${x.supplierCode})` }))
     ]);
 
     readonly totalQuantity = computed(() => this.lines().reduce((sum, x) => sum + (Number(x.quantity) || 0), 0));
@@ -72,6 +80,11 @@ export class PageAgentInventoryReceiptCreateComponent implements HasUnsavedChang
 
     private saved = false;
 
+    selectSupplier(value: string): void {
+        this.supplierId.set(value || null);
+        this.selectedSupplier.set(this.suppliers().find(x => String(x.id) === value) ?? null);
+    }
+
     hasUnsavedChanges(): boolean {
         return !this.saved && (this.lines().length > 0 || !!this.supplierId() || !!this.note.trim());
     }
@@ -79,9 +92,19 @@ export class PageAgentInventoryReceiptCreateComponent implements HasUnsavedChang
     constructor() {
         trackUnsavedChanges(() => this.hasUnsavedChanges());
 
-        this.supplierService.search({ page: 1, pageSize: 1000, sortBy: 'supplierName', asc: true, searchParams: { isActive: true } }).subscribe({
-            next: response => this.suppliers.set(response.items ?? [])
-        });
+        this.supplierKeyword$.pipe(
+            debounceTime(300),
+            startWith(''),
+            distinctUntilChanged(),
+            switchMap(keyword => this.supplierService.search({ page: 1, pageSize: 20, sortBy: 'supplierName', asc: true, searchParams: { isActive: true, keyword: keyword || null } }).pipe(
+                map(response => response.items ?? []),
+                catchError(() => {
+                    this.toastService.error('Không tải được danh sách nhà cung cấp');
+                    return of([]);
+                })
+            )),
+            takeUntilDestroyed()
+        ).subscribe(items => this.suppliers.set(items));
 
         this.profileService.getMyProfile().subscribe(profile => {
             const refCode = profile.data?.store?.refCode;

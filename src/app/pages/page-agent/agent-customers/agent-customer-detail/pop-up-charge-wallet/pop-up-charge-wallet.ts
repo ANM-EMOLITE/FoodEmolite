@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, input, output, signal } from '@ang
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
-import { Subject, debounceTime, switchMap } from 'rxjs';
+import { EMPTY, Subject, catchError, debounceTime, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CustomerService } from '../../../../../common/services/customer.service';
 import { ToastService } from '../../../../../common/services/toast.service';
@@ -37,7 +37,12 @@ export class PopUpChargeWalletComponent implements OnInit {
     constructor() {
         this.search$.pipe(
             debounceTime(300),
-            switchMap(keyword => this.customerService.getWalletChargeInfo(this.refCode(), this.isGuest(), keyword)),
+            switchMap(keyword => this.customerService.getWalletChargeInfo(this.refCode(), this.isGuest(), keyword).pipe(
+                catchError(() => {
+                    this.toastService.error('Không tìm được đơn của khách');
+                    return EMPTY;
+                })
+            )),
             takeUntilDestroyed()
         ).subscribe(response => {
             if (response.isSuccess && response.data) {

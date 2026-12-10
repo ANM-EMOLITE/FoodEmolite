@@ -4,6 +4,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastService } from '../../../../common/services/toast.service';
 import { LucideAngularModule } from 'lucide-angular';
+import { FormsModule } from '@angular/forms';
+import { MoneyInputComponent } from '../../../../shared/component/money-input/money-input';
 import { OrderReviewService } from '../../../../common/services/order-review.service';
 import { OrderReview, REVIEW_RATING_LABELS } from '../../../../common/models/order-review.model';
 import { PopUpCancelOrderComponent } from '../pop-up-cancel-order/pop-up-cancel-order';
@@ -14,10 +16,11 @@ import { getOrderDisplayStatus, ORDER_DISPLAY_STATUS_TEXT } from '../../../../co
 import { URL_ENDPOINT } from '../../../../common/constants/url-endpoint';
 import { ORDER_SOURCE_TEXT, OrderStatus, OrderType } from '../../../../common/enums/order.enum';
 import { getFullDeliveryAddress, getGoogleMapsUrl, getMapQuery } from '../../../../common/utils/delivery-address';
+import { TooltipDirective } from '../../../../shared/directive/tooltip.directive';
 
 @Component({
     selector: 'app-page-agent-order-detail',
-    imports: [PopUpCancelOrderComponent, LucideAngularModule],
+    imports: [TooltipDirective, PopUpCancelOrderComponent, LucideAngularModule, FormsModule, MoneyInputComponent],
     templateUrl: './agent-order-detail.html'
 })
 export class PageAgentOrderDetailComponent {
@@ -187,12 +190,12 @@ export class PageAgentOrderDetailComponent {
         this.realtimeService.storeOrderStatusChanged$
             .pipe(takeUntilDestroyed())
             .subscribe(notification => {
-                if (notification.orderId === this.order()?.id) this.loadOrder(notification.orderId);
+                if (notification.orderId === this.order()?.id) this.loadOrder(notification.orderId, true);
             });
     }
 
-    private loadOrder(id: number): void {
-        this.loading.set(true);
+    private loadOrder(id: number, silent = false): void {
+        if (!silent) this.loading.set(true);
 
         this.orderService.getStoreDetail(id).subscribe({
             next: response => {

@@ -15,10 +15,11 @@ import { HasUnsavedChanges, trackUnsavedChanges } from '../../../../common/guard
 import { ImageCropperComponent } from '../../../../shared/component/image-cropper/image-cropper';
 import { MoneyInputComponent } from '../../../../shared/component/money-input/money-input';
 import { CheckboxComponent } from '../../../../shared/component/checkbox/checkbox';
+import { TooltipDirective } from '../../../../shared/directive/tooltip.directive';
 
 @Component({
   selector: 'app-page-agent-food-create',
-  imports: [CheckboxComponent, FormsModule, DropdownComponent, LucideAngularModule, ImageCropperComponent, MoneyInputComponent],
+  imports: [TooltipDirective, CheckboxComponent, FormsModule, DropdownComponent, LucideAngularModule, ImageCropperComponent, MoneyInputComponent],
   templateUrl: './agent-food-create.html'
 })
 export class PageAgentFoodCreateComponent implements HasUnsavedChanges {
@@ -47,8 +48,9 @@ export class PageAgentFoodCreateComponent implements HasUnsavedChanges {
       }
 
       this.storeRefCode.set(refCode);
-      this.categoryService.getByStoreRefCode(refCode).subscribe(response => {
-        this.categoryOptions.set((response.data ?? []).map(x => ({ label: x.categoryName, value: x.id })));
+      this.categoryService.getByStoreRefCode(refCode).subscribe({
+        next: response => this.categoryOptions.set((response.data ?? []).map(x => ({ label: x.categoryName, value: x.id }))),
+        error: () => this.toastService.error('Không tải được danh mục món')
       });
     });
   }

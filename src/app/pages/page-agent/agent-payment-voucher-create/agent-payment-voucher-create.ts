@@ -1,5 +1,7 @@
 import { Location, formatDate } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable, Subject, catchError, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
@@ -9,13 +11,14 @@ import { ToastService } from '../../../common/services/toast.service';
 import { CustomerListItem, CustomerRecentOrder } from '../../../common/models/customer.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { SearchSelectComponent, SearchSelectOption } from '../../../shared/component/search-select/search-select';
+import { MoneyInputComponent } from '../../../shared/component/money-input/money-input';
 import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
 
 const MAX_AMOUNT = 50_000_000;
 
 @Component({
     selector: 'app-page-agent-payment-voucher-create',
-    imports: [FormsModule, LucideAngularModule, SearchSelectComponent],
+    imports: [FormsModule, LucideAngularModule, SearchSelectComponent, MoneyInputComponent],
     templateUrl: './agent-payment-voucher-create.html'
 })
 export class PageAgentPaymentVoucherCreateComponent implements HasUnsavedChanges {
@@ -37,9 +40,16 @@ export class PageAgentPaymentVoucherCreateComponent implements HasUnsavedChanges
     readonly amount = signal(0);
     readonly reason = signal('Tiền thừa của khách');
 
-    readonly customer = computed(() => this.customers().find(x => this.keyOf(x.refCode, x.isGuest) === this.customerKey()) ?? null);
+    readonly customer = signal<CustomerListItem | null>(null);
+    readonly customerKeyword$ = new Subject<string>();
 
-    readonly customerOptions = computed<SearchSelectOption[]>(() => this.customers().map(x => ({
+    readonly customerOptions = computed<SearchSelectOption[]>(() => {
+        const selected = this.customer();
+        const list = selected && !this.customers().some(x => x.refCode === selected.refCode && x.isGuest === selected.isGuest)
+            ? [selected, ...this.customers()]
+            : this.customers();
+
+        return list.map(x => ({
         value: this.keyOf(x.refCode, x.isGuest),
         label: x.customerName,
         hint: x.phoneNumber,
@@ -48,7 +58,8 @@ export class PageAgentPaymentVoucherCreateComponent implements HasUnsavedChanges
             `${x.totalOrders} đơn`,
             ...(x.lastOrderAt ? [`Mua gần nhất ${formatDate(x.lastOrderAt, 'dd/MM/yyyy HH:mm', 'en-US')}`] : [])
         ]
-    })));
+        }));
+    });
 
     readonly orderOptions = computed<SearchSelectOption[]>(() => [
         { value: '', label: 'Không chọn đơn' },
@@ -82,23 +93,48 @@ export class PageAgentPaymentVoucherCreateComponent implements HasUnsavedChanges
     constructor() {
         trackUnsavedChanges(() => this.hasUnsavedChanges());
 
-        this.customerService.searchAgentCustomers({ page: 1, pageSize: 1000, sortBy: 'lastOrderAt', asc: false, searchParams: {} }).subscribe({
-            next: response => {
-                this.loadingCustomers.set(false);
-                this.customers.set(response.items ?? []);
+        this.customerKeyword$
+            .pipe(debounceTime(300), distinctUntilChanged(), switchMap(keyword => this.searchCustomers(keyword)), takeUntilDestroyed())
+            .subscribe(items => this.customers.set(items));
 
-                const params = this.route.snapshot.queryParamMap;
-                const refCode = params.get('customer');
+        this.searchCustomers('').subscribe(items => {
+            this.loadingCustomers.set(false);
+            this.customers.set(items);
 
-                if (refCode) {
-                    this.selectCustomer(this.keyOf(refCode, params.get('guest') === 'true'));
-                }
-            },
-            error: () => {
+            const params = this.route.snapshot.queryParamMap;
+            const refCode = params.get('customer');
+            if (!refCode) return;
+
+            const isGuest = params.get('guest') === 'true';
+            const found = items.find(x => x.refCode === refCode && x.isGuest === isGuest);
+            if (found) {
+                this.selectCustomer(this.keyOf(refCode, isGuest));
+                return;
+            }
+
+            this.customerService.getAgentCustomerDetail(refCode, isGuest).subscribe(response => {
+                const d = response.data;
+                if (!d) return;
+                this.customer.set({
+                    refCode: d.refCode, customerName: d.customerName, phoneNumber: d.phoneNumber, email: d.email, avatarUrl: d.avatarUrl,
+                    isGuest: d.isGuest, totalOrders: d.totalOrders, totalSpent: d.totalSpent, lastOrderAt: d.lastOrderAt,
+                    walletBalance: 0, loyaltyPoints: d.loyaltyPoints, storeRefCode: '', storeName: ''
+                });
+                this.customerKey.set(this.keyOf(refCode, isGuest));
+                this.orders.set(d.recentOrders ?? []);
+            });
+        });
+    }
+
+    private searchCustomers(keyword: string): Observable<CustomerListItem[]> {
+        return this.customerService.searchAgentCustomers({ page: 1, pageSize: 20, sortBy: 'lastOrderAt', asc: false, searchParams: { keyword: keyword || null } }).pipe(
+            map(response => response.items ?? []),
+            catchError(() => {
                 this.loadingCustomers.set(false);
                 this.toastService.error('Không tải được danh sách khách hàng');
-            }
-        });
+                return of([]);
+            })
+        );
     }
 
     selectCustomer(key: string): void {
@@ -106,7 +142,8 @@ export class PageAgentPaymentVoucherCreateComponent implements HasUnsavedChanges
         this.orderId.set(null);
         this.orders.set([]);
 
-        const customer = this.customer();
+        const customer = this.customers().find(x => this.keyOf(x.refCode, x.isGuest) === key) ?? null;
+        this.customer.set(customer);
 
         if (!customer) {
             return;
@@ -126,13 +163,7 @@ export class PageAgentPaymentVoucherCreateComponent implements HasUnsavedChanges
         });
     }
 
-    onAmountInput(event: Event): void {
-        const input = event.target as HTMLInputElement;
-        const value = Number(input.value.replace(/\D/g, '').slice(0, 9));
 
-        this.amount.set(value);
-        input.value = value ? value.toLocaleString('vi-VN') : '';
-    }
 
     submit(): void {
         const customer = this.customer();

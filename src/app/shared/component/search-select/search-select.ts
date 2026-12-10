@@ -28,6 +28,7 @@ export class SearchSelectComponent {
     readonly loading = input(false);
 
     readonly selected = output<SearchSelectOption>();
+    readonly searchChange = output<string>();
 
     private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
@@ -79,8 +80,14 @@ export class SearchSelectComponent {
         }
     }
 
+    onQueryInput(value: string): void {
+        this.query.set(value);
+        this.searchChange.emit(value.trim());
+    }
+
     private close(): void {
         this.isOpen.set(false);
+        if (this.query()) this.searchChange.emit('');
         this.query.set('');
     }
 }

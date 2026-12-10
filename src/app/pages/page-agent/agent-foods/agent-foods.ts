@@ -23,6 +23,7 @@ import { Router } from '@angular/router';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { StoreFoodCategoryService } from '../../../common/services/store-food-category.service';
 import { exportStoreFoodsExcel } from '../../../common/utils/store-food-export';
+import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 
 interface StoreFoodFilter {
     foodName: string;
@@ -32,7 +33,7 @@ interface StoreFoodFilter {
 
 @Component({
     selector: 'app-page-agent-foods',
-    imports: [
+    imports: [TooltipDirective, 
         AppTableComponent,
         FilterComponent
     ],

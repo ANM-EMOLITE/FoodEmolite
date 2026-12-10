@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { NgClass, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -8,6 +8,7 @@ import { PromotionService } from '../../../../common/services/promotion.service'
 import { ProfileService } from '../../../../common/services/profile.service';
 import { StoreFoodService } from '../../../../common/services/store-food.service';
 import { DatePickerComponent } from '../../../../shared/component/date-picker/date-picker';
+import { MoneyInputComponent } from '../../../../shared/component/money-input/money-input';
 import { CheckboxComponent } from '../../../../shared/component/checkbox/checkbox';
 import { URL_ENDPOINT } from '../../../../common/constants/url-endpoint';
 import { HasUnsavedChanges, trackUnsavedChanges } from '../../../../common/guard/unsaved-changes.guard';
@@ -21,6 +22,7 @@ import {
     PromotionResponse,
     PromotionType
 } from '../../../../common/models/promotion.model';
+import { TooltipDirective } from '../../../../shared/directive/tooltip.directive';
 
 interface FoodItem {
     id: number;
@@ -88,7 +90,7 @@ const defaultItemValue =(): ItemValue => ({
 
 @Component({
     selector: 'app-page-agent-promotion-form',
-    imports: [NgTemplateOutlet, NgClass, FormsModule, DatePickerComponent, CheckboxComponent],
+    imports: [TooltipDirective, NgTemplateOutlet, FormsModule, DatePickerComponent, CheckboxComponent, MoneyInputComponent],
     templateUrl: './agent-promotion-form.html'
 })
 export class PageAgentPromotionFormComponent implements HasUnsavedChanges {

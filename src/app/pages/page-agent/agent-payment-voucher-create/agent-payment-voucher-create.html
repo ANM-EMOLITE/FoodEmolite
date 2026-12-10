@@ -6,7 +6,7 @@
     </button>
     <div>
       <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Tạo phiếu chi</h1>
-      <p class="mt-1 text-md text-gray-500">Trả tiền thừa cho khách vào ví, không làm thay đổi doanh thu</p>
+      <p class="mt-1 text-sm text-gray-500">Trả tiền thừa cho khách vào ví, không làm thay đổi doanh thu</p>
     </div>
   </div>
 
@@ -17,7 +17,7 @@
         <div class="rounded-lg" [class.ring-1]="errors().customer" [class.ring-red-500]="errors().customer">
           <app-search-select [options]="customerOptions()" [value]="customerKey()" [loading]="loadingCustomers()"
             placeholder="Chọn khách đã mua tại cửa hàng" searchPlaceholder="Tìm theo tên, số điện thoại"
-            (selected)="selectCustomer($event.value)">
+            (selected)="selectCustomer($event.value)" (searchChange)="customerKeyword$.next($event)">
           </app-search-select>
         </div>
         @if (errors().customer) {
@@ -34,8 +34,8 @@
 
       <div>
         <label class="mb-1 block text-sm font-medium text-gray-300">Số tiền chi <span class="text-red-500">*</span></label>
-        <input type="text" inputmode="numeric" placeholder="Ví dụ: 10.000" (input)="onAmountInput($event)" [class.border-red-500!]="errors().amount"
-          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+        <app-money-input placeholder="Ví dụ: 10.000" [ngModel]="amount() || null" (ngModelChange)="amount.set($event ?? 0)"
+          class="rounded-lg" [class.ring-1]="errors().amount" [class.ring-red-500]="errors().amount" />
         @if (errors().amount) {
         <p class="mt-1 text-xs text-red-500">{{ errors().amount }}</p>
         }

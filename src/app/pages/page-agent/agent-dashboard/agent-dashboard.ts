@@ -24,6 +24,9 @@ import { AgentDashboardResponse } from '../../../common/models/revenue.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 import { DateRangePickerComponent, DateRangeValue } from '../../../shared/component/date-range-picker/date-range-picker';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime, merge } from 'rxjs';
+import { RealtimeService } from '../../../common/services/realtime.service';
 
 type TrendMetric = 'revenue' | 'orders' | 'customers';
 type TrendChartType = 'bar' | 'line';
@@ -89,6 +92,7 @@ const COMPARE_LABELS: Record<string, string> = {
     templateUrl: './agent-dashboard.html'
 })
 export class AgentDashboardComponent implements OnInit {
+    private readonly realtimeService = inject(RealtimeService);
     private readonly revenueService = inject(RevenueService);
     private readonly router = inject(Router);
     private readonly activityLogService = inject(ActivityLogService);
@@ -210,13 +214,19 @@ export class AgentDashboardComponent implements OnInit {
         };
     });
 
+    constructor() {
+        merge(this.realtimeService.newOrder$, this.realtimeService.storeOrderStatusChanged$, this.realtimeService.foodQuantityChanged$)
+            .pipe(debounceTime(500), takeUntilDestroyed())
+            .subscribe(() => { this.load(true); this.loadActivities(); });
+    }
+
     ngOnInit(): void {
         this.load();
         this.loadActivities();
     }
 
-    load(): void {
-        this.loading.set(true);
+    load(silent = false): void {
+        if (!silent) this.loading.set(true);
 
         this.revenueService
             .getAgentDashboard({ fromDate: this.fromDate() || null, toDate: this.toDate() || null })
