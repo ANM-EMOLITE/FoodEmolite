@@ -1,0 +1,75 @@
+.typing-dot {
+    animation: typingDot 1.2s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.typing-dot:nth-child(3) {
+    animation-delay: .3s;
+}
+
+@keyframes typingDot {
+
+    0%,
+    60%,
+    100% {
+        opacity: .3;
+    }
+
+    30% {
+        opacity: 1;
+    }
+}
+
+/* Khung chat bung ra từ icon và thu về icon; điện thoại thì trượt từ dưới lên. */
+.panel-enter {
+    animation: panelScale .28s cubic-bezier(.2, .9, .3, 1.1);
+}
+
+.panel-leave {
+    animation: panelScale .2s ease-in reverse forwards;
+    pointer-events: none;
+}
+
+.icon-enter {
+    animation: iconPop .25s ease-out;
+}
+
+@keyframes panelScale {
+    from {
+        opacity: 0;
+        transform: scale(.3);
+    }
+}
+
+@keyframes panelSlide {
+    from {
+        transform: translateY(100%);
+    }
+}
+
+@keyframes iconPop {
+    from {
+        opacity: 0;
+        transform: rotate(-90deg) scale(.5);
+    }
+}
+
+@media (max-width: 639px) {
+
+    .panel-enter,
+    .panel-leave {
+        animation-name: panelSlide;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .panel-enter,
+    .panel-leave,
+    .icon-enter {
+        animation-duration: 1ms;
+    }
+}

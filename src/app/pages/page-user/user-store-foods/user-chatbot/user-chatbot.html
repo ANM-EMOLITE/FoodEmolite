@@ -1,0 +1,144 @@
+@if (enabled() && storeRefCode()) {
+<button type="button" [title]="isOpen() ? 'Đóng trợ lý AI' : 'Trợ lý AI'" [attr.aria-label]="isOpen() ? 'Đóng trợ lý AI' : 'Mở trợ lý AI'"
+    [attr.aria-expanded]="isOpen()" (click)="toggle()"
+    (pointerdown)="startDrag($event)" (pointermove)="moveDrag($event)" (pointerup)="endDrag()" (pointercancel)="endDrag()"
+    [style.left.px]="buttonPosition().x" [style.top.px]="buttonPosition().y"
+    [class]="isOpen() ? 'max-sm:hidden bg-violet-600 text-white' : 'bg-white'"
+    class="fixed z-40 flex h-17 w-17 cursor-pointer touch-none select-none items-center justify-center rounded-full shadow-lg shadow-violet-600/30">
+    @if (isOpen()) {
+    <lucide-icon name="x" [size]="30" animate.enter="icon-enter" class="pointer-events-none"></lucide-icon>
+    } @else {
+    <img src="chatbot.webp" alt="" draggable="false" animate.enter="icon-enter" class="pointer-events-none h-full w-full rounded-full" />
+    }
+</button>
+
+@if (isOpen()) {
+<section role="dialog" aria-label="Trợ lý AI" (keydown.escape)="isOpen.set(false)"
+    animate.enter="panel-enter" animate.leave="panel-leave"
+    [style.left.px]="panelPosition()?.left" [style.top.px]="panelPosition()?.top" [style.height.px]="panelPosition()?.height"
+    [style.transform-origin]="panelPosition()?.origin"
+    class="fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] flex-col overflow-hidden rounded-t-2xl border border-white/10 bg-[#130f21] shadow-2xl sm:inset-x-auto sm:bottom-auto sm:w-96 sm:rounded-2xl">
+    <header class="flex shrink-0 items-center gap-3 border-b border-white/5 px-4 py-3">
+        <img src="chatbot.webp" alt="" class="h-11 w-11 shrink-0 rounded-full" />
+        <div class="min-w-0 flex-1">
+            <h2 class="text-base font-bold text-white">Trợ lý AI</h2>
+            <p class="truncate text-xs text-white/50">{{ storeName() }}</p>
+        </div>
+        @if (storePhone()) {
+        <a [href]="'tel:' + storePhone()" title="Gọi cửa hàng" aria-label="Gọi cửa hàng"
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/50 transition hover:bg-violet-500/10 hover:text-violet-400">
+            <lucide-icon name="phone" [size]="17"></lucide-icon>
+        </a>
+        }
+        @if (messages().length && !sending()) {
+        <button type="button" (click)="clear()" title="Xoá cuộc trò chuyện" aria-label="Xoá cuộc trò chuyện"
+            class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/50 transition hover:bg-violet-500/10 hover:text-violet-400">
+            <lucide-icon name="trash-2" [size]="17"></lucide-icon>
+        </button>
+        }
+        <button type="button" (click)="isOpen.set(false)" title="Đóng" aria-label="Đóng"
+            class="flex sm:hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/50 transition hover:bg-violet-500/10 hover:text-violet-400">
+            <lucide-icon name="x" [size]="18"></lucide-icon>
+        </button>
+    </header>
+
+    <div #messageList aria-live="polite" class="custom-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+        <p class="max-w-[85%] rounded-xl bg-white/5 px-3.5 py-2.5 text-sm text-white/80">
+            Chào bạn, mình là trợ lý AI. Mình tìm món, bỏ món vào giỏ, xem đơn và gửi lại mã QR thanh toán giúp bạn được nhé.
+        </p>
+
+        @if (!messages().length) {
+        <div class="flex flex-wrap gap-2">
+            @for (suggestion of suggestions; track suggestion) {
+            <button type="button" (click)="send(suggestion)"
+                class="cursor-pointer rounded-full border border-violet-500/30 px-3 py-1.5 text-sm text-violet-400 transition hover:bg-violet-500/10">
+                {{ suggestion }}
+            </button>
+            }
+        </div>
+        }
+
+        @for (message of messages(); track $index) {
+        <div class="w-fit max-w-[85%] space-y-2" [class.ml-auto]="message.from === 'customer'">
+            <p class="w-fit whitespace-pre-line rounded-xl px-3.5 py-2.5 text-sm [overflow-wrap:anywhere]"
+                [class]="message.from === 'customer' ? 'bg-violet-600 text-white' : message.isError ? 'bg-amber-500/10 text-amber-600' : 'bg-white/5 text-white/80'">@if (message.from === 'customer') {{{ message.text }}} @else {@for (part of splitBold(message.text); track $index) {@if (part.bold) {<strong class="font-bold text-white">{{ part.text }}</strong>} @else {{{ part.text }}}}}</p>
+
+            @if (message.addedItems?.length) {
+            <div class="rounded-xl border border-violet-500/20 p-3">
+                <p class="text-sm font-bold text-white">Đã thêm vào giỏ</p>
+                <ul class="mt-1 space-y-0.5 text-sm text-white/70">
+                    @for (item of message.addedItems; track $index) {
+                    <li>{{ item }}</li>
+                    }
+                </ul>
+                <button type="button" (click)="goCheckout()"
+                    class="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500">
+                    <lucide-icon name="shopping-cart" [size]="16"></lucide-icon>
+                    Đặt đơn
+                </button>
+            </div>
+            }
+
+            @for (payment of message.payments; track payment.orderCode) {
+            <div class="rounded-xl border border-violet-500/20 p-3">
+                <div class="flex items-baseline justify-between gap-3">
+                    <p class="min-w-0 text-sm font-bold text-white [overflow-wrap:anywhere]">#{{ payment.orderCode }}</p>
+                    <p class="shrink-0 text-base font-bold text-violet-400">{{ formatCurrency(payment.paymentInfo.amount) }}</p>
+                </div>
+                <p class="mt-0.5 text-xs text-white/50">{{ payment.createdAt | date: 'HH:mm dd/MM/yyyy' }}</p>
+                <p class="mt-1 text-sm text-white/70">{{ payment.items.join(', ') }}</p>
+
+                @if (payment.status === OrderStatus.Unpaid) {
+                <img [src]="payment.paymentInfo.vietQrUrl.replace('-compact2.png', '-qr_only.png')" [alt]="'Mã QR thanh toán đơn ' + payment.orderCode"
+                    class="mx-auto mt-3 aspect-square w-56 max-w-full rounded-xl bg-white object-contain p-2" />
+                <dl class="mt-3 space-y-1 text-sm">
+                    <div class="flex justify-between gap-3"><dt class="shrink-0 text-white/50">Ngân hàng</dt><dd class="text-right font-semibold text-white">{{ payment.paymentInfo.bankName }}</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="shrink-0 text-white/50">Số tài khoản</dt><dd class="text-right font-semibold text-white">{{ payment.paymentInfo.accountNumber }}</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="shrink-0 text-white/50">Nội dung</dt><dd class="text-right font-semibold text-white [overflow-wrap:anywhere]">{{ payment.paymentInfo.transferContent }}</dd></div>
+                </dl>
+                } @else if (payment.status === OrderStatus.Paid) {
+                <p class="mt-2 flex items-center gap-1.5 text-sm font-semibold text-emerald-500"><lucide-icon name="circle-check" [size]="16"></lucide-icon>Đã thanh toán</p>
+                } @else {
+                <p class="mt-2 flex items-center gap-1.5 text-sm font-semibold text-red-500"><lucide-icon name="ban" [size]="16"></lucide-icon>Đơn đã huỷ</p>
+                }
+            </div>
+            }
+
+            @if (message.pages?.length) {
+            <div class="flex flex-wrap gap-2">
+                @for (page of message.pages; track page) {
+                <button type="button" (click)="openPage(page)"
+                    class="flex cursor-pointer items-center gap-1.5 rounded-xl border border-violet-500/30 px-3 py-2 text-sm font-semibold text-violet-400 transition hover:bg-violet-500/10">
+                    {{ pages[page].label }}
+                    <lucide-icon name="arrow-right" [size]="15"></lucide-icon>
+                </button>
+                }
+            </div>
+            }
+        </div>
+        }
+
+        @if (sending()) {
+        <div class="flex w-fit gap-1 rounded-xl bg-white/5 px-3.5 py-3.5" role="status" aria-label="Trợ lý AI đang trả lời">
+            <span class="typing-dot h-2 w-2 rounded-full bg-violet-600"></span>
+            <span class="typing-dot h-2 w-2 rounded-full bg-violet-600"></span>
+            <span class="typing-dot h-2 w-2 rounded-full bg-violet-600"></span>
+        </div>
+        }
+    </div>
+
+    <footer class="shrink-0 border-t border-white/5 p-3">
+        <div class="flex items-end gap-2">
+            <textarea #messageInput rows="1" [value]="draft()" [maxLength]="maxLength" (input)="draft.set(messageInput.value)" (keydown.enter)="onEnter($event)"
+                placeholder="Nhập câu hỏi..." aria-label="Câu hỏi"
+                class="custom-scroll max-h-28 min-h-11 flex-1 resize-none rounded-xl border border-white/10 bg-[#1a1035] px-3.5 py-2.5 text-base text-white outline-none transition [field-sizing:content] placeholder:text-white/30 focus:border-violet-500 sm:text-sm"></textarea>
+            <button type="button" (click)="send(draft())" [disabled]="!draft().trim() || sending()" title="Gửi" aria-label="Gửi"
+                class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-violet-600 text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40">
+                <lucide-icon name="send" [size]="18"></lucide-icon>
+            </button>
+        </div>
+        <p class="mt-2 text-xs text-white/40">Câu trả lời do AI tạo, có thể sai. Đừng gửi thông tin cá nhân.</p>
+    </footer>
+</section>
+}
+}

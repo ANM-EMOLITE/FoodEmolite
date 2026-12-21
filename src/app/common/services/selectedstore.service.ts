@@ -9,6 +9,7 @@ export interface SelectedStoreInfo {
   storeName: string;
   address: string | null;
   thumbnailUrl: string | null;
+  phoneNumber?: string | null;
   allowCash?: boolean;
   allowBankTransfer?: boolean;
 }
@@ -38,6 +39,7 @@ export class SelectedStoreService {
       storeName: store.storeName,
       address: store.address,
       thumbnailUrl: store.thumbnailUrl,
+      phoneNumber: store.phoneNumber,
       allowCash: store.allowCash,
       allowBankTransfer: store.allowBankTransfer
     };

@@ -9,6 +9,10 @@ export const API_ENDPOINT = {
     GUEST_SYNC: 'auth/guest-sync',
     GUEST_SYNC_PREVIEW: 'auth/guest-sync/preview'
   },
+  CHATBOT: {
+    CUSTOMER: 'chatbot/customer',
+    CUSTOMER_STATUS: 'chatbot/customer/status'
+  },
   STORE: {
     BASE: 'stores',
     BY_REF: (refCode: string) => `stores/ref/${refCode}`,

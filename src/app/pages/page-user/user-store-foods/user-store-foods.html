@@ -32,7 +32,7 @@
     </div>
     }
     <div class="flex h-full">
-        <section class="flex min-w-0 flex-1 flex-col">
+        <section class="relative flex min-w-0 flex-1 flex-col">
             <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div class="flex min-w-0 flex-1 items-center gap-3">
                     <!-- @if (!isFromDirectLink()) {
@@ -167,7 +167,7 @@
                 </div>
                 }
             </div>
-            <div class="custom-scroll min-h-0 flex-1 overflow-y-auto p-4 bg-[#0f0d1a]">
+            <div class="custom-scroll min-h-0 flex-1 overflow-y-auto p-4 bg-[#0f0d1a]" [class]="isDeliveryOrder ? 'max-lg:pb-24' : ''">
                 @if (loading()) {
                 <div class="flex flex-col items-center justify-center py-16">
                     <div class="relative">
@@ -428,6 +428,12 @@
                 </div>
                 }
             </div>
+            @if (isDeliveryOrder) {
+            <app-user-chatbot [storeRefCode]="storeRefCode()" [storeName]="selectedStoreInfo()?.storeName ?? ''"
+                [storePhone]="selectedStoreInfo()?.phoneNumber" [deviceId]="loyaltyDeviceId()" [cart]="chatCart()"
+                (cartItemsAdded)="addChatItems($event)" (checkout)="openConfirmOrder()">
+            </app-user-chatbot>
+            }
         </section>
 
         <aside class="cart-panel hidden min-h-0 w-110 shrink-0 flex-col border-l border-white/5 bg-[#130f21] lg:flex">
@@ -685,7 +691,8 @@
                 </div>
                 }
 
-                <div class="mb-4 flex items-center justify-between">
+                <div class="flex items-center justify-between"
+                    [class]="isChatButtonInCart() ? 'mb-2 min-h-17 pr-20' : 'mb-4'">
                     <span class="text-sm font-bold uppercase text-gray-500">
                         Tổng tiền
                     </span>

@@ -4,6 +4,7 @@ import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { LoyaltyService } from '../../../common/services/loyalty.service';
 import { computeLoyaltyDiscount, CustomerLoyalty, describeLoyaltyReward } from '../../../common/models/loyalty.model';
 import { UserLoyaltyPopupComponent } from './user-loyalty-popup/user-loyalty-popup';
+import { UserChatbotComponent } from './user-chatbot/user-chatbot';
 import {
     Component,
     ElementRef,
@@ -13,7 +14,8 @@ import {
     computed,
     effect,
     inject,
-    signal
+    signal,
+    viewChild
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { debounceTime, distinctUntilChanged, map, skip } from 'rxjs';
@@ -43,6 +45,7 @@ import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { PopUpUserFoodOptionsComponent } from './pop-up-user-food-options/pop-up-user-food-options';
 import { StoreFoodCategoryService } from '../../../common/services/store-food-category.service';
 import { StoreFoodCategoryResponse } from '../../../common/models/store-food-category.model';
+import { ChatCart, ChatCartItem } from '../../../common/models/chatbot.model';
 import { SelectedStoreService } from '../../../common/services/selectedstore.service';
 import { GuestService } from '../../../common/services/guest.service';
 import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
@@ -98,7 +101,7 @@ interface CartItem {
 
 @Component({
     selector: 'app-page-user-store-foods',
-    imports: [PopUpUserFoodOptionsComponent, TooltipDirective, LucideAngularModule, DecimalPipe, NgTemplateOutlet, UserLoyaltyPopupComponent],
+    imports: [PopUpUserFoodOptionsComponent, TooltipDirective, LucideAngularModule, DecimalPipe, NgTemplateOutlet, UserLoyaltyPopupComponent, UserChatbotComponent],
     templateUrl: './user-store-foods.html',
     styleUrl: './user-store-foods.css'
 })
@@ -314,6 +317,21 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
     );
 
     payableAmount = computed(() => Math.max(0, this.totalAmount() - this.loyaltyDiscount()));
+
+    private readonly chatbot = viewChild(UserChatbotComponent);
+    /** Icon trợ lý AI nằm cạnh dòng tổng tiền khi khách chưa kéo đi, phải chừa chỗ để không che số tiền. */
+    readonly isChatButtonInCart = computed(() => !!this.chatbot()?.enabled() && !this.chatbot()?.position());
+
+    readonly chatCart = computed<ChatCart>(() => ({
+        items: this.cart().map(item => {
+            const options = this.getOptionText(item);
+            const price = this.displayFoodPrice(item.food, this.getLineTotal(item));
+
+            return `${item.quantity} × ${item.food.foodName}${options ? ` (${options})` : ''}: ${price}`;
+        }),
+        totalAmount: this.payableAmount(),
+        hasPayLaterItem: this.hasPayLaterItem()
+    }));
 
     /** Tổng số tiền được giảm nhờ khuyến mãi (chênh lệch giá gốc - giá đã giảm), hiện phía trên Tổng tiền. */
     totalDiscountAmount = computed(() =>
@@ -1098,6 +1116,32 @@ export class PageUserStoreFoodsComponent implements OnDestroy {
         }
 
         this.closeOptionPopup();
+    }
+
+    /** Trợ lý AI bỏ món vào giỏ; khách vẫn tự xác nhận đặt đơn. */
+    addChatItems(items: ChatCartItem[]): void {
+        for (const { food, quantity, optionIds } of items) {
+            const options = (food.optionGroups ?? []).flatMap(group => group.options
+                .filter(option => optionIds.includes(option.id))
+                .map(option => ({
+                    optionGroupId: group.id,
+                    optionGroupName: group.groupName,
+                    optionId: option.id,
+                    optionName: option.optionName,
+                    additionalPrice: option.additionalPrice
+                })));
+            const existed = this.cart().find(item => item.food.id === food.id && this.sameOptions(item.selectedOptions, options));
+
+            if (existed) {
+                this.setQuantity(existed.id, existed.quantity + quantity);
+                continue;
+            }
+
+            this.cart.update(cart => [
+                ...cart,
+                { id: this.nextCartItemId++, food, quantity, note: '', selectedOptions: options, isDetailLoaded: true }
+            ]);
+        }
     }
 
     private sameOptions(a: CartItemOption[], b: CartItemOption[]): boolean {
