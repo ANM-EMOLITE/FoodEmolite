@@ -1,4 +1,12 @@
 import {
+    CirclePlus,
+    Crown,
+    IdCard,
+    ListChecks,
+    Lock,
+    Pencil,
+    ShieldCheck,
+    UsersRound,
     ArrowLeft,
     ArrowRight,
     ArrowUpRight,
@@ -88,6 +96,14 @@ import {
 } from 'lucide-angular';
 
 export const APP_ICONS = {
+    CirclePlus,
+    Crown,
+    IdCard,
+    ListChecks,
+    Lock,
+    Pencil,
+    ShieldCheck,
+    UsersRound,
     ArrowLeft,
     ArrowRight,
     ArrowUpRight,

@@ -14,7 +14,7 @@
     </svg>
     <input type="text" [value]="posSearchService.keyword()"
       (input)="posSearchService.keyword.set($any($event.target).value)" placeholder="Tìm món..."
-      class="h-10 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-9 pr-9 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+      class="h-10 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-9 pr-9 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
     @if (posSearchService.keyword()) {
     <button type="button" (click)="posSearchService.keyword.set('')" title="Xoá tìm kiếm"
       class="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-gray-400 transition hover:bg-white/5 hover:text-white">
@@ -31,7 +31,7 @@
   }
 
   <div class="flex shrink-0 items-center gap-2">
-    <div class="relative" data-notification-menu>
+    <div *appCan="'notification.view'" class="relative" data-notification-menu>
       <button type="button" (click)="toggleNotifications()"
         class="relative flex h-10 w-10 items-center cursor-pointer justify-center rounded-full text-gray-400 transition hover:bg-white/5"
         [class.bg-violet-500/15]="isNotificationsOpen()" [class.text-violet-400]="isNotificationsOpen()">
@@ -136,7 +136,7 @@
           }
         </div>
 
-        <button type="button" (click)="openStockPage()"
+        <button *appCan="'stock.view'" type="button" (click)="openStockPage()"
           class="flex w-full cursor-pointer items-center justify-center gap-1 border-t border-white/5 px-4 py-2.5 text-xs font-medium text-violet-400 transition hover:bg-white/5">
           Xem tồn kho
           <lucide-icon name="chevron-right" [size]="14"></lucide-icon>
@@ -169,7 +169,7 @@
             {{ profile()?.profile?.fullName || authService.currentUser()?.username }}
           </span>
           <span class="block truncate text-[11px] text-gray-400">
-            {{ profile()?.store?.storeName || 'Chưa tạo cửa hàng' }}
+            {{ authService.currentUser()?.storeRoleName ? authService.currentUser()?.storeRoleName + ' · ' : '' }}{{ profile()?.store?.storeName || 'Chưa tạo cửa hàng' }}
           </span>
         </span>
         <lucide-icon name="chevron-down" [size]="16" class="text-gray-500 transition-transform duration-200"
@@ -183,11 +183,13 @@
           <lucide-icon name="user-round" [size]="16" class="group-hover:text-violet-500"></lucide-icon>
           Thông tin tài khoản
         </button>
+        @if (authService.isStoreOwner()) {
         <button type="button" (click)="goToAccountPage(storePath)"
           class="group flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-300 transition hover:bg-white/5">
           <lucide-icon name="store" [size]="16" class="group-hover:text-violet-500"></lucide-icon>
           Thông tin cửa hàng
         </button>
+        }
         <button type="button" (click)="goToAccountPage(passwordPath)"
           class="group flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-300 transition hover:bg-white/5">
           <lucide-icon name="key-round" [size]="16" class="group-hover:text-violet-500"></lucide-icon>

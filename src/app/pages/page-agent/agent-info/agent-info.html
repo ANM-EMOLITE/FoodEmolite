@@ -45,7 +45,7 @@
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-700">Họ tên <span class="text-red-500">*</span></label>
             <input type="text" maxlength="100" [ngModel]="personalForm().fullName" (ngModelChange)="patchPersonal({ fullName: $event })"
-              placeholder="Nhập họ tên" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" [ngClass]="showError('fullName') ? 'border-red-500' : 'border-[#322a4a]'" />
+              placeholder="Nhập họ tên" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" [ngClass]="showError('fullName') ? 'border-red-500' : 'border-[#322a4a]'" />
             @if (showError('fullName'); as message) {
             <p class="mt-1 text-xs text-red-500">{{ message }}</p>
             }
@@ -54,7 +54,7 @@
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-700">Số điện thoại</label>
             <input type="tel" inputmode="tel" maxlength="15" [ngModel]="personalForm().phoneNumber" (ngModelChange)="patchPersonal({ phoneNumber: $event })"
-              placeholder="VD: 0901234567" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" [ngClass]="showError('phoneNumber') ? 'border-red-500' : 'border-[#322a4a]'" />
+              placeholder="VD: 0901234567" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" [ngClass]="showError('phoneNumber') ? 'border-red-500' : 'border-[#322a4a]'" />
             @if (showError('phoneNumber'); as message) {
             <p class="mt-1 text-xs text-red-500">{{ message }}</p>
             }
@@ -78,7 +78,7 @@
           <div class="md:col-span-2">
             <label class="mb-1 block text-sm font-medium text-gray-700">Địa chỉ</label>
             <textarea rows="3" maxlength="255" [ngModel]="personalForm().address" (ngModelChange)="patchPersonal({ address: $event })"
-              placeholder="Nhập địa chỉ" class="min-h-[84px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
+              placeholder="Nhập địa chỉ" class="min-h-[84px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500"></textarea>
             @if (showError('address'); as message) {
             <p class="mt-1 text-xs text-red-500">{{ message }}</p>
             }
@@ -171,7 +171,7 @@
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-700">Số tài khoản</label>
             <input #accountNumberInput type="text" inputmode="numeric" maxlength="19" [ngModel]="bankForm().accountNumber" (ngModelChange)="patchBank({ accountNumber: $event }, accountNumberInput)"
-              placeholder="VD: 0123456789" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+              placeholder="VD: 0123456789" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500"
               [ngClass]="bankError('accountNumber') ? 'border-red-500' : 'border-[#322a4a]'" />
             @if (bankError('accountNumber'); as message) {
             <p class="mt-1 text-xs text-red-500">{{ message }}</p>
@@ -181,7 +181,7 @@
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-700">Tên chủ tài khoản</label>
             <input #holderNameInput type="text" maxlength="100" autocapitalize="characters" [ngModel]="bankForm().accountHolderName" (ngModelChange)="patchBank({ accountHolderName: $event }, holderNameInput)"
-              placeholder="VD: NGUYEN VAN A" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+              placeholder="VD: NGUYEN VAN A" class="h-[42px] w-full rounded-lg border bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500"
               [ngClass]="bankError('accountHolderName') ? 'border-red-500' : 'border-[#322a4a]'" />
             @if (bankError('accountHolderName'); as message) {
             <p class="mt-1 text-xs text-red-500">{{ message }}</p>

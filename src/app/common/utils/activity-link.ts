@@ -30,6 +30,10 @@ export function getActivityLink(log: ActivityLogResponse): ActivityLink | null {
                 return { url: `${agent}/${URL_ENDPOINT.AGENT_SUPPLIERS}/${log.targetId}` };
             case 'PROMOTION':
                 return { url: `${agent}/${URL_ENDPOINT.AGENT_PROMOTIONS}/${log.targetId}/edit` };
+            case 'STAFF':
+                return { url: `${agent}/${URL_ENDPOINT.AGENT_STAFFS}` };
+            case 'ROLE':
+                return { url: `${agent}/${URL_ENDPOINT.AGENT_ROLES}/${log.targetId}` };
             case 'ORDER_LINK':
                 return { url: `${agent}/${URL_ENDPOINT.AGENT_SETTINGS}/${URL_ENDPOINT.AGENT_SETTINGS_ORDER_LINKS}` };
         }

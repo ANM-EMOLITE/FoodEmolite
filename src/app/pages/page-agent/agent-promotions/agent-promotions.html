@@ -10,7 +10,7 @@
       </p>
     </div>
 
-    <button
+    <button *appCan="'promotion.create'"
       type="button"
       (click)="openCreatePage()"
       class="flex items-center justify-between gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 cursor-pointer">
@@ -42,7 +42,7 @@
     emptyText="Chưa có chương trình khuyến mãi"
     (pageChange)="onPageChange($event)"
     (sortChange)="onSortChange($event)"
-    (rowClick)="openDetail($event)">
+    (rowClick)="authService.can('promotion.detail') && openDetail($event)">
   </app-table>
 </div>
 

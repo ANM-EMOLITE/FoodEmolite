@@ -127,6 +127,16 @@ export class AuthService {
     return !!this.token();
   }
 
+  /** Chủ cửa hàng có toàn quyền; nhân viên cần có ít nhất một trong các quyền truyền vào. */
+  can(...permissions: string[]): boolean {
+    const user = this.currentUser();
+    return user?.role === 'Agent' || permissions.some(x => user?.permissions?.includes(x));
+  }
+
+  isStoreOwner(): boolean {
+    return this.currentUser()?.role === 'Agent';
+  }
+
   private redirectByRole(role: string): void {
     // Lúc F5, router chưa điều hướng xong nên router.url vẫn là '/' → đọc URL thật trên thanh địa chỉ.
     const currentUrl = window.location.pathname;
@@ -136,6 +146,7 @@ export class AuthService {
 
     switch (role) {
       case 'Agent':
+      case 'Staff':
         this.router.navigate([`/${URL_ENDPOINT.AGENT}`]);
         break;
       case 'User':

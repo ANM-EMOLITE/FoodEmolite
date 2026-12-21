@@ -56,21 +56,21 @@
             <label class="mb-1 block text-sm font-medium text-gray-300">Tên chương trình <span class="text-red-400">*</span></label>
             <input type="text" [ngModel]="form().name" (ngModelChange)="patchForm({ name: $event })"
               placeholder="Ví dụ: Đồng giá 29k mọi món"
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
           </div>
 
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-300">Mã khuyến mãi</label>
             <input type="text" [ngModel]="form().promotionCode" (ngModelChange)="patchForm({ promotionCode: $event })"
               placeholder="Không bắt buộc, vd: SALE29"
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm uppercase text-white placeholder:normal-case placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm uppercase text-white placeholder:normal-case placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
           </div>
 
           <div class="sm:col-span-2">
             <label class="mb-1 block text-sm font-medium text-gray-300">Mô tả</label>
             <textarea rows="2" [ngModel]="form().description" (ngModelChange)="patchForm({ description: $event })"
               placeholder="Mô tả ngắn cho khách hàng (không bắt buộc)"
-              class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
+              class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500"></textarea>
           </div>
         </div>
       </section>

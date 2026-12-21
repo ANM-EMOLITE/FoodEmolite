@@ -14,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, merge } from 'rxjs';
 import { RealtimeService } from '../../../common/services/realtime.service';
 import { exportExcel, excelFileName } from '../../../common/utils/excel-export';
+import { CanDirective } from '../../../shared/directive/can.directive';
 
 interface StockFilter {
     keyword: string;
@@ -44,7 +45,7 @@ const STATUS_OPTIONS = [
 
 @Component({
     selector: 'app-page-agent-inventory-stock',
-    imports: [AppTableComponent, FilterComponent, LucideAngularModule],
+    imports: [CanDirective, AppTableComponent, FilterComponent, LucideAngularModule],
     templateUrl: './agent-inventory-stock.html'
 })
 export class PageAgentInventoryStockComponent {

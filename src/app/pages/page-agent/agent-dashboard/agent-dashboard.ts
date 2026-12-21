@@ -27,6 +27,8 @@ import { DateRangePickerComponent, DateRangeValue } from '../../../shared/compon
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, merge } from 'rxjs';
 import { RealtimeService } from '../../../common/services/realtime.service';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 type TrendMetric = 'revenue' | 'orders' | 'customers';
 type TrendChartType = 'bar' | 'line';
@@ -88,10 +90,11 @@ const COMPARE_LABELS: Record<string, string> = {
 @Component({
     selector: 'app-agent-dashboard',
     standalone: true,
-    imports: [CommonModule, NgApexchartsModule, LucideAngularModule, DateRangePickerComponent, TooltipDirective],
+    imports: [CanDirective, CommonModule, NgApexchartsModule, LucideAngularModule, DateRangePickerComponent, TooltipDirective],
     templateUrl: './agent-dashboard.html'
 })
 export class AgentDashboardComponent implements OnInit {
+    readonly authService = inject(AuthService);
     private readonly realtimeService = inject(RealtimeService);
     private readonly revenueService = inject(RevenueService);
     private readonly router = inject(Router);
@@ -149,7 +152,7 @@ export class AgentDashboardComponent implements OnInit {
                 icon: 'clock',
                 value: `${cur?.unpaidOrders ?? 0} đơn`,
                 sub: this.formatCurrency(cur?.unpaidAmount ?? 0),
-                link: URL_ENDPOINT.AGENT_ORDERS,
+                link: this.authService.can('order.view') ? URL_ENDPOINT.AGENT_ORDERS : undefined,
                 status: 'UNPAID'
             },
             {
@@ -157,7 +160,7 @@ export class AgentDashboardComponent implements OnInit {
                 icon: 'circle-x',
                 value: `${cur?.cancelledOrders ?? 0} đơn`,
                 sub: this.formatCurrency(cur?.cancelledAmount ?? 0),
-                link: URL_ENDPOINT.AGENT_ORDERS,
+                link: this.authService.can('order.view') ? URL_ENDPOINT.AGENT_ORDERS : undefined,
                 status: 'CANCELLED'
             },
             {
@@ -250,7 +253,7 @@ export class AgentDashboardComponent implements OnInit {
     }
 
     loadActivities(): void {
-        if (this.activityLoading() || !this.activityHasMore) return;
+        if (this.activityLoading() || !this.activityHasMore || !this.authService.can('activity.view')) return;
 
         this.activityLoading.set(true);
 
@@ -304,6 +307,8 @@ export class AgentDashboardComponent implements OnInit {
         if (action.endsWith('_CATEGORY')) return 'layout-list';
         if (action.endsWith('_PROMOTION')) return 'ticket-percent';
         if (action.endsWith('_SUPPLIER')) return 'truck';
+        if (action.endsWith('_STAFF')) return 'users-round';
+        if (action.endsWith('_ROLE')) return 'shield-check';
         if (action.endsWith('_STORE')) return 'store';
         if (action.endsWith('_ORDER_LINK')) return 'link';
         if (action === 'IMPORT_STOCK') return 'package-plus';

@@ -5,7 +5,7 @@
   </div>
 
   <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-  <div class="min-w-0 rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg xl:sticky xl:top-20">
+  <div *appCan="'order-link.create'" class="min-w-0 rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg xl:sticky xl:top-20">
     <div class="flex items-center gap-3 border-b border-[#322a4a] px-5 py-4">
       <span class="flex h-9 w-9 items-center justify-center rounded-full bg-violet-500/10 text-violet-400">
         <lucide-icon name="link" [size]="18"></lucide-icon>
@@ -63,7 +63,7 @@
     </div>
   </div>
 
-  <div class="min-w-0 rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg xl:col-span-2">
+  <div class="min-w-0 rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg xl:col-span-2" [class.xl:col-span-3]="!authService.can('order-link.create')">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#322a4a] px-5 py-4">
       <p class="text-base font-semibold text-white">Danh sách link</p>
       <div class="flex flex-wrap gap-1">
@@ -124,14 +124,14 @@
 
           <div class="flex flex-wrap items-center gap-2">
             @if (link.status === 'ACTIVE') {
-            <button type="button" (click)="pause(link)" [disabled]="busyId() === link.id"
+            <button *appCan="'order-link.pause'" type="button" (click)="pause(link)" [disabled]="busyId() === link.id"
               class="flex cursor-pointer items-center gap-1.5 rounded-md border border-amber-500/40 px-3 py-1.5 text-sm text-amber-500 transition hover:bg-amber-500/10 disabled:opacity-50">
               <lucide-icon name="circle-pause" [size]="15"></lucide-icon>
               Tạm dừng
             </button>
             }
             @if (link.status === 'PAUSED') {
-            <button type="button" (click)="resume(link)" [disabled]="busyId() === link.id"
+            <button *appCan="'order-link.pause'" type="button" (click)="resume(link)" [disabled]="busyId() === link.id"
               class="flex cursor-pointer items-center gap-1.5 rounded-md border border-emerald-500/40 px-3 py-1.5 text-sm text-emerald-500 transition hover:bg-emerald-500/10 disabled:opacity-50">
               <lucide-icon name="circle-play" [size]="15"></lucide-icon>
               Tiếp tục
@@ -143,14 +143,14 @@
               <lucide-icon name="qr-code" [size]="15"></lucide-icon>
               Mã QR
             </button>
-            <button type="button" (click)="openExtend(link)" [disabled]="busyId() === link.id"
+            <button *appCan="'order-link.extend'" type="button" (click)="openExtend(link)" [disabled]="busyId() === link.id"
               class="flex cursor-pointer items-center gap-1.5 rounded-md border border-sky-500/40 px-3 py-1.5 text-sm text-sky-400 transition hover:bg-sky-500/10 disabled:opacity-50">
               <lucide-icon name="calendar-plus" [size]="15"></lucide-icon>
               Gia hạn
             </button>
             }
             @if (isOpen(link)) {
-            <button type="button" (click)="endTarget.set(link)" [disabled]="busyId() === link.id"
+            <button *appCan="'order-link.end'" type="button" (click)="endTarget.set(link)" [disabled]="busyId() === link.id"
               class="flex cursor-pointer items-center gap-1.5 rounded-md border border-red-500/40 px-3 py-1.5 text-sm text-red-500 transition hover:bg-red-500/10 disabled:opacity-50">
               <lucide-icon name="circle-stop" [size]="15"></lucide-icon>
               Kết thúc

@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, tap, throwError } from 'rxjs';
+import { catchError, finalize, tap, throwError } from 'rxjs';
 import { environment } from '../../../environment/environment';
 import { AuthService } from '../services/auth.service';
 import { ProfileService } from '../services/profile.service';
@@ -10,6 +10,8 @@ import { URL_ENDPOINT } from '../constants/url-endpoint';
 import { AGENT_STORE_FREE_PATHS, AGENT_VALIDATION_CODE } from './agent.guard';
 
 const BACKGROUND_API_PARTS = ['/payment-status', '/store-notifications'];
+
+let permissionReload = false;
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const token = localStorage.getItem('access_token');
@@ -60,7 +62,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       if (error.status === 403) {
-        if (code === AGENT_VALIDATION_CODE.StoreHidden) {
+        if (code === AGENT_VALIDATION_CODE.PermissionDenied) {
+          // Chủ cửa hàng vừa đổi quyền: tải lại quyền để menu và nút khớp ngay, giữ nguyên trang đang xem.
+          if (!permissionReload) {
+            permissionReload = true;
+            toastService.error(message || 'Bạn không có quyền thực hiện chức năng này');
+            authService.verify().pipe(finalize(() => permissionReload = false)).subscribe({ error: () => undefined });
+          }
+        } else if (code === AGENT_VALIDATION_CODE.StoreHidden) {
           showErrorPage(URL_ENDPOINT.STORE_HIDDEN);
         } else if (code === AGENT_VALIDATION_CODE.StoreNotFound || code === AGENT_VALIDATION_CODE.StoreNotApproved) {
           const onFreePage = AGENT_STORE_FREE_PATHS.some(p => path.startsWith(`/${URL_ENDPOINT.AGENT}/${p}`));

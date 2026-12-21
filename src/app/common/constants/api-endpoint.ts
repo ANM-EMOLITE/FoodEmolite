@@ -147,6 +147,16 @@ export const API_ENDPOINT = {
     TOPUP_CANCEL: (code: string, deviceId: string | null) =>
       `wallet/topups/${encodeURIComponent(code)}/cancel${deviceId ? `?deviceId=${encodeURIComponent(deviceId)}` : ''}`
   },
+  STORE_ROLE: {
+    BASE: 'store-roles',
+    PERMISSIONS: 'store-roles/permissions',
+    DETAIL: (id: number) => `store-roles/${id}`
+  },
+  STORE_STAFF: {
+    BASE: 'store-staffs',
+    SEARCH: 'store-staffs/search',
+    DETAIL: (id: number) => `store-staffs/${id}`
+  },
   STORE_FINANCE: {
     BALANCE: 'store-finance/balance',
     BALANCE_TRANSACTIONS_SEARCH: 'store-finance/balance/transactions/search',

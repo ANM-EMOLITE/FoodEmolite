@@ -9,6 +9,8 @@ import { FilterField } from '../../../common/models/front-end/filter/filter-fiel
 import { TableColumn, TableRow } from '../../../common/models/front-end/table/table-column.model';
 import { PopUpSupplierFormComponent } from './pop-up-supplier-form/pop-up-supplier-form';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 interface SupplierFilter {
     keyword: string;
@@ -20,6 +22,7 @@ const EMPTY_FILTER: SupplierFilter = { keyword: '', isActive: '' };
 @Component({
     selector: 'app-page-agent-suppliers',
     imports: [
+        CanDirective,
         AppTableComponent,
         FilterComponent,
         PopUpSupplierFormComponent
@@ -27,6 +30,7 @@ const EMPTY_FILTER: SupplierFilter = { keyword: '', isActive: '' };
     templateUrl: './agent-suppliers.html'
 })
 export class PageAgentSuppliersComponent {
+    readonly authService = inject(AuthService);
     private readonly supplierService = inject(SupplierService);
     private readonly toastService = inject(ToastService);
     private readonly router = inject(Router);

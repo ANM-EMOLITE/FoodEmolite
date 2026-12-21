@@ -20,6 +20,8 @@ import {
 } from '../../../common/models/promotion.model';
 import { BaseSearchRequest } from '../../../common/models/base-search.model';
 import { PopUpAgentPromotionDetailComponent } from './pop-up-agent-promotion-detail/pop-up-agent-promotion-detail';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 interface PromotionFilter {
     keyword: string;
@@ -32,6 +34,7 @@ type ConfirmActionType = 'PAUSE' | 'RESUME' | 'CANCEL' | 'DELETE';
 @Component({
     selector: 'app-page-agent-promotions',
     imports: [
+        CanDirective,
         AppTableComponent,
         FilterComponent,
         ConfirmPopupComponent,
@@ -40,6 +43,7 @@ type ConfirmActionType = 'PAUSE' | 'RESUME' | 'CANCEL' | 'DELETE';
     templateUrl: './agent-promotions.html'
 })
 export class PageAgentPromotionsComponent {
+    readonly authService = inject(AuthService);
     private readonly promotionService = inject(PromotionService);
     private readonly profileService = inject(ProfileService);
     private readonly toastService = inject(ToastService);

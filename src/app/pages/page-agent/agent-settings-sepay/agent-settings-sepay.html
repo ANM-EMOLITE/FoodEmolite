@@ -178,7 +178,7 @@
           } @else {
           <div class="mt-3 flex flex-wrap gap-2">
             <input type="password" autocomplete="off" [ngModel]="apiToken()" (ngModelChange)="apiToken.set($event)" placeholder="API Token SePay"
-              class="h-[42px] min-w-0 flex-1 rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] min-w-0 flex-1 rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
             <button type="button" (click)="saveApiToken()" [disabled]="isSubmitting() || !apiToken().trim()"
               class="cursor-pointer rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">Lưu</button>
           </div>

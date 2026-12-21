@@ -15,15 +15,18 @@ import { AppTableComponent } from '../../../../shared/component/table/table';
 import { LucideAngularModule } from 'lucide-angular';
 import { PopUpChargeWalletComponent } from './pop-up-charge-wallet/pop-up-charge-wallet';
 import { TooltipDirective } from '../../../../shared/directive/tooltip.directive';
+import { CanDirective } from '../../../../shared/directive/can.directive';
+import { AuthService } from '../../../../common/services/auth.service';
 
 type CustomerDetailTab = 'info' | 'orders';
 
 @Component({
     selector: 'app-page-agent-customer-detail',
-    imports: [TooltipDirective, DatePipe, AppTableComponent, LucideAngularModule, PopUpChargeWalletComponent],
+    imports: [CanDirective, TooltipDirective, DatePipe, AppTableComponent, LucideAngularModule, PopUpChargeWalletComponent],
     templateUrl: './agent-customer-detail.html'
 })
 export class PageAgentCustomerDetailComponent {
+    private readonly authService = inject(AuthService);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly customerService = inject(CustomerService);
@@ -167,7 +170,7 @@ export class PageAgentCustomerDetailComponent {
     }
 
     openOrder(id: number | string | undefined): void {
-        if (id) {
+        if (id && this.authService.can('order.detail')) {
             this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_ORDERS, id]);
         }
     }

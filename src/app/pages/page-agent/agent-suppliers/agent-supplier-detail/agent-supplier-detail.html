@@ -24,11 +24,11 @@
 
     @if (supplier()) {
     <div class="flex shrink-0 gap-3">
-      <button type="button" (click)="isDeleteOpen.set(true)"
+      <button *appCan="'supplier.delete'" type="button" (click)="isDeleteOpen.set(true)"
         class="rounded-md border border-red-500/40 px-4 py-2.5 text-sm font-medium text-red-400 transition hover:bg-red-500/10 cursor-pointer">
         Xoá
       </button>
-      <button type="button" (click)="isFormOpen.set(true)"
+      <button *appCan="'supplier.update'" type="button" (click)="isFormOpen.set(true)"
         class="rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 cursor-pointer">
         Chỉnh sửa
       </button>
@@ -117,7 +117,7 @@
   @case ('receipts') {
   <app-table [columns]="columns" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
     [totalRecords]="totalRecords()" [pageSize]="pageSize()" [loading]="loading()" [sortBy]="'createdAt'"
-    [asc]="asc()" emptyText="Chưa có phiếu nhập từ nhà cung cấp này" (rowClick)="openReceipt($event)"
+    [asc]="asc()" emptyText="Chưa có phiếu nhập từ nhà cung cấp này" (rowClick)="authService.can('receipt.detail') && openReceipt($event)"
     (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)" (sortChange)="onSortChange()">
   </app-table>
   }

@@ -55,5 +55,10 @@ export interface CurrentUserResponse {
   refCode: string;
   username: string;
   email: string;
+  /** Agent = chủ cửa hàng, Staff = nhân viên cửa hàng, User = khách. */
   role?: string;
+  /** Tên vai trò của nhân viên trong cửa hàng (VD: Thu ngân). */
+  storeRoleName?: string | null;
+  /** Mã các quyền được dùng trong khu vực quản lý. */
+  permissions?: string[];
 }

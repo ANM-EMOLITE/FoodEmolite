@@ -11,7 +11,7 @@
 
     <div class="flex flex-wrap items-center gap-3">
       @if (activeTab() === 'stocktakes') {
-      <button type="button" (click)="openStocktake()" [disabled]="!storeRefCode()"
+      <button *appCan="'stocktake.create'" type="button" (click)="openStocktake()" [disabled]="!storeRefCode()"
         class="flex items-center justify-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -24,7 +24,7 @@
       }
 
       @if (activeTab() === 'receipts') {
-      <button type="button" (click)="openReceipt()" [disabled]="!storeRefCode()"
+      <button *appCan="'receipt.create'" type="button" (click)="openReceipt()" [disabled]="!storeRefCode()"
         class="flex items-center justify-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -43,7 +43,7 @@
   <div></div>
   <app-table [filterValue]="filter()" [columns]="columns()" [rows]="rows()" [currentPage]="page()" [totalPages]="totalPages()"
     [totalRecords]="totalRecords()" [pageSize]="pageSize()" [loading]="loading()" [sortBy]="'createdAt'" [asc]="asc()"
-    [emptyText]="emptyText()" (rowClick)="onRowClick($event)" (pageChange)="onPageChange($event)"
+    [emptyText]="emptyText()" (rowClick)="authService.can(activeTab() === 'stocktakes' ? 'stocktake.detail' : 'receipt.detail') && onRowClick($event)" (pageChange)="onPageChange($event)"
     (pageSizeChange)="onPageSizeChange($event)" (sortChange)="onSortChange()">
   </app-table>
 </div>

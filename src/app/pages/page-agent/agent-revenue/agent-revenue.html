@@ -11,12 +11,12 @@
     </div>
 
     <div class="flex flex-wrap gap-2 print:hidden">
-      <button type="button" (click)="exportExcel()" [disabled]="!data() || exporting()"
+      <button *appCan="'revenue.export'" type="button" (click)="exportExcel()" [disabled]="!data() || exporting()"
         class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-500/40 px-3 py-2 text-sm text-emerald-500 transition hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-50">
         <lucide-icon name="download" [size]="15"></lucide-icon>
         {{ exporting() ? 'Đang xuất...' : 'Xuất Excel' }}
       </button>
-      <button type="button" (click)="exportPdf()" [disabled]="!data()"
+      <button *appCan="'revenue.export'" type="button" (click)="exportPdf()" [disabled]="!data()"
         class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-violet-500/40 px-3 py-2 text-sm text-violet-300 transition hover:bg-violet-500/10 disabled:cursor-not-allowed disabled:opacity-50">
         <lucide-icon name="printer" [size]="15"></lucide-icon>
         Xuất PDF
@@ -25,14 +25,14 @@
   </div>
 
   <div class="rounded-xl border border-[#322a4a] bg-[#171322] p-4 shadow-lg print:hidden">
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
-      <div>
+    <div class="flex flex-wrap items-end gap-3">
+      <div class="max-sm:w-full">
         <label class="mb-2 block text-sm font-medium text-violet-200">Thời gian</label>
         <app-date-range-picker [from]="fromDate()" [to]="toDate()" placeholder="Tất cả thời gian"
           (rangeChange)="fromDate.set($event.from); toDate.set($event.to)"></app-date-range-picker>
       </div>
 
-      <div>
+      <div class="w-44 max-sm:w-full">
 
         <label class="mb-2 block text-sm font-medium text-violet-200">
           Hiển thị theo

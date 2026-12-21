@@ -6,13 +6,15 @@ import { AuthService } from '../services/auth.service';
 import { ProfileService } from '../services/profile.service';
 import { ToastService } from '../services/toast.service';
 import { URL_ENDPOINT } from '../constants/url-endpoint';
+import { AGENT_NAV } from '../../layouts/layout-agent/agent-sidebar/agent-sidebar.config';
 
 export const AGENT_VALIDATION_CODE = {
     Unauthorized: 'UNAUTHORIZED',
     TokenExpired: 'TOKEN_EXPIRED',
     StoreNotFound: 'STORE_NOT_FOUND',
     StoreNotApproved: 'STORE_NOT_APPROVED',
-    StoreHidden: 'STORE_HIDDEN'
+    StoreHidden: 'STORE_HIDDEN',
+    PermissionDenied: 'PERMISSION_DENIED'
 } as const;
 
 export const AGENT_STORE_FREE_PATHS: string[] = [
@@ -25,6 +27,27 @@ export const AGENT_STORE_FREE_PATHS: string[] = [
 
 let approvedToken: string | null = null;
 
+/** Khai báo ở route.data.permission: mã quyền (chỉ cần có một) hoặc 'owner' = chỉ chủ cửa hàng. */
+function hasRoutePermission(authService: AuthService, route?: ActivatedRouteSnapshot): boolean {
+    const permission = route?.data['permission'] as string | string[] | undefined;
+    if (!permission) return true;
+
+    return permission === 'owner' ? authService.isStoreOwner() : authService.can(...[permission].flat());
+}
+
+/** Nhân viên không được xem Tổng quan thì vào trang đầu tiên trong menu mà vai trò được dùng. */
+function firstAllowedUrl(authService: AuthService, router: Router, storeRefCode?: string): UrlTree {
+    const item = AGENT_NAV.flatMap(entry => entry.children ?? []).find(x => authService.can(...x.permissions));
+
+    if (!item) {
+        return router.createUrlTree(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_SETTINGS, URL_ENDPOINT.AGENT_PROFILE]);
+    }
+
+    return item.isPos
+        ? router.createUrlTree([item.path], { queryParams: { storeRefCode } })
+        : router.createUrlTree(['/', URL_ENDPOINT.AGENT, item.path], { queryParams: item.queryParams });
+}
+
 export function isTokenExpired(token: string): boolean {
     try {
         const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
@@ -34,7 +57,7 @@ export function isTokenExpired(token: string): boolean {
     }
 }
 
-export function validateAgent(requireStore: boolean): Observable<true | UrlTree | RedirectCommand> {
+export function validateAgent(requireStore: boolean, route?: ActivatedRouteSnapshot): Observable<true | UrlTree | RedirectCommand> {
     const authService = inject(AuthService);
     const profileService = inject(ProfileService);
     const toastService = inject(ToastService);
@@ -55,8 +78,18 @@ export function validateAgent(requireStore: boolean): Observable<true | UrlTree 
         return of(loginUrl);
     }
 
-    if (approvedToken === token) {
-        return of(true);
+    const checkPermission = (storeRefCode?: string): true | UrlTree | RedirectCommand => {
+        if (hasRoutePermission(authService, route)) return true;
+
+        return route?.routeConfig?.path === URL_ENDPOINT.AGENT_DASHBOARD
+            ? firstAllowedUrl(authService, router, storeRefCode)
+            : errorPage(URL_ENDPOINT.ERROR_403);
+    };
+
+    if (approvedToken === token && authService.currentUser()) {
+        return hasRoutePermission(authService, route)
+            ? of(true)
+            : profileService.getMyProfile().pipe(map(res => checkPermission(res.data?.store?.refCode)));
     }
 
     const verify$ = authService.currentUser()
@@ -71,7 +104,7 @@ export function validateAgent(requireStore: boolean): Observable<true | UrlTree 
                 return of(loginUrl);
             }
 
-            if (user.role !== 'Agent') {
+            if (user.role !== 'Agent' && user.role !== 'Staff') {
                 return of(errorPage(URL_ENDPOINT.ERROR_403));
             }
 
@@ -85,7 +118,12 @@ export function validateAgent(requireStore: boolean): Observable<true | UrlTree 
                     }
 
                     if (!requireStore) {
-                        return true as const;
+                        return checkPermission(store?.refCode);
+                    }
+
+                    // Nhân viên không tự tạo hay sửa cửa hàng được nên không đưa về trang thông tin cửa hàng.
+                    if (user.role === 'Staff' && !store?.isApproved) {
+                        return errorPage(URL_ENDPOINT.ERROR_403);
                     }
 
                     if (!store) {
@@ -99,7 +137,7 @@ export function validateAgent(requireStore: boolean): Observable<true | UrlTree 
                     }
 
                     approvedToken = token;
-                    return true as const;
+                    return checkPermission(store.refCode);
                 })
             );
         }),
@@ -117,6 +155,6 @@ function requiresStore(route: ActivatedRouteSnapshot): boolean {
 
 export const agentGuard: CanActivateFn = () => validateAgent(false);
 
-export const agentStoreGuard: CanActivateChildFn = (childRoute) => validateAgent(requiresStore(childRoute));
+export const agentStoreGuard: CanActivateChildFn = (childRoute) => validateAgent(requiresStore(childRoute), childRoute);
 
-export const agentPosGuard: CanActivateFn = () => validateAgent(true);
+export const agentPosGuard: CanActivateFn = route => validateAgent(true, route);

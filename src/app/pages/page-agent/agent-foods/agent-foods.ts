@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import { computed, Component, HostListener, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppTableComponent } from '../../../shared/component/table/table';
 import { FilterComponent } from '../../../shared/component/filter/filter';
@@ -24,6 +24,8 @@ import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { StoreFoodCategoryService } from '../../../common/services/store-food-category.service';
 import { exportStoreFoodsExcel } from '../../../common/utils/store-food-export';
 import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 interface StoreFoodFilter {
     foodName: string;
@@ -33,13 +35,14 @@ interface StoreFoodFilter {
 
 @Component({
     selector: 'app-page-agent-foods',
-    imports: [TooltipDirective, 
+    imports: [CanDirective, TooltipDirective, 
         AppTableComponent,
         FilterComponent
     ],
     templateUrl: './agent-foods.html'
 })
 export class PageAgentFoodsComponent {
+    readonly authService = inject(AuthService);
     private readonly storeFoodService = inject(StoreFoodService);
     private readonly profileService = inject(ProfileService);
     private readonly toastService = inject(ToastService);
@@ -397,7 +400,14 @@ export class PageAgentFoodsComponent {
             .forEach(food => this.onToggleAvailable({ row: { id: food.id }, value }));
     }
 
-    readonly rowActions = (): TableAction[] => [
+    /** Giá vốn chỉ có khi được xem chi tiết sản phẩm hoặc được nhập, kiểm kho. */
+    readonly visibleColumns = computed(() => this.authService.can('product.detail', 'receipt.create', 'stocktake.create')
+        ? this.columns
+        : this.columns.filter(x => x.key !== 'costPrice'));
+
+    readonly isToggleDisabled = (): boolean => !this.authService.can('product.toggle');
+
+    readonly rowActions = (): TableAction[] => !this.authService.can('product.detail') ? [] : [
         {
             key: 'DETAIL',
             label: 'Xem chi tiết',

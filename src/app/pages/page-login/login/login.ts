@@ -74,6 +74,7 @@ export class PageLoginComponent {
 
             switch (role) {
               case 'Agent':
+              case 'Staff':
                 this.router.navigateByUrl(URL_ENDPOINT.AGENT);
                 break;
 

@@ -38,6 +38,7 @@ import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 import { ORDER_DISPLAY_STATUS_TEXT, OrderDisplayStatus } from '../../../common/utils/order-status';
 import { placeTooltip } from '../../../common/utils/tooltip-position';
 import { DateRangePickerComponent } from '../../../shared/component/date-range-picker/date-range-picker';
+import { CanDirective } from '../../../shared/directive/can.directive';
 
 export type LineChartOptions = {
     series: ApexAxisChartSeries;
@@ -81,6 +82,7 @@ export type DonutChartOptions = {
     selector: 'app-agent-revenue',
     standalone: true,
     imports: [
+        CanDirective,
         CommonModule,
         FormsModule,
         NgApexchartsModule,

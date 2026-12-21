@@ -19,6 +19,8 @@ import { ConfirmPopupComponent } from '../../../shared/component/confirm-popup/c
 import { DropdownComponent, DropdownOption } from '../../../shared/component/dropdown/dropdown';
 import { MoneyInputComponent } from '../../../shared/component/money-input/money-input';
 import { SearchSelectComponent, SearchSelectOption } from '../../../shared/component/search-select/search-select';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 interface RewardForm {
     name: string;
@@ -37,10 +39,11 @@ const MAX_REWARDS = 20;
 
 @Component({
     selector: 'app-page-agent-settings-loyalty',
-    imports: [FormsModule, LucideAngularModule, ConfirmPopupComponent, DropdownComponent, MoneyInputComponent, SearchSelectComponent],
+    imports: [CanDirective, FormsModule, LucideAngularModule, ConfirmPopupComponent, DropdownComponent, MoneyInputComponent, SearchSelectComponent],
     templateUrl: './agent-settings-loyalty.html'
 })
 export class PageAgentSettingsLoyaltyComponent implements HasUnsavedChanges {
+    readonly authService = inject(AuthService);
     private readonly loyaltyService = inject(LoyaltyService);
     private readonly profileService = inject(ProfileService);
     private readonly storeFoodService = inject(StoreFoodService);

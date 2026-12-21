@@ -1,6 +1,7 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { PromotionResponse, PromotionStatsResponse } from '../../../../common/models/promotion.model';
 import { PromotionService } from '../../../../common/services/promotion.service';
+import { CanDirective } from '../../../../shared/directive/can.directive';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -13,7 +14,7 @@ const DAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
 @Component({
     selector: 'app-pop-up-agent-promotion-detail',
-    imports: [],
+    imports: [CanDirective, ],
     templateUrl: './pop-up-agent-promotion-detail.html'
 })
 export class PopUpAgentPromotionDetailComponent {

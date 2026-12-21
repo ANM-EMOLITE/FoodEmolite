@@ -18,7 +18,7 @@
         <label class="mb-1 block text-sm font-medium text-gray-300">Tên nhà cung cấp <span class="text-red-500">*</span></label>
         <input type="text" [ngModel]="form().supplierName" (ngModelChange)="patch({ supplierName: $event })"
           placeholder="Ví dụ: Công ty TNHH Thực phẩm ABC" [class.border-red-500!]="submittedOnce() && !isValid()"
-          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
         @if (submittedOnce() && !isValid()) {
         <p class="mt-1 text-xs text-red-500">Vui lòng nhập tên nhà cung cấp</p>
         }
@@ -27,37 +27,37 @@
       <div>
         <label class="mb-1 block text-sm font-medium text-gray-300">Người liên hệ</label>
         <input type="text" [ngModel]="form().contactName" (ngModelChange)="patch({ contactName: $event })"
-          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
       </div>
 
       <div>
         <label class="mb-1 block text-sm font-medium text-gray-300">Số điện thoại</label>
         <input type="tel" [ngModel]="form().phone" (ngModelChange)="patch({ phone: $event })"
-          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
       </div>
 
       <div>
         <label class="mb-1 block text-sm font-medium text-gray-300">Email</label>
         <input type="email" [ngModel]="form().email" (ngModelChange)="patch({ email: $event })"
-          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
       </div>
 
       <div>
         <label class="mb-1 block text-sm font-medium text-gray-300">Mã số thuế</label>
         <input type="text" [ngModel]="form().taxCode" (ngModelChange)="patch({ taxCode: $event })"
-          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
       </div>
 
       <div class="md:col-span-2">
         <label class="mb-1 block text-sm font-medium text-gray-300">Địa chỉ</label>
         <input type="text" [ngModel]="form().address" (ngModelChange)="patch({ address: $event })"
-          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+          class="h-10.5 w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
       </div>
 
       <div class="md:col-span-2">
         <label class="mb-1 block text-sm font-medium text-gray-300">Ghi chú</label>
         <textarea rows="3" [ngModel]="form().note" (ngModelChange)="patch({ note: $event })"
-          class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
+          class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500"></textarea>
       </div>
 
       <label class="flex items-center gap-2 text-sm text-gray-300 md:col-span-2">

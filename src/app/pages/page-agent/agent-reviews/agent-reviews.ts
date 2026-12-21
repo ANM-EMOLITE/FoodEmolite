@@ -7,6 +7,7 @@ import { OrderReview, OrderReviewSummary, REVIEW_RATING_LABELS } from '../../../
 import { OrderReviewService } from '../../../common/services/order-review.service';
 import { ToastService } from '../../../common/services/toast.service';
 import { PaginationComponent } from '../../../shared/component/pagination/pagination';
+import { AuthService } from '../../../common/services/auth.service';
 
 @Component({
     selector: 'app-page-agent-reviews',
@@ -14,6 +15,7 @@ import { PaginationComponent } from '../../../shared/component/pagination/pagina
     templateUrl: './agent-reviews.html'
 })
 export class PageAgentReviewsComponent {
+    readonly authService = inject(AuthService);
     private readonly orderReviewService = inject(OrderReviewService);
     private readonly toastService = inject(ToastService);
 

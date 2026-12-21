@@ -41,7 +41,7 @@
           <label class="mb-1 block text-sm font-medium text-gray-300">Danh sách món <span class="text-red-500">*</span></label>
           <textarea rows="8" [ngModel]="bulkText()" (ngModelChange)="bulkText.set($event)"
             placeholder="1. cá nục chiên&#10;2. cá lóc hấp bầu&#10;3. gà xào mắm"
-            class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
+            class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500"></textarea>
           <p class="mt-1 text-xs text-gray-400">
             Dán danh sách đánh số hoặc JSON. Giá tính sau khi lên món, thanh toán tiền mặt, số lượng mặc định 500.
           </p>
@@ -80,7 +80,7 @@
           <div class="md:col-span-2">
             <label class="mb-1 block text-sm font-medium text-gray-300">Tên món <span class="text-red-500">*</span></label>
             <input type="text" [(ngModel)]="form().foodName" (ngModelChange)="clearError('foodName')" [class.border-red-500!]="errors().foodName"
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
             @if (errors().foodName) {
             <p class="mt-1 text-xs text-red-500">{{ errors().foodName }}</p>
             }
@@ -91,7 +91,7 @@
             <input type="text" [(ngModel)]="form().productCode" placeholder="Để trống sẽ tự sinh mã"
               (blur)="checkProductCode()" (input)="productCodeError.set(null)"
               [class.border-red-500!]="productCodeError()"
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
             @if (productCodeError()) {
             <p class="mt-1 text-xs text-red-500">{{ productCodeError() }}</p>
             }
@@ -110,7 +110,7 @@
           <div>
             <label class="mb-1 block text-sm font-medium text-gray-300">Số lượng</label>
             <input type="number" [(ngModel)]="form().quantity"
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
           </div>
 
           <div>
@@ -128,7 +128,7 @@
           <div class="md:col-span-2">
             <label class="mb-1 block text-sm font-medium text-gray-300">Mô tả</label>
             <textarea rows="3" [(ngModel)]="form().description"
-              class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
+              class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500"></textarea>
           </div>
 
           <div class="md:col-span-2">
@@ -164,7 +164,7 @@
         <div class="mb-4 rounded-md border border-[#322a4a] bg-[#171322] p-3">
           <div class="mb-3 grid gap-2 md:grid-cols-[1fr_80px]">
             <input type="text" [(ngModel)]="group.groupName" placeholder="Tên nhóm: Vị, Đá, Size..."
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
 
             <button type="button" (click)="removeOptionGroup(groupIndex)"
               class="rounded-md px-2 py-1 text-sm text-red-400 transition hover:bg-red-500/10">
@@ -183,7 +183,7 @@
             @for (option of group.options; track $index; let optionIndex = $index) {
             <div class="grid gap-2 md:grid-cols-[1fr_160px_80px]">
               <input type="text" [(ngModel)]="option.optionName" placeholder="Tên option"
-                class="h-[42px] rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+                class="h-[42px] rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
 
               <app-money-input [(ngModel)]="option.additionalPrice" placeholder="Giá thêm"></app-money-input>
 

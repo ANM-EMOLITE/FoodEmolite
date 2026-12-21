@@ -14,6 +14,7 @@ import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime } from 'rxjs';
 import { RealtimeService } from '../../../common/services/realtime.service';
+import { AuthService } from '../../../common/services/auth.service';
 
 interface TransactionFilter {
     keyword: string;
@@ -33,6 +34,7 @@ const STATUS_BADGE: Record<BankTransactionStatus, string> = { UNMATCHED: 'PENDIN
     templateUrl: './agent-bank-transactions.html'
 })
 export class PageAgentBankTransactionsComponent {
+    readonly authService = inject(AuthService);
     private readonly realtimeService = inject(RealtimeService);
     private readonly sePayService = inject(SePayService);
     private readonly toastService = inject(ToastService);
@@ -115,7 +117,7 @@ export class PageAgentBankTransactionsComponent {
         const item = this.find(row);
         const actions: TableAction[] = [];
 
-        if (item?.orderId) {
+        if (item?.orderId && this.authService.can('order.detail')) {
             actions.push({
                 key: 'ORDER',
                 label: 'Xem đơn hàng',
@@ -126,7 +128,7 @@ export class PageAgentBankTransactionsComponent {
             });
         }
 
-        if (item?.id && item.status === 'UNMATCHED') {
+        if (item?.id && item.status === 'UNMATCHED' && this.authService.can('bank.handle')) {
             actions.push({ key: 'HANDLED', label: 'Đánh dấu đã xử lý', icon: ['M20 6 9 17l-5-5'] });
         }
 

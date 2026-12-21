@@ -5,7 +5,7 @@
       <lucide-icon name="arrow-left" [size]="18"></lucide-icon>
     </button>
     <div>
-      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Chỉnh sửa món ăn</h1>
+      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">{{ authService.can('product.update') ? 'Chỉnh sửa món ăn' : 'Chi tiết món ăn' }}</h1>
       <p class="mt-1 text-sm text-gray-500">{{ food()?.foodName || 'Đang tải...' }}</p>
     </div>
   </div>
@@ -13,7 +13,7 @@
   @if (food(); as food) {
   <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
 
-    <div class="p-5">
+    <fieldset class="min-w-0 p-5" [disabled]="!authService.can('product.update')">
       <div class="grid gap-5 md:grid-cols-[160px_1fr]">
         <label
           class="group relative flex h-36 w-36 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-[#322a4a] bg-[#1a1628]">
@@ -35,7 +35,7 @@
           <div class="md:col-span-2">
             <label class="mb-1 block text-sm font-medium text-gray-300">Tên món <span class="text-red-500">*</span></label>
             <input type="text" [(ngModel)]="form().foodName" (ngModelChange)="clearError('foodName')" [class.border-red-500!]="errors().foodName"
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
             @if (errors().foodName) {
             <p class="mt-1 text-xs text-red-500">{{ errors().foodName }}</p>
             }
@@ -79,11 +79,11 @@
           <div class="md:col-span-2">
             <label class="mb-1 block text-sm font-medium text-gray-300">Mô tả</label>
             <textarea rows="3" [(ngModel)]="form().description"
-              class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
+              class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500"></textarea>
           </div>
 
           <label class="flex items-center gap-2 text-sm text-gray-300">
-            <app-checkbox [checked]="form().isAvailable" (changed)="form().isAvailable = $event" />
+            <app-checkbox [disabled]="!authService.can('product.toggle')" [checked]="form().isAvailable" (changed)="form().isAvailable = $event" />
             Đang bán
           </label>
 
@@ -119,7 +119,7 @@
         <div class="mb-4 rounded-md border border-[#322a4a] bg-[#171322] p-3">
           <div class="mb-3 grid gap-2 md:grid-cols-[1fr_80px]">
             <input type="text" [(ngModel)]="group.groupName" placeholder="Tên nhóm: Vị, Đá, Size..."
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
 
             <button type="button" (click)="removeOptionGroup(groupIndex)"
               class="rounded-md px-2 py-1 text-sm text-red-400 transition hover:bg-red-500/10">
@@ -139,7 +139,7 @@
             @if (!option.isDeleted) {
             <div class="grid gap-2 md:grid-cols-[1fr_160px_110px_80px]">
               <input type="text" [(ngModel)]="option.optionName" placeholder="Tên option"
-                class="h-[42px] rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+                class="h-[42px] rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
 
               <app-money-input [(ngModel)]="option.additionalPrice" placeholder="Giá thêm"></app-money-input>
 
@@ -165,21 +165,21 @@
         }
         }
       </div>
-    </div>
+    </fieldset>
 
     <div class="flex justify-between gap-2 border-t border-[#322a4a] px-5 py-4">
-      <button type="button" (click)="isDeleteOpen.set(true)" [disabled]="isSubmitting()"
+      <button *appCan="'product.delete'" type="button" (click)="isDeleteOpen.set(true)" [disabled]="isSubmitting()"
         class="rounded-md border border-red-500/30 px-4 py-2.5 text-sm font-medium text-red-400 transition hover:bg-red-500/10 disabled:opacity-50">
         Xóa
       </button>
 
-      <div class="flex gap-2">
+      <div class="ml-auto flex gap-2">
         <button type="button" (click)="close()"
           class="rounded-md border border-[#322a4a] bg-[#1a1628] px-4 py-2.5 text-sm font-medium text-gray-300 transition hover:border-violet-500 hover:bg-violet-500/10">
           Hủy
         </button>
 
-        <button type="button" (click)="submit()" [disabled]="isSubmitting()"
+        <button *appCan="'product.update'" type="button" (click)="submit()" [disabled]="isSubmitting()"
           class="rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
           Lưu
         </button>

@@ -35,7 +35,7 @@
   </div>
 
   <div class="custom-scroll flex flex-1 flex-col gap-1 overflow-y-auto py-4" [ngClass]="collapsed() ? 'px-2' : 'px-3'">
-    @for (entry of navEntries; track entry.key) {
+    @for (entry of navEntries(); track entry.key) {
     @if (entry.path) {
     <a [routerLink]="[entry.path]" routerLinkActive="bg-violet-500/15 text-violet-300"
       [appTooltip]="collapsed() ? entry.label : ''"

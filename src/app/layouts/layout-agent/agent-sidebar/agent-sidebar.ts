@@ -9,6 +9,7 @@ import { AGENT_NAV, AgentNavEntry } from './agent-sidebar.config';
 import { StoreNotificationService } from '../../../common/services/store-notification.service';
 import { SidebarStateService } from '../../../common/services/sidebar-state.service';
 import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
+import { AuthService } from '../../../common/services/auth.service';
 import { ProfileService } from '../../../common/services/profile.service';
 
 @Component({
@@ -23,7 +24,14 @@ import { ProfileService } from '../../../common/services/profile.service';
   templateUrl: './agent-sidebar.html'
 })
 export class AgentSidebarComponent {
-  readonly navEntries = AGENT_NAV;
+  private readonly authService = inject(AuthService);
+
+  /** Menu chỉ gồm những mục người đang đăng nhập được dùng. */
+  readonly navEntries = computed<AgentNavEntry[]>(() => AGENT_NAV
+    .filter(entry => !entry.permissions || this.authService.can(...entry.permissions))
+    .map(entry => entry.children ? { ...entry, children: entry.children.filter(x => this.authService.can(...x.permissions)) } : entry)
+    .filter(entry => !entry.children || entry.children.length > 0));
+
   readonly openGroups = signal<Set<string>>(new Set());
   readonly notificationsPath = URL_ENDPOINT.AGENT_NOTIFICATIONS;
 
@@ -79,7 +87,7 @@ export class AgentSidebarComponent {
   }
 
   private openActiveGroup(): void {
-    const active = this.navEntries.find(e => this.isGroupActive(e));
+    const active = this.navEntries().find(e => this.isGroupActive(e));
     if (active && !this.openGroups().has(active.key)) {
       this.openGroups.set(new Set([...this.openGroups(), active.key]));
     }

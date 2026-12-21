@@ -6,13 +6,16 @@ import { StoreService } from '../../../common/services/store.service';
 import { ToastService } from '../../../common/services/toast.service';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { HasUnsavedChanges, trackUnsavedChanges } from '../../../common/guard/unsaved-changes.guard';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 @Component({
     selector: 'app-page-agent-settings-payment',
-    imports: [LucideAngularModule, RouterLink],
+    imports: [CanDirective, LucideAngularModule, RouterLink],
     templateUrl: './agent-settings-payment.html'
 })
 export class PageAgentSettingsPaymentComponent implements HasUnsavedChanges {
+    readonly authService = inject(AuthService);
     private readonly profileService = inject(ProfileService);
     private readonly storeService = inject(StoreService);
     private readonly toastService = inject(ToastService);

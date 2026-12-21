@@ -13,6 +13,8 @@ import { AppTableComponent } from '../../../shared/component/table/table';
 import { FilterComponent } from '../../../shared/component/filter/filter';
 import { FilterField } from '../../../common/models/front-end/filter/filter-field.model';
 import { TableColumn, TableRow } from '../../../common/models/front-end/table/table-column.model';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 type InventoryTab = 'receipts' | 'stocktakes';
 
@@ -29,12 +31,14 @@ const EMPTY_FILTER: InventoryFilter = { keyword: '', fromDate: '', toDate: '' };
 @Component({
     selector: 'app-page-agent-inventory',
     imports: [
+        CanDirective,
         AppTableComponent,
         FilterComponent
     ],
     templateUrl: './agent-inventory.html'
 })
 export class PageAgentInventoryComponent {
+    readonly authService = inject(AuthService);
     private readonly inventoryService = inject(InventoryService);
     private readonly profileService = inject(ProfileService);
     private readonly toastService = inject(ToastService);
@@ -169,6 +173,8 @@ export class PageAgentInventoryComponent {
     }
 
     private parseTab(value: string | null): InventoryTab {
+        if (!this.authService.can('receipt.view')) return 'stocktakes';
+        if (!this.authService.can('stocktake.view')) return 'receipts';
         return INVENTORY_TABS.includes(value as InventoryTab) ? value as InventoryTab : 'receipts';
     }
 

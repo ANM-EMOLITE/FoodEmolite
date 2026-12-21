@@ -44,7 +44,7 @@
       <div>
         <label class="mb-1 block text-sm font-medium text-gray-300">Lý do <span class="text-red-500">*</span></label>
         <textarea rows="3" maxlength="255" [ngModel]="reason()" (ngModelChange)="reason.set($event)" [class.border-red-500!]="errors().reason"
-          class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"></textarea>
+          class="w-full rounded-lg border border-[#322a4a] bg-[#1a1628] px-3 py-2 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500"></textarea>
         @if (errors().reason) {
         <p class="mt-1 text-xs text-red-500">{{ errors().reason }}</p>
         }

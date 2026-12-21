@@ -17,8 +17,8 @@
           <p class="font-semibold text-white">Tiền mặt</p>
           <p class="mt-0.5 text-sm text-gray-500">Khách trả tiền mặt khi nhận món, đại lý xác nhận thanh toán thủ công</p>
         </div>
-        <button type="button" role="switch" [attr.aria-checked]="allowCash()" (click)="toggleCash()"
-          class="relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition"
+        <button type="button" role="switch" [attr.aria-checked]="allowCash()" (click)="toggleCash()" [disabled]="!authService.can('payment-method.update')"
+          class="relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition disabled:cursor-not-allowed disabled:opacity-50"
           [class.bg-violet-600]="allowCash()" [class.bg-gray-500/30]="!allowCash()">
           <span class="absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all"
             [class.left-6]="allowCash()" [class.left-1]="!allowCash()"></span>
@@ -32,10 +32,10 @@
           </span>
           <div class="min-w-0 flex-1">
             <p class="font-semibold text-white">Chuyển khoản</p>
-            <p class="mt-0.5 text-sm text-gray-500">Khách quét mã VietQR. <a routerLink="../sepay" class="text-violet-400 underline">Kết nối SePay</a> để tự xác nhận, không thì bạn xác nhận khi nhận được tiền</p>
+            <p class="mt-0.5 text-sm text-gray-500">Khách quét mã VietQR. @if (authService.isStoreOwner()) {<a routerLink="../sepay" class="text-violet-400 underline">Kết nối SePay</a>} @else {Kết nối SePay} để tự xác nhận, không thì bạn xác nhận khi nhận được tiền</p>
           </div>
           <button type="button" role="switch" [attr.aria-checked]="allowBankTransfer()" (click)="toggleBankTransfer()"
-            [disabled]="!allowBankTransfer() && !hasBankAccount()"
+            [disabled]="!authService.can('payment-method.update') || (!allowBankTransfer() && !hasBankAccount())"
             class="relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition disabled:cursor-not-allowed disabled:opacity-50"
             [class.bg-violet-600]="allowBankTransfer()" [class.bg-gray-500/30]="!allowBankTransfer()">
             <span class="absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all"
@@ -46,7 +46,9 @@
         @if (!hasBankAccount()) {
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-amber-500/10 px-4 py-3 text-sm text-amber-600">
           <span>{{ allowBankTransfer() ? 'Cửa hàng chưa có tài khoản ngân hàng, hãy tắt chuyển khoản hoặc thêm tài khoản.' : 'Thêm tài khoản ngân hàng để bật chuyển khoản.' }}</span>
+          @if (authService.isStoreOwner()) {
           <a [routerLink]="bankAccountLink" class="shrink-0 font-semibold underline">Thêm tài khoản</a>
+          }
         </div>
         }
       </div>
@@ -58,7 +60,7 @@
 
     <div class="flex items-center justify-between gap-3 border-t border-[#322a4a] px-5 py-4">
       <p class="min-w-0 flex-1 text-xs text-gray-500">Đơn có món "trả tiền sau" luôn thanh toán tiền mặt.</p>
-      <div class="ml-auto flex shrink-0 gap-2 sm:gap-3">
+      <div *appCan="'payment-method.update'" class="ml-auto flex shrink-0 gap-2 sm:gap-3">
         <button type="button" (click)="reset()" [disabled]="!isDirty() || isSubmitting()"
           class="cursor-pointer whitespace-nowrap rounded-md border border-[#322a4a] px-3 py-2 text-xs text-gray-300 sm:px-4 sm:text-sm transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50">
           Hoàn tác

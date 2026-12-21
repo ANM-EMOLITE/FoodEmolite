@@ -12,15 +12,18 @@ import { AppTableComponent } from '../../../../shared/component/table/table';
 import { ConfirmPopupComponent } from '../../../../shared/component/confirm-popup/confirm-popup';
 import { PopUpSupplierFormComponent } from '../pop-up-supplier-form/pop-up-supplier-form';
 import { TooltipDirective } from '../../../../shared/directive/tooltip.directive';
+import { CanDirective } from '../../../../shared/directive/can.directive';
+import { AuthService } from '../../../../common/services/auth.service';
 
 type SupplierDetailTab = 'info' | 'receipts';
 
 @Component({
     selector: 'app-page-agent-supplier-detail',
-    imports: [TooltipDirective, DatePipe, AppTableComponent, ConfirmPopupComponent, PopUpSupplierFormComponent],
+    imports: [CanDirective, TooltipDirective, DatePipe, AppTableComponent, ConfirmPopupComponent, PopUpSupplierFormComponent],
     templateUrl: './agent-supplier-detail.html'
 })
 export class PageAgentSupplierDetailComponent {
+    readonly authService = inject(AuthService);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly supplierService = inject(SupplierService);

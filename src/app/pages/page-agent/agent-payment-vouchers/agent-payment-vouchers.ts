@@ -17,6 +17,8 @@ import {
     PaymentVoucherType
 } from '../../../common/models/store-finance.model';
 import { exportExcel, excelFileName } from '../../../common/utils/excel-export';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 interface VoucherFilter {
     keyword: string;
@@ -26,10 +28,11 @@ interface VoucherFilter {
 
 @Component({
     selector: 'app-page-agent-payment-vouchers',
-    imports: [AppTableComponent, FilterComponent, ConfirmPopupComponent, LucideAngularModule],
+    imports: [CanDirective, AppTableComponent, FilterComponent, ConfirmPopupComponent, LucideAngularModule],
     templateUrl: './agent-payment-vouchers.html'
 })
 export class PageAgentPaymentVouchersComponent {
+    private readonly authService = inject(AuthService);
     readonly isExporting = signal(false);
     private readonly storeFinanceService = inject(StoreFinanceService);
     private readonly toastService = inject(ToastService);
@@ -97,7 +100,7 @@ export class PageAgentPaymentVouchersComponent {
         const voucher = this.vouchers().find(x => x.id === Number(row['id']));
         const actions: TableAction[] = [];
 
-        if (voucher?.orderId) {
+        if (voucher?.orderId && this.authService.can('order.detail')) {
             actions.push({
                 key: 'ORDER',
                 label: 'Xem đơn hàng',
@@ -108,7 +111,7 @@ export class PageAgentPaymentVouchersComponent {
             });
         }
 
-        if (voucher?.type === 'PAYMENT' && voucher.status === 'COMPLETED') {
+        if (voucher?.type === 'PAYMENT' && voucher.status === 'COMPLETED' && this.authService.can('voucher.cancel')) {
             actions.push({ key: 'CANCEL', label: 'Huỷ phiếu chi', tone: 'danger', icon: ['M18 6 6 18', 'm6 6 12 12'] });
         }
 

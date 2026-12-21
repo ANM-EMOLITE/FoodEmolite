@@ -18,7 +18,7 @@
         <div class="mt-2 flex items-center rounded-lg border border-[#322a4a] bg-[#1a1628] focus-within:border-violet-500"
           [class.border-red-500!]="setting()[field.key] > maxSettingPoints">
           <span class="pl-3 text-sm text-gray-500">+</span>
-          <input [id]="'points-' + field.key" type="text" inputmode="numeric" [value]="setting()[field.key]"
+          <input [id]="'points-' + field.key" type="text" [disabled]="!authService.can('loyalty.setting')" inputmode="numeric" [value]="setting()[field.key]"
             (input)="setPoints(field.key, $any($event.target).value)"
             class="w-full bg-transparent px-2 py-2 text-sm text-white outline-none" />
           <span class="pr-3 text-sm text-gray-500">điểm</span>
@@ -31,7 +31,7 @@
       }
     </div>
 
-    <div class="flex items-center justify-end gap-3 border-t border-[#322a4a] px-5 py-4">
+    <div *appCan="'loyalty.setting'" class="flex items-center justify-end gap-3 border-t border-[#322a4a] px-5 py-4">
       <button type="button" (click)="resetSetting()" [disabled]="!settingDirty() || savingSetting()"
         class="cursor-pointer whitespace-nowrap rounded-lg border border-[#322a4a] px-4 py-2 text-sm text-gray-400 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50">
         Hoàn tác
@@ -50,7 +50,7 @@
         <p class="mt-0.5 text-sm text-gray-500">Khách đổi điểm lấy voucher, dùng khi đặt món ({{ rewards().length }}/{{ maxRewards }})</p>
       </div>
       @if (rewardFormMode() === 'closed' && rewards().length < maxRewards) {
-      <button type="button" (click)="openRewardForm(null)"
+      <button *appCan="'loyalty.create'" type="button" (click)="openRewardForm(null)"
         class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-violet-600 px-3 py-2 text-sm font-semibold text-[#ffffff] transition hover:bg-violet-500">
         <lucide-icon name="plus" [size]="16"></lucide-icon> Thêm quà
       </button>
@@ -202,11 +202,11 @@
           <p class="mt-0.5 text-sm text-gray-500">{{ describe(reward) }}</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" (click)="openRewardForm(reward)" [disabled]="rewardFormMode() !== 'closed'"
+          <button *appCan="'loyalty.update'" type="button" (click)="openRewardForm(reward)" [disabled]="rewardFormMode() !== 'closed'"
             class="cursor-pointer rounded-lg border border-[#322a4a] px-3 py-1.5 text-sm text-gray-400 transition hover:bg-white/5 disabled:opacity-50">
             Sửa
           </button>
-          <button type="button" (click)="deleteTarget.set(reward)"
+          <button *appCan="'loyalty.delete'" type="button" (click)="deleteTarget.set(reward)"
             class="cursor-pointer rounded-lg border border-red-500/30 px-3 py-1.5 text-sm text-red-400 transition hover:bg-red-500/10">
             Xoá
           </button>

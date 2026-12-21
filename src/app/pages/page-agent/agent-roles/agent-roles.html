@@ -1,0 +1,90 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Phân quyền</h1>
+      <p class="mt-2 text-sm leading-4 text-gray-500">Các vai trò trong cửa hàng</p>
+    </div>
+
+    <a *appCan="'role.create'" routerLink="new"
+      class="flex shrink-0 items-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500">
+      <lucide-icon name="circle-plus" [size]="20"></lucide-icon>
+      Thêm vai trò
+    </a>
+  </div>
+
+  <div class="overflow-hidden rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
+    <div class="custom-scroll overflow-x-auto">
+      <table class="w-full min-w-190 border-collapse text-sm text-gray-200">
+        <thead class="bg-[#1a1628]">
+          <tr class="border-b border-[#322a4a] text-left font-semibold uppercase text-violet-200">
+            <th class="px-4 py-3">Vai trò</th>
+            <th class="px-4 py-3">Mô tả</th>
+            <th class="px-4 py-3">Nhân viên</th>
+            <th class="px-4 py-3 text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="h-14 border-b border-[#2b243d]">
+            <td class="px-4 py-2.5">
+              <span class="flex items-center gap-2 font-semibold text-white">
+                <lucide-icon name="crown" [size]="16" class="text-amber-500"></lucide-icon>
+                Chủ cửa hàng
+              </span>
+            </td>
+            <td class="px-4 py-2.5 text-gray-300">Toàn quyền, không thể sửa hoặc xoá</td>
+            <td class="px-4 py-2.5 text-gray-500">–</td>
+            <td></td>
+          </tr>
+
+          @for (role of roles(); track role.id) {
+          <tr class="h-14 border-b border-[#2b243d] transition hover:bg-violet-400/15">
+            <td class="px-4 py-2">
+              @if (authService.can('role.detail')) {
+              <a [routerLink]="[role.id]" class="font-semibold text-white hover:text-violet-400 hover:underline">{{ role.roleName }}</a>
+              } @else {
+              <span class="font-semibold text-white">{{ role.roleName }}</span>
+              }
+              @if (role.isFixed) {
+              <p class="text-xs text-gray-500">Cố định</p>
+              }
+            </td>
+            <td class="px-4 py-2 text-gray-300">{{ role.description || '–' }}</td>
+            <td class="px-4 py-2">{{ role.staffCount }}</td>
+            <td class="whitespace-nowrap px-4 py-2 text-right">
+              <a *appCan="'role.create'" routerLink="new" [queryParams]="{ from: role.id }" appTooltip="Sao chép thành vai trò mới"
+                [attr.aria-label]="'Sao chép ' + role.roleName + ' thành vai trò mới'"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-violet-500/15 hover:text-violet-300">
+                <lucide-icon name="copy" [size]="18"></lucide-icon>
+              </a>
+              @if (canEdit(role)) {
+              <a [routerLink]="[role.id]" appTooltip="Sửa" [attr.aria-label]="'Sửa ' + role.roleName"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-violet-500/15 hover:text-violet-300">
+                <lucide-icon name="pencil" [size]="18"></lucide-icon>
+              </a>
+              } @else if (authService.can('role.detail')) {
+              <a [routerLink]="[role.id]" appTooltip="Xem chi tiết" [attr.aria-label]="'Xem ' + role.roleName"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-violet-500/15 hover:text-violet-300">
+                <lucide-icon name="eye" [size]="18"></lucide-icon>
+              </a>
+              }
+              @if (canDelete(role)) {
+              <button type="button" (click)="requestDelete(role)" appTooltip="Xoá" [attr.aria-label]="'Xoá ' + role.roleName"
+                class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-500/10 hover:text-red-500">
+                <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+              </button>
+              }
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="bg-[#1a1628] px-4 py-3 text-sm text-gray-500">{{ loading() ? 'Đang tải dữ liệu...' : (roles().length + 1) + ' vai trò' }}</p>
+  </div>
+</div>
+
+@if (deleting(); as role) {
+<app-confirm-popup title="Xoá vai trò" [message]="role.roleName + ' sẽ không còn trong danh sách vai trò.'" confirmText="Xoá"
+  [isSubmitting]="isSubmitting()" (confirmed)="confirmDelete()" (cancelled)="deleting.set(null)"></app-confirm-popup>
+}

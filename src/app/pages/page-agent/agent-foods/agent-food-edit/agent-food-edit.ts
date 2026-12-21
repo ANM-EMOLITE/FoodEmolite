@@ -19,13 +19,16 @@ import { ConfirmPopupComponent } from '../../../../shared/component/confirm-popu
 import { ImageCropperComponent } from '../../../../shared/component/image-cropper/image-cropper';
 import { MoneyInputComponent } from '../../../../shared/component/money-input/money-input';
 import { TooltipDirective } from '../../../../shared/directive/tooltip.directive';
+import { CanDirective } from '../../../../shared/directive/can.directive';
+import { AuthService } from '../../../../common/services/auth.service';
 
 @Component({
   selector: 'app-page-agent-food-edit',
-  imports: [TooltipDirective, FormsModule, DropdownComponent, CheckboxComponent, LucideAngularModule, ConfirmPopupComponent, ImageCropperComponent, MoneyInputComponent],
+  imports: [CanDirective, TooltipDirective, FormsModule, DropdownComponent, CheckboxComponent, LucideAngularModule, ConfirmPopupComponent, ImageCropperComponent, MoneyInputComponent],
   templateUrl: './agent-food-edit.html'
 })
 export class PageAgentFoodEditComponent implements HasUnsavedChanges {
+  readonly authService = inject(AuthService);
   private readonly storeFoodService = inject(StoreFoodService);
   private readonly categoryService = inject(StoreFoodCategoryService);
   private readonly toastService = inject(ToastService);

@@ -12,7 +12,7 @@
       </p>
       <p class="mt-1 text-sm text-gray-400">Tính trên toàn bộ đơn chưa huỷ, không phụ thuộc khoảng ngày đang chọn</p>
     </div>
-    <button type="button" (click)="goToUnpaidOrders()"
+    <button *appCan="'order.view'" type="button" (click)="goToUnpaidOrders()"
       class="flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600">
       Xử lý ngay <lucide-icon name="arrow-right" [size]="16"></lucide-icon>
     </button>
@@ -102,7 +102,7 @@
             class="flex cursor-pointer items-center rounded-md p-1 transition hover:bg-violet-500/15">
             <lucide-icon [name]="dailyNewestFirst() ? 'calendar-arrow-down' : 'calendar-arrow-up'" [size]="18" class="text-violet-400"></lucide-icon>
           </button>
-          <button type="button" (click)="goTo('revenue')" class="cursor-pointer text-violet-400 hover:text-violet-300"><lucide-icon name="arrow-up-right" [size]="18"></lucide-icon></button>
+          <button *appCan="'revenue.view'" type="button" (click)="goTo('revenue')" class="cursor-pointer text-violet-400 hover:text-violet-300"><lucide-icon name="arrow-up-right" [size]="18"></lucide-icon></button>
         </div>
       </div>
       <div class="custom-scroll max-h-72 overflow-auto">
@@ -134,24 +134,24 @@
     <div class="flex flex-col rounded-xl border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
       <h2 class="mb-3 text-base font-semibold uppercase tracking-wide text-violet-200">Cảnh báo hàng hoá</h2>
       <div class="flex flex-1 flex-col gap-3">
-        <button type="button" (click)="goTo('inventory-stock', 'OUT_OF_STOCK')"
-          class="flex w-full flex-1 cursor-pointer items-center justify-between rounded-xl bg-red-500/5 px-4 py-4 transition hover:bg-red-500/10">
+        <button type="button" (click)="goTo('inventory-stock', 'OUT_OF_STOCK')" [disabled]="!authService.can('stock.view')"
+          class="flex w-full flex-1 cursor-pointer disabled:pointer-events-none items-center justify-between rounded-xl bg-red-500/5 px-4 py-4 transition hover:bg-red-500/10">
           <span class="flex items-center gap-3 text-gray-200">
             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-red-500/15 text-red-500"><lucide-icon name="triangle-alert" [size]="18"></lucide-icon></span>
             Sản phẩm đã hết hàng
           </span>
           <span class="flex items-center gap-1 text-base font-semibold text-white">{{ data()?.outOfStock ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
         </button>
-        <button type="button" (click)="goTo('inventory-stock', 'LOW_STOCK')"
-          class="flex w-full flex-1 cursor-pointer items-center justify-between rounded-xl bg-amber-500/5 px-4 py-4 transition hover:bg-amber-500/10">
+        <button type="button" (click)="goTo('inventory-stock', 'LOW_STOCK')" [disabled]="!authService.can('stock.view')"
+          class="flex w-full flex-1 cursor-pointer disabled:pointer-events-none items-center justify-between rounded-xl bg-amber-500/5 px-4 py-4 transition hover:bg-amber-500/10">
           <span class="flex items-center gap-3 text-gray-200">
             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/15 text-amber-500"><lucide-icon name="package-minus" [size]="18"></lucide-icon></span>
             Sản phẩm sắp hết hàng (còn dưới 5)
           </span>
           <span class="flex items-center gap-1 text-base font-semibold text-white">{{ data()?.lowStock ?? 0 }}<lucide-icon name="chevron-right" [size]="18" class="text-gray-400"></lucide-icon></span>
         </button>
-        <button type="button" (click)="goTo('foods')"
-          class="flex w-full flex-1 cursor-pointer items-center justify-between rounded-xl bg-gray-500/5 px-4 py-4 transition hover:bg-gray-500/10">
+        <button type="button" (click)="goTo('foods')" [disabled]="!authService.can('product.view')"
+          class="flex w-full flex-1 cursor-pointer disabled:pointer-events-none items-center justify-between rounded-xl bg-gray-500/5 px-4 py-4 transition hover:bg-gray-500/10">
           <span class="flex items-center gap-3 text-gray-200">
             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-500/15 text-gray-300"><lucide-icon name="circle-pause" [size]="18"></lucide-icon></span>
             Sản phẩm đang tạm ngưng bán
@@ -186,7 +186,7 @@
       </div>
     </div>
 
-    <div class="flex max-h-130 flex-col rounded-xl lg:h-0 lg:max-h-none lg:min-h-full border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
+    <div *appCan="'activity.view'" class="flex max-h-130 flex-col rounded-xl lg:h-0 lg:max-h-none lg:min-h-full border border-[#322a4a] bg-[#171322] p-5 shadow-lg">
       <div class="mb-3 flex items-center justify-between">
         <h2 class="text-base font-semibold uppercase tracking-wide text-violet-200">Hoạt động</h2>
         <button type="button" (click)="goTo('activity-logs')" class="cursor-pointer text-violet-400 hover:text-violet-300"><lucide-icon name="arrow-up-right" [size]="18"></lucide-icon></button>

@@ -1,0 +1,162 @@
+<div>
+  <a [routerLink]="rolesUrl" class="mb-2 inline-flex items-center gap-1 text-sm font-medium text-violet-400 hover:text-violet-300">
+    <lucide-icon name="chevron-left" [size]="16"></lucide-icon>
+    Phân quyền
+  </a>
+
+  <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">
+    {{ !roleId ? 'Thêm vai trò' : isReadonly() ? 'Chi tiết vai trò' : 'Sửa vai trò' }}
+  </h1>
+  <p class="mb-4 mt-2 text-sm leading-4 text-gray-500">{{ loading() ? 'Đang tải...' : subtitle() }}</p>
+
+  @if (!loading()) {
+  <div class="rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
+    <div class="p-5">
+      <h2 class="mb-3 flex items-center gap-2 text-base font-semibold text-white">
+        <lucide-icon name="id-card" [size]="18" class="text-violet-400"></lucide-icon>
+        Thông tin vai trò
+      </h2>
+
+      <div class="mb-6 grid gap-4 md:grid-cols-2">
+        <div>
+          <label for="role-name" class="mb-1 block text-sm font-medium text-gray-300">Tên vai trò <span class="text-red-500">*</span></label>
+          <input id="role-name" type="text" maxlength="100" placeholder="Ví dụ: Phục vụ" [disabled]="isReadonly() || !!role()?.isFixed"
+            [ngModel]="name()" (ngModelChange)="name.set($event)" [class]="inputClass" [class.border-red-500!]="submittedOnce() && nameError()" />
+          @if (submittedOnce() && nameError()) {
+          <p data-role-error class="mt-1 text-xs text-red-500">{{ nameError() }}</p>
+          }
+        </div>
+        <div>
+          <label for="role-description" class="mb-1 block text-sm font-medium text-gray-300">Mô tả</label>
+          <input id="role-description" type="text" maxlength="255" [disabled]="isReadonly()" [ngModel]="description()"
+            (ngModelChange)="description.set($event)" [class]="inputClass" />
+        </div>
+      </div>
+
+      <h2 class="mb-3 flex items-center gap-2 text-base font-semibold text-white">
+        <lucide-icon name="shield-check" [size]="18" class="text-violet-400"></lucide-icon>
+        <span>Phân quyền <span class="font-normal text-red-500">*</span></span>
+      </h2>
+
+      <div class="mb-3 flex flex-wrap gap-3">
+        <div class="relative min-w-60 flex-1">
+          <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-gray-500"><lucide-icon name="search" [size]="18"></lucide-icon></span>
+          <input type="search" placeholder="Tìm quyền hoặc nhóm quyền" aria-label="Tìm quyền hoặc nhóm quyền" [ngModel]="keyword()"
+            (ngModelChange)="keyword.set($event)" [class]="inputClass + ' pl-10'" />
+        </div>
+
+        @if (!isReadonly()) {
+        <div class="flex gap-2 max-sm:w-full">
+          <div class="w-56 max-sm:min-w-0 max-sm:flex-1">
+            <app-dropdown [options]="copyOptions()" placeholder="Sao chép từ vai trò…" [value]="copyFrom()"
+              (changed)="copyFrom.set($any($event?.value) || null)"></app-dropdown>
+          </div>
+          <button type="button" (click)="copyPermissions()" [disabled]="!copyFrom()"
+            class="flex h-10.5 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-[#322a4a] px-3 text-sm font-medium text-gray-300 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50">
+            <lucide-icon name="copy" [size]="16"></lucide-icon>
+            Sao chép
+          </button>
+        </div>
+        }
+
+        <button type="button" (click)="onlySelected.set(!onlySelected())" [attr.aria-pressed]="onlySelected()" appTooltip="Chỉ hiện quyền đã chọn"
+          aria-label="Chỉ hiện quyền đã chọn"
+          class="flex h-10.5 w-10.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition"
+          [class]="onlySelected() ? 'border-violet-500 bg-violet-500/15 text-violet-400' : 'border-[#322a4a] text-gray-400 hover:bg-white/5'">
+          <lucide-icon name="list-checks" [size]="20"></lucide-icon>
+        </button>
+      </div>
+
+      <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-sm">
+        <span class="font-semibold text-white">{{ selected().size }}/{{ total() }} quyền</span>
+        <span class="h-1.5 w-40 overflow-hidden rounded-full bg-violet-500/25">
+          <span class="block h-full rounded-full bg-violet-600 transition-[width]" [style.width.%]="total() ? selected().size / total() * 100 : 0"></span>
+        </span>
+        @if (!isReadonly()) {
+        <div class="ml-auto flex flex-wrap gap-1 max-sm:ml-0">
+          <button type="button" (click)="selectAll()" class="cursor-pointer rounded-md px-2 py-1 font-medium text-violet-400 transition hover:bg-violet-500/15">Chọn tất cả {{ grantableCount() }} quyền</button>
+          <button type="button" (click)="clearAll()" class="cursor-pointer rounded-md px-2 py-1 font-medium text-violet-400 transition hover:bg-violet-500/15">Bỏ chọn tất cả</button>
+        </div>
+        }
+      </div>
+
+      @if (submittedOnce() && selected().size === 0) {
+      <p data-role-error class="mb-2 text-xs text-red-500">Vui lòng chọn ít nhất một quyền</p>
+      }
+
+      <ul class="divide-y divide-[#322a4a] overflow-hidden rounded-lg border border-[#322a4a] text-sm text-gray-200">
+        @for (group of tree(); track group.name) {
+        <li [class.pb-2]="group.isOpen">
+          <div class="flex min-h-11 items-center gap-0.5 px-2 transition hover:bg-violet-500/5">
+            <button type="button" (click)="toggleGroup(group.name)" [attr.aria-expanded]="group.isOpen" [attr.aria-label]="'Mở hoặc thu gọn ' + group.name"
+              class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-gray-400 transition hover:bg-violet-500/15">
+              <lucide-icon name="chevron-down" [size]="16" class="transition-transform" [class.-rotate-90]="!group.isOpen"></lucide-icon>
+            </button>
+            <ng-container *ngTemplateOutlet="check; context: { codes: group.codes, label: group.name, weight: 'font-semibold' }"></ng-container>
+            <span class="ml-auto pr-2 text-gray-500">{{ countSelected(group.codes) }}/{{ group.codes.length }}</span>
+          </div>
+
+          @if (group.isOpen) {
+          <ul class="branch">
+            @for (feature of group.features; track feature.name) {
+            @if (feature.isSingle) {
+            <li><ng-container *ngTemplateOutlet="check; context: { codes: feature.codes, label: feature.permissions[0].name, weight: '' }"></ng-container></li>
+            } @else {
+            <li>
+              <div class="flex min-h-9 items-center rounded-lg transition hover:bg-violet-500/5">
+                <ng-container *ngTemplateOutlet="check; context: { codes: feature.codes, label: feature.name, weight: 'font-medium' }"></ng-container>
+                <span class="ml-auto pr-4 text-gray-500">{{ countSelected(feature.codes) }}/{{ feature.codes.length }}</span>
+              </div>
+              <ul class="branch">
+                @for (permission of feature.permissions; track permission.code) {
+                <li><ng-container *ngTemplateOutlet="check; context: { codes: [permission.code], label: permission.name, weight: '' }"></ng-container></li>
+                }
+              </ul>
+            </li>
+            }
+            }
+          </ul>
+          }
+        </li>
+        } @empty {
+        <li class="py-7 text-center text-gray-500">{{ onlySelected() && !keyword() ? 'Chưa chọn quyền nào' : 'Không tìm thấy quyền phù hợp' }}</li>
+        }
+      </ul>
+
+      <p class="mt-3 flex gap-2 text-sm text-gray-500">
+        <lucide-icon name="lock" [size]="16" class="mt-0.5 shrink-0"></lucide-icon>
+        Thông tin cửa hàng, Tài khoản ngân hàng và Tự xác nhận chuyển khoản chỉ dành cho chủ cửa hàng.
+      </p>
+    </div>
+
+    @if (!isReadonly()) {
+    <div class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-[#322a4a] bg-[#171322] px-5 py-3">
+      <span role="status" class="text-sm text-gray-500">{{ isDirty() ? 'Có thay đổi chưa lưu' : '' }}</span>
+      <div class="ml-auto flex gap-3">
+        <a [routerLink]="rolesUrl" class="rounded-md border border-[#322a4a] px-4 py-2 text-sm text-gray-300 transition hover:bg-white/5">Huỷ</a>
+        <button type="button" (click)="save()" [disabled]="isSubmitting()"
+          class="cursor-pointer rounded-md bg-violet-600 px-5 py-2 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
+          {{ isSubmitting() ? 'Đang lưu...' : 'Lưu' }}
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+  }
+</div>
+
+<ng-template #check let-codes="codes" let-label="label" let-weight="weight">
+  @let checked = state(codes);
+  <button type="button" role="checkbox" [attr.aria-checked]="checked" [disabled]="isLocked(codes)" (click)="toggle(codes)"
+    class="group inline-flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-2 text-left disabled:cursor-default" [class]="weight">
+    <span class="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border-2 transition group-disabled:opacity-50"
+      [class]="checked === 'false' ? 'border-[#c4b5fd] bg-[#ffffff] group-enabled:group-hover:border-[#6d28d9]' : 'border-[#6d28d9] bg-[#6d28d9]'">
+      @if (checked !== 'false') {
+      <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path [attr.d]="checked === 'mixed' ? 'M6 12h12' : 'M5 12.5l4.5 4.5L19 7.5'" />
+      </svg>
+      }
+    </span>
+    {{ label }}
+  </button>
+</ng-template>

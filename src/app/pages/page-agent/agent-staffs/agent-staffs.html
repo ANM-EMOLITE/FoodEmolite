@@ -1,0 +1,98 @@
+<div class="space-y-4">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h1 class="md:text-[20px] font-semibold text-violet-400 uppercase tracking-widest">Nhân viên</h1>
+      <p class="mt-2 text-sm leading-4 text-gray-500">Tài khoản đăng nhập và vai trò của từng người trong cửa hàng</p>
+    </div>
+
+    <button *appCan="'staff.create'" type="button" (click)="openForm(null)"
+      class="flex shrink-0 cursor-pointer items-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500">
+      <lucide-icon name="circle-plus" [size]="20"></lucide-icon>
+      Thêm nhân viên
+    </button>
+  </div>
+
+  <app-filter class="block" [fields]="filterFields()" [initialValues]="filter()" (filterChange)="onFilterChange($event)"></app-filter>
+
+  <div class="overflow-hidden rounded-xl border border-[#322a4a] bg-[#171322] shadow-lg">
+    <div class="custom-scroll overflow-x-auto">
+      <table class="w-full min-w-190 border-collapse text-sm text-gray-200">
+        <thead class="bg-[#1a1628]">
+          <tr class="border-b border-[#322a4a] text-left font-semibold uppercase text-violet-200">
+            <th class="px-4 py-3">Nhân viên</th>
+            <th class="px-4 py-3">Số điện thoại</th>
+            <th class="px-4 py-3">Tài khoản</th>
+            <th class="px-4 py-3">Vai trò</th>
+            <th class="px-4 py-3 text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (staff of staffs(); track staff.id) {
+          <tr class="border-b border-[#2b243d] transition hover:bg-violet-400/15">
+            <td class="px-4 py-2.5">
+              <div class="flex items-center gap-3">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-500/15 font-semibold text-violet-300">{{ initial(staff.fullName) }}</span>
+                <div class="min-w-0">
+                  @if (authService.can('staff.detail')) {
+                  <button type="button" (click)="viewing.set(staff)" class="block cursor-pointer text-left font-semibold text-white hover:text-violet-400 hover:underline">{{ staff.fullName }}</button>
+                  } @else {
+                  <p class="font-semibold text-white">{{ staff.fullName }}</p>
+                  }
+                  <p class="text-xs text-gray-500">{{ staff.staffCode }}{{ staff.isSelf ? ' · Bạn' : '' }}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-2.5">{{ staff.phoneNumber || '–' }}</td>
+            <td class="px-4 py-2.5">{{ staff.username }}</td>
+            <td class="px-4 py-2.5">
+              <span class="inline-block whitespace-nowrap rounded-full bg-violet-500/15 px-3 py-0.5 font-medium text-violet-300">{{ staff.roleName }}</span>
+            </td>
+            <td class="whitespace-nowrap px-4 py-2.5 text-right">
+              <button *appCan="'staff.detail'" type="button" (click)="viewing.set(staff)" appTooltip="Xem chi tiết" [attr.aria-label]="'Xem ' + staff.fullName"
+                class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition hover:bg-violet-500/15 hover:text-violet-300">
+                <lucide-icon name="eye" [size]="18"></lucide-icon>
+              </button>
+              @if (canEdit(staff)) {
+              <button type="button" (click)="openForm(staff)" appTooltip="Sửa" [attr.aria-label]="'Sửa ' + staff.fullName"
+                class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition hover:bg-violet-500/15 hover:text-violet-300">
+                <lucide-icon name="pencil" [size]="18"></lucide-icon>
+              </button>
+              }
+              @if (canDelete(staff)) {
+              <button type="button" (click)="deleting.set(staff)" appTooltip="Xoá" [attr.aria-label]="'Xoá ' + staff.fullName"
+                class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-gray-400 transition hover:bg-red-500/10 hover:text-red-500">
+                <lucide-icon name="trash-2" [size]="18"></lucide-icon>
+              </button>
+              }
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="5" class="px-4 py-12 text-center text-gray-500">
+              {{ loading() ? 'Đang tải dữ liệu...' : isFiltered() ? 'Không tìm thấy nhân viên phù hợp' : 'Chưa có nhân viên nào' }}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination [currentPage]="page()" [totalPages]="totalPages()" [totalRecords]="totalRecords()" [pageSize]="pageSize()"
+      variant="admin" (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)"></app-pagination>
+  </div>
+</div>
+
+@if (viewing(); as staff) {
+<app-pop-up-staff-detail [staff]="staff" [canEdit]="canEdit(staff)" (closed)="viewing.set(null)" (edit)="openForm(staff)"></app-pop-up-staff-detail>
+}
+
+@if (isFormOpen()) {
+<app-pop-up-staff-form [staff]="editing()" [roles]="roles()" [permissionGroups]="permissionGroups()" [isSubmitting]="isSubmitting()"
+  (closed)="isFormOpen.set(false)" (submitted)="save($event)"></app-pop-up-staff-form>
+}
+
+@if (deleting(); as staff) {
+<app-confirm-popup title="Xoá nhân viên"
+  [message]="staff.fullName + ' sẽ không đăng nhập được nữa. Đơn hàng và lịch sử hoạt động của tài khoản này vẫn được giữ.'"
+  confirmText="Xoá" [isSubmitting]="isSubmitting()" (confirmed)="confirmDelete()" (cancelled)="deleting.set(null)"></app-confirm-popup>
+}

@@ -29,6 +29,8 @@ import { getFullDeliveryAddress } from '../../../common/utils/delivery-address';
 import { PopUpCancelOrderComponent } from './pop-up-cancel-order/pop-up-cancel-order';
 import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
 import { exportExcel, excelFileName } from '../../../common/utils/excel-export';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 const toDateValue = (date: Date) =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -45,7 +47,7 @@ interface OrderFilter {
 
 @Component({
     selector: 'app-page-agent-orders',
-    imports: [TooltipDirective, 
+    imports: [CanDirective, TooltipDirective, 
         AppTableComponent,
         FilterComponent,
         PopUpCancelOrderComponent
@@ -53,6 +55,7 @@ interface OrderFilter {
     templateUrl: './agent-orders.html'
 })
 export class PageAgentOrdersComponent {
+    private readonly authService = inject(AuthService);
     readonly isExporting = signal(false);
     private readonly orderService = inject(OrderService);
     private readonly profileService = inject(ProfileService);
@@ -498,7 +501,7 @@ export class PageAgentOrdersComponent {
             return [];
         }
 
-        const actions: TableAction[] = [
+        const actions: TableAction[] = !this.authService.can('order.detail') ? [] : [
             {
                 key: 'DETAIL',
                 label: 'Xem chi tiết',
@@ -509,7 +512,7 @@ export class PageAgentOrdersComponent {
             }
         ];
 
-        if (this.canCancel(order)) {
+        if (this.canCancel(order) && this.authService.can('order.cancel')) {
             actions.push({
                 key: 'CANCEL',
                 label: 'Huỷ đơn hàng',

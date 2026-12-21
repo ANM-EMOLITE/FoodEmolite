@@ -24,6 +24,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { debounceTime, merge } from 'rxjs';
 import { RealtimeService } from '../../../common/services/realtime.service';
 import { exportExcel, excelFileName } from '../../../common/utils/excel-export';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 interface DebtFilter {
     keyword: string;
@@ -34,10 +36,11 @@ const EMPTY_FILTER: DebtFilter = { keyword: '', status: 'OPEN' };
 
 @Component({
     selector: 'app-page-agent-debts',
-    imports: [AppTableComponent, FilterComponent, ConfirmPopupComponent, DecimalPipe, FormsModule],
+    imports: [CanDirective, AppTableComponent, FilterComponent, ConfirmPopupComponent, DecimalPipe, FormsModule],
     templateUrl: './agent-debts.html'
 })
 export class PageAgentDebtsComponent {
+    private readonly authService = inject(AuthService);
     readonly isExporting = signal(false);
     private readonly realtimeService = inject(RealtimeService);
     private readonly storeFinanceService = inject(StoreFinanceService);
@@ -118,7 +121,7 @@ export class PageAgentDebtsComponent {
             return [];
         }
 
-        const actions: TableAction[] = [
+        const actions: TableAction[] = !this.authService.can('order.detail') ? [] : [
             {
                 key: 'ORDER',
                 label: 'Xem đơn hàng',
@@ -129,7 +132,7 @@ export class PageAgentDebtsComponent {
             }
         ];
 
-        if (debt.status === 'OPEN') {
+        if (debt.status === 'OPEN' && this.authService.can('debt.resolve')) {
             actions.push(debt.type === 'STORE_OWES'
                 ? { key: 'RESOLVE', label: 'Xử lý khoản nợ', tone: 'success', icon: ['M20 6 9 17l-5-5'] }
                 : { key: 'PAID', label: 'Xác nhận khách đã trả', tone: 'success', icon: ['M20 6 9 17l-5-5'] });

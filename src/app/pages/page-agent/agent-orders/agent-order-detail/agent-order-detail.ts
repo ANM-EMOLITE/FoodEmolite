@@ -17,6 +17,7 @@ import { URL_ENDPOINT } from '../../../../common/constants/url-endpoint';
 import { ORDER_SOURCE_TEXT, OrderStatus, OrderType } from '../../../../common/enums/order.enum';
 import { getFullDeliveryAddress, getGoogleMapsUrl, getMapQuery } from '../../../../common/utils/delivery-address';
 import { TooltipDirective } from '../../../../shared/directive/tooltip.directive';
+import { AuthService } from '../../../../common/services/auth.service';
 
 @Component({
     selector: 'app-page-agent-order-detail',
@@ -24,6 +25,7 @@ import { TooltipDirective } from '../../../../shared/directive/tooltip.directive
     templateUrl: './agent-order-detail.html'
 })
 export class PageAgentOrderDetailComponent {
+    private readonly authService = inject(AuthService);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly orderService = inject(OrderService);
@@ -120,17 +122,17 @@ export class PageAgentOrderDetailComponent {
     readonly canCancel = computed(() => {
         const status = this.order()?.orderStatus;
 
-        return status === OrderStatus.Unpaid || status === OrderStatus.Paid;
+        return this.authService.can('order.cancel') && (status === OrderStatus.Unpaid || status === OrderStatus.Paid);
     });
 
     readonly isCancelPopupOpen = signal(false);
 
-    readonly canConfirmPayment = computed(() => this.order()?.orderStatus === OrderStatus.Unpaid);
+    readonly canConfirmPayment = computed(() => this.authService.can('order.confirm-payment') && this.order()?.orderStatus === OrderStatus.Unpaid);
 
     readonly payLaterPrices = signal<Partial<Record<number, number>>>({});
 
     readonly canEditPayLaterPrice = computed(() =>
-        this.canConfirmPayment() && (this.order()?.items ?? []).some(item => item.isPayLater)
+        this.authService.can('order.price') && this.order()?.orderStatus === OrderStatus.Unpaid && (this.order()?.items ?? []).some(item => item.isPayLater)
     );
 
     setPayLaterPrice(orderItemId: number, value: number): void {

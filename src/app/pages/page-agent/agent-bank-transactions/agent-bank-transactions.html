@@ -9,7 +9,7 @@
       </p>
     </div>
 
-    @if (status()?.hasApiToken) {
+    @if (status()?.hasApiToken && authService.can('bank.sync')) {
     <button type="button" (click)="sync()" [disabled]="syncing()"
       appTooltip="Lưu các giao dịch tiền vào trong khoảng thời gian đang lọc mà hệ thống chưa có"
       class="flex cursor-pointer items-center gap-2 rounded-md bg-violet-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50">
@@ -20,12 +20,14 @@
   </div>
 
   @if (status(); as s) {
-  @if (!s.apiKey || (!s.hasApiToken && !tokenHintDismissed())) {
+  @if (!s.isConnected || (!s.hasApiToken && !tokenHintDismissed())) {
   <div class="flex items-center justify-between gap-3 rounded-lg bg-amber-500/10 px-4 py-3 text-sm text-amber-600">
-    <span>{{ !s.apiKey ? 'Cửa hàng chưa kết nối SePay nên chưa tự xác nhận chuyển khoản.' : 'Chưa có API Token, danh sách chỉ gồm giao dịch SePay đã báo về qua webhook.' }}</span>
+    <span>{{ !s.isConnected ? 'Cửa hàng chưa kết nối SePay nên chưa tự xác nhận chuyển khoản.' : 'Chưa có API Token, danh sách chỉ gồm giao dịch SePay đã báo về qua webhook.' }}</span>
     <div class="flex shrink-0 items-center gap-3">
-      <a [routerLink]="settingsLink" class="font-semibold underline">{{ !s.apiKey ? 'Kết nối SePay' : 'Thêm API Token' }}</a>
-      @if (s.apiKey) {
+      @if (authService.isStoreOwner()) {
+      <a [routerLink]="settingsLink" class="font-semibold underline">{{ !s.isConnected ? 'Kết nối SePay' : 'Thêm API Token' }}</a>
+      }
+      @if (s.isConnected) {
       <button type="button" (click)="dismissTokenHint()" appTooltip="Ẩn"
         class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition hover:bg-amber-500/15">
         <lucide-icon name="x" [size]="14"></lucide-icon>

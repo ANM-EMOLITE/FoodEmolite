@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+import { Component, DestroyRef, HostListener, inject, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../../common/services/auth.service';
 import { MyProfileResponse } from '../../../common/models/profile.model';
@@ -15,16 +15,18 @@ import { StoreNotificationService } from '../../../common/services/store-notific
 import { StoreNotificationGroup, StoreNotificationResponse } from '../../../common/models/store-notification.model';
 import { URL_ENDPOINT } from '../../../common/constants/url-endpoint';
 import { SidebarStateService } from '../../../common/services/sidebar-state.service';
+import { CanDirective } from '../../../shared/directive/can.directive';
 
 const NOTIFICATION_PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-agent-topbar',
-  imports: [LucideAngularModule, ConfirmPopupComponent, TooltipDirective],
+  imports: [CanDirective, LucideAngularModule, ConfirmPopupComponent, TooltipDirective],
   templateUrl: './agent-topbar.html'
 })
 export class AgentTopbarComponent {
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly realtimeService = inject(RealtimeService);
   private readonly notificationSoundService = inject(NotificationSoundService);
 
@@ -91,17 +93,23 @@ export class AgentTopbarComponent {
       }
     });
 
+    if (this.authService.can('notification.view')) {
+      this.listenNotifications();
+    }
+  }
+
+  private listenNotifications(): void {
     this.loadNotifications('order');
     this.loadNotifications('stock');
 
     this.storeNotificationService.changed$
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.loadNotifications('order');
         this.loadNotifications('stock');
       });
 
-    this.realtimeService.newOrder$.pipe(takeUntilDestroyed()).subscribe(notification => {
+    this.realtimeService.newOrder$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(notification => {
       if (this.notifications().some(n => n.id === notification.notificationId)) {
         return;
       }
@@ -128,7 +136,7 @@ export class AgentTopbarComponent {
       }
     });
 
-    this.realtimeService.stockAlert$.pipe(takeUntilDestroyed()).subscribe(alert => {
+    this.realtimeService.stockAlert$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(alert => {
       const item: StoreNotificationResponse = {
         id: this.tempId--,
         type: alert.type,
@@ -214,7 +222,7 @@ export class AgentTopbarComponent {
       return;
     }
 
-    if (!notification.orderId) {
+    if (!notification.orderId || !this.authService.can('order.detail')) {
       return;
     }
 
@@ -223,6 +231,7 @@ export class AgentTopbarComponent {
 
   openStockPage(status?: string): void {
     this.isNotificationsOpen.set(false);
+    if (!this.authService.can('stock.view')) return;
     this.router.navigate(['/', URL_ENDPOINT.AGENT, URL_ENDPOINT.AGENT_INVENTORY_STOCK], status ? { queryParams: { status } } : {});
   }
 

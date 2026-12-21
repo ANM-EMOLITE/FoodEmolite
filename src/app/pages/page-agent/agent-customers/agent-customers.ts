@@ -16,6 +16,8 @@ import {
     TableRow
 } from '../../../common/models/front-end/table/table-column.model';
 import { exportExcel, excelFileName } from '../../../common/utils/excel-export';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 interface CustomerFilter {
     keyword: string;
@@ -26,12 +28,14 @@ interface CustomerFilter {
 @Component({
     selector: 'app-page-agent-customers',
     imports: [
+        CanDirective,
         AppTableComponent,
         FilterComponent
     ],
     templateUrl: './agent-customers.html'
 })
 export class PageAgentCustomersComponent {
+    readonly authService = inject(AuthService);
     readonly isExporting = signal(false);
     private readonly customerService = inject(CustomerService);
     private readonly toastService = inject(ToastService);

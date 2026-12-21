@@ -7,7 +7,7 @@
     </div>
 
     <div class="flex w-max gap-1 lg:block lg:w-auto">
-      @for (group of groups; track group.title) {
+      @for (group of groups(); track group.title) {
       <div class="flex gap-1 lg:mt-2 lg:block">
         <p class="hidden px-2 py-2 text-xs font-semibold uppercase tracking-widest text-gray-500 lg:block">{{ group.title }}</p>
         <ul class="flex gap-1 lg:block lg:space-y-0.5">

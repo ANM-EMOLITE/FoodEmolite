@@ -22,6 +22,7 @@ import {
 import { BaseSearchRequest } from '../../../common/models/base-search.model';
 
 import { PopUpAgentFoodCategoryAddComponent } from './pop-up-agent-food-category-add/pop-up-agent-food-category-add';
+import { CanDirective } from '../../../shared/directive/can.directive';
 
 interface StoreFoodCategoryFilter {
     keyword: string;
@@ -31,6 +32,7 @@ interface StoreFoodCategoryFilter {
     selector: 'app-page-agent-food-categories',
     standalone: true,
     imports: [
+        CanDirective,
         AppTableComponent,
         FilterComponent,
         PopUpAgentFoodCategoryAddComponent

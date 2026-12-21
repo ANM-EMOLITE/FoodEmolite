@@ -1,0 +1,30 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+  <div role="dialog" aria-modal="true" aria-label="Chi tiết nhân viên"
+    class="flex max-h-[90vh] w-full max-w-xl flex-col rounded-md border border-[#322a4a] bg-[#171322] shadow-xl">
+    <div class="flex items-center justify-between border-b border-[#322a4a] px-5 py-4">
+      <div>
+        <h2 class="text-base font-semibold text-violet-200">Chi tiết nhân viên</h2>
+        <p class="mt-1 text-sm text-gray-400">{{ staff().staffCode }}</p>
+      </div>
+      <button type="button" (click)="closed.emit()" aria-label="Đóng" class="cursor-pointer text-gray-400 transition hover:text-violet-300">
+        <lucide-icon name="x" [size]="18"></lucide-icon>
+      </button>
+    </div>
+
+    <dl class="grid grid-cols-[130px_1fr] gap-x-4 gap-y-3 overflow-y-auto p-5 text-sm">
+      @for (row of rows(); track row.label) {
+      <dt class="text-gray-400">{{ row.label }}</dt>
+      <dd class="font-medium text-white wrap-anywhere">{{ row.value || '–' }}</dd>
+      }
+    </dl>
+
+    <div class="flex justify-end gap-3 border-t border-[#322a4a] px-5 py-4">
+      <button type="button" (click)="closed.emit()"
+        class="cursor-pointer rounded-md border border-[#322a4a] px-4 py-2 text-sm text-gray-300 transition hover:bg-white/5">Đóng</button>
+      @if (canEdit()) {
+      <button type="button" (click)="edit.emit()"
+        class="cursor-pointer rounded-md bg-violet-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-500">Sửa</button>
+      }
+    </div>
+  </div>
+</div>

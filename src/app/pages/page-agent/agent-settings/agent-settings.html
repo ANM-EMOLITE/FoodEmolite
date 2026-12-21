@@ -20,7 +20,7 @@
           <div class="relative">
             <input [type]="visible().oldPassword ? 'text' : 'password'" autocomplete="current-password" maxlength="100"
               name="oldPassword" [ngModel]="passwordForm().oldPassword" (ngModelChange)="patchPassword({ oldPassword: $event })" [class.border-red-500!]="errors().oldPassword"
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-3 pr-10 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-3 pr-10 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
             <button type="button" (click)="toggleVisible('oldPassword')" [attr.aria-label]="visible().oldPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
               class="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-gray-500 transition hover:text-violet-400">
               <lucide-icon [name]="visible().oldPassword ? 'eye-off' : 'eye'" [size]="17"></lucide-icon>
@@ -36,7 +36,7 @@
           <div class="relative">
             <input [type]="visible().newPassword ? 'text' : 'password'" autocomplete="new-password" maxlength="100"
               name="newPassword" [ngModel]="passwordForm().newPassword" (ngModelChange)="patchPassword({ newPassword: $event })" [class.border-red-500!]="errors().newPassword"
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-3 pr-10 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-3 pr-10 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
             <button type="button" (click)="toggleVisible('newPassword')" [attr.aria-label]="visible().newPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
               class="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-gray-500 transition hover:text-violet-400">
               <lucide-icon [name]="visible().newPassword ? 'eye-off' : 'eye'" [size]="17"></lucide-icon>
@@ -55,7 +55,7 @@
           <div class="relative">
             <input [type]="visible().confirmNewPassword ? 'text' : 'password'" autocomplete="new-password" maxlength="100"
               name="confirmNewPassword" [ngModel]="passwordForm().confirmNewPassword" (ngModelChange)="patchPassword({ confirmNewPassword: $event })" [class.border-red-500!]="errors().confirmNewPassword"
-              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-3 pr-10 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20" />
+              class="h-[42px] w-full rounded-lg border border-[#322a4a] bg-[#1a1628] pl-3 pr-10 text-sm text-white placeholder:text-gray-500 outline-none transition hover:border-violet-500/60 focus:border-violet-500" />
             <button type="button" (click)="toggleVisible('confirmNewPassword')" [attr.aria-label]="visible().confirmNewPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
               class="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-gray-500 transition hover:text-violet-400">
               <lucide-icon [name]="visible().confirmNewPassword ? 'eye-off' : 'eye'" [size]="17"></lucide-icon>

@@ -17,6 +17,8 @@ import { Observable } from 'rxjs';
 import QRCode from 'qrcode';
 import { ProfileService } from '../../../common/services/profile.service';
 import { TooltipDirective } from '../../../shared/directive/tooltip.directive';
+import { CanDirective } from '../../../shared/directive/can.directive';
+import { AuthService } from '../../../common/services/auth.service';
 
 type DurationUnit = 'minute' | 'hour' | 'day';
 
@@ -40,10 +42,11 @@ const LOG_TEXT: Record<string, string> = {
 
 @Component({
     selector: 'app-page-agent-settings-order-links',
-    imports: [TooltipDirective, LucideAngularModule, FormsModule, DatePipe, ConfirmPopupComponent, PaginationComponent, DropdownComponent],
+    imports: [CanDirective, TooltipDirective, LucideAngularModule, FormsModule, DatePipe, ConfirmPopupComponent, PaginationComponent, DropdownComponent],
     templateUrl: './agent-settings-order-links.html'
 })
 export class PageAgentSettingsOrderLinksComponent implements HasUnsavedChanges {
+    readonly authService = inject(AuthService);
     private readonly orderLinkService = inject(OrderLinkService);
     private readonly realtimeService = inject(RealtimeService);
     private readonly toastService = inject(ToastService);
