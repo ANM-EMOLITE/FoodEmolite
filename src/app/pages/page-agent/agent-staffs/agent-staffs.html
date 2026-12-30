@@ -68,8 +68,16 @@
           </tr>
           } @empty {
           <tr>
-            <td colspan="5" class="px-4 py-12 text-center text-gray-500">
-              {{ loading() ? 'Đang tải dữ liệu...' : isFiltered() ? 'Không tìm thấy nhân viên phù hợp' : 'Chưa có nhân viên nào' }}
+            <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+              @if (loading()) {
+              Đang tải dữ liệu...
+              } @else {
+              <img [src]="isFiltered() ? '/mascot/no-result.png' : '/mascot/empty.webp'" alt="" class="mx-auto h-36 w-auto object-contain" />
+              <p class="mt-3 text-base font-semibold text-white">{{ isFiltered() ? 'Không tìm thấy nhân viên phù hợp' : 'Chưa có nhân viên nào' }}</p>
+              @if (isFiltered()) {
+              <p class="mt-1">Thử đổi từ khoá hoặc bỏ bớt bộ lọc nhé.</p>
+              }
+              }
             </td>
           </tr>
           }

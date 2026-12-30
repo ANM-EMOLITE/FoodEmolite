@@ -1,7 +1,8 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { Subject } from 'rxjs';
 import { environment } from '../../../environment/environment';
+import { ServerWakeService } from './server-wake.service';
 import {
     FoodQuantityChangedNotification,
     NewOrderNotification,
@@ -21,6 +22,7 @@ import { CustomerNotification } from '../models/customer-notification.model';
     providedIn: 'root'
 })
 export class RealtimeService {
+    private readonly serverWakeService = inject(ServerWakeService);
     private hubConnection: signalR.HubConnection | null = null;
     private joinedStoreRefCode: string | null = null;
     private joinedPublicStoreRefCode: string | null = null;
@@ -124,8 +126,13 @@ export class RealtimeService {
             this.isConnected.set(false);
         });
 
+        // BE đang ngủ thì chờ nó thức rồi nối lại một lần.
+        this.start(() => this.serverWakeService.ready$.subscribe({ next: () => this.start(), error: () => undefined }));
+    }
+
+    private start(onFail?: () => void): void {
         this.hubConnection
-            .start()
+            ?.start()
             .then(() => {
                 this.isConnected.set(true);
                 this.rejoinStoreGroup();
@@ -134,6 +141,7 @@ export class RealtimeService {
             })
             .catch(() => {
                 this.isConnected.set(false);
+                onFail?.();
             });
     }
 

@@ -64,7 +64,7 @@
                 <path d="M18 2c-2 2-3 4-3 7a3 3 0 0 0 3 3v10" />
               </svg>
             </span>
-            <span><b class="font-bold text-[#ffffff]">{{ stores().length }}</b> cửa hàng đang mở</span>
+            <span><b class="font-bold text-[#ffffff]">{{ loading() ? '...' : stores().length }}</b> cửa hàng đang mở</span>
           </span>
 
           <span class="flex items-center gap-2">

@@ -8,6 +8,7 @@ import { GuestSyncService } from './common/services/guest-sync.service';
 import { ToastComponent } from './shared/component/toast/toast';
 import { ConfirmPopupComponent } from './shared/component/confirm-popup/confirm-popup';
 import { UnsavedChangesService } from './common/guard/unsaved-changes.guard';
+import { ServerWakeService } from './common/services/server-wake.service';
 import { GuestService } from './common/services/guest.service';
 
 @Component({
@@ -27,6 +28,7 @@ export class App implements OnInit {
   private readonly guestService = inject(GuestService);
   private readonly guestSyncService = inject(GuestSyncService);
   private readonly router = inject(Router);
+  protected readonly serverWake = inject(ServerWakeService);
   protected readonly unsavedChanges = inject(UnsavedChangesService);
 
   ngOnInit(): void {

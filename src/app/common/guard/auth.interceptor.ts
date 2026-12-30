@@ -1,10 +1,12 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, finalize, tap, throwError } from 'rxjs';
+import { catchError, finalize, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../environment/environment';
 import { AuthService } from '../services/auth.service';
+import { API_ENDPOINT } from '../constants/api-endpoint';
 import { ProfileService } from '../services/profile.service';
+import { ServerWakeService } from '../services/server-wake.service';
 import { ToastService } from '../services/toast.service';
 import { URL_ENDPOINT } from '../constants/url-endpoint';
 import { AGENT_STORE_FREE_PATHS, AGENT_VALIDATION_CODE } from './agent.guard';
@@ -25,15 +27,23 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const toastService = inject(ToastService);
   const router = inject(Router);
   const profileService = inject(ProfileService);
+  const serverWakeService = inject(ServerWakeService);
 
   const request = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
   const isAuthApi = req.url.startsWith(`${environment.apiUrl}/auth/`);
   const isBackgroundApi = BACKGROUND_API_PARTS.some(part => req.url.includes(part));
 
+  // Chỉ tự gọi lại request đọc dữ liệu; đặt đơn, thanh toán mà gọi lại có thể bị trùng.
+  const isRead = req.method === 'GET' || req.url.endsWith('/search') || req.url === `${environment.apiUrl}/${API_ENDPOINT.AUTH.VERIFY}`;
+  const canResend = isRead && !isBackgroundApi;
+
   // Giữ nguyên URL trên thanh địa chỉ để "Thử lại" tải lại đúng trang đang xem (vd: link đặt món ?link=...).
   const showErrorPage = (page: string) => router.navigate([`/${page}`], { skipLocationChange: true });
 
   return next(request).pipe(
+    catchError((error: HttpErrorResponse) => error.status === 0 && canResend && navigator.onLine
+      ? serverWakeService.ready$.pipe(switchMap(() => next(request)))
+      : throwError(() => error)),
     tap(event => {
       if (req.method !== 'GET' && event instanceof HttpResponse) profileService.clearMyProfileCache();
     }),

@@ -1,5 +1,13 @@
 <router-outlet />
 <app-toast />
+<div role="status" class="font-dialogue pointer-events-none fixed inset-x-4 top-20 z-[9998] flex justify-center">
+  @if (serverWake.waiting()) {
+  <p class="flex items-center gap-3 rounded-2xl border border-[#ede9fe] bg-[#ffffff] px-4 py-3 text-sm font-medium text-[#1e1b4b] shadow-xl shadow-[#2e1065]/15">
+    <span class="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[#ddd6fe] border-t-[#7c3aed]"></span>
+    Đang kết nối, có thể mất khoảng 1 phút. Bạn chờ chút nhé.
+  </p>
+  }
+</div>
 @if (unsavedChanges.isOpen()) {
 <div class="user-theme-scope font-dialogue">
   <app-confirm-popup tone="primary" title="Rời trang khi chưa lưu?" message="Thay đổi của bạn chưa được lưu. Nếu rời trang, dữ liệu sẽ không được giữ lại."
